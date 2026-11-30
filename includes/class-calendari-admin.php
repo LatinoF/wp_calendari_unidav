@@ -877,10 +877,9 @@ final class Calendari_Admin {
                         <span class="screen-reader-text">Tonalità</span>
                         <input type="range" min="0" max="360" step="1" value="195" data-color-hue aria-label="Tonalità">
                     </label>
-                    <label class="calendari-color-hex-control">
-                        <span>Codice HEX</span>
-                        <input type="text" value="<?php echo esc_attr(strtoupper($value)); ?>" maxlength="7" autocomplete="off" spellcheck="false" data-color-hex aria-label="Valore del colore in formato HEX">
-                    </label>
+                    <div class="calendari-color-preview-bar" data-color-modal-preview style="--calendari-picked-color: <?php echo esc_attr($value); ?>;">
+                        <input type="text" value="<?php echo esc_attr(strtoupper($value)); ?>" maxlength="7" autocomplete="off" spellcheck="false" data-color-hex aria-label="Codice HEX del colore">
+                    </div>
                     <div class="calendari-color-dialog-actions">
                         <button type="button" class="button" data-color-cancel><i class="ti ti-x" aria-hidden="true"></i><span>Annulla</span></button>
                         <button type="button" class="button button-primary" data-color-apply><i class="ti ti-device-floppy" aria-hidden="true"></i><span>Salva</span></button>

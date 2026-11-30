@@ -1000,10 +1000,11 @@
             var hexInput = picker.querySelector('[data-color-hex]');
             var hiddenInput = picker.querySelector('[data-color-value]');
             var preview = picker.querySelector('[data-color-preview]');
+            var modalPreview = picker.querySelector('[data-color-modal-preview]');
             var valueLabel = picker.querySelector('[data-color-value-label]');
             var cancelButtons = picker.querySelectorAll('[data-color-cancel]');
             var applyButton = picker.querySelector('[data-color-apply]');
-            if (!trigger || !popover || !spectrum || !thumb || !hueInput || !hexInput || !hiddenInput || !preview || !valueLabel) {
+            if (!trigger || !popover || !spectrum || !thumb || !hueInput || !hexInput || !hiddenInput || !preview || !modalPreview || !valueLabel) {
                 return;
             }
 
@@ -1074,9 +1075,7 @@
 
             function renderColor() {
                 var color = hsvToHex();
-                preview.style.setProperty('--calendari-picked-color', color);
-                valueLabel.textContent = 'Accent ' + color.toUpperCase();
-                hiddenInput.value = color;
+                modalPreview.style.setProperty('--calendari-picked-color', color);
                 hexInput.value = color.toUpperCase();
                 hexInput.removeAttribute('aria-invalid');
                 spectrum.style.setProperty('--calendari-picker-hue', 'hsl(' + hue + ' 100% 50%)');
@@ -1091,7 +1090,7 @@
                 });
             }
 
-            function setColor(value) {
+            function setDraftColor(value) {
                 var rgb = parseHex(value);
                 if (!rgb) {
                     return false;
@@ -1101,8 +1100,24 @@
                 saturation = hsv.saturation;
                 brightness = hsv.brightness;
                 renderColor();
+                return true;
+            }
+
+            function commitDraftColor() {
+                var color = hsvToHex();
+                hiddenInput.value = color;
+                preview.style.setProperty('--calendari-picked-color', color);
+                valueLabel.textContent = 'Accent ' + color.toUpperCase();
                 hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
                 hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                return color;
+            }
+
+            function setSavedColor(value) {
+                if (!setDraftColor(value)) {
+                    return false;
+                }
+                commitDraftColor();
                 return true;
             }
 
@@ -1118,7 +1133,7 @@
 
             function closePicker(returnFocus, revertChanges) {
                 if (revertChanges) {
-                    setColor(colorBeforeOpen);
+                    setDraftColor(colorBeforeOpen);
                 }
                 if (typeof popover.close === 'function' && popover.open) {
                     popover.close();
@@ -1133,6 +1148,7 @@
 
             function openPicker() {
                 colorBeforeOpen = hiddenInput.value;
+                setDraftColor(colorBeforeOpen);
                 if (typeof popover.showModal === 'function') {
                     popover.showModal();
                 } else {
@@ -1160,6 +1176,7 @@
                         hexInput.focus();
                         return;
                     }
+                    commitDraftColor();
                     closePicker(true, false);
                 });
             }
@@ -1208,20 +1225,14 @@
                     return;
                 }
                 hexInput.removeAttribute('aria-invalid');
-                var hsv = rgbToHsv(rgb);
-                hue = hsv.hue;
-                saturation = hsv.saturation;
-                brightness = hsv.brightness;
-                renderColor();
-                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
-                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                setDraftColor(hexInput.value);
             });
             picker.querySelectorAll('[data-color-preset]').forEach(function (preset) {
                 preset.addEventListener('click', function () {
-                    setColor(preset.getAttribute('data-color-preset'));
+                    setDraftColor(preset.getAttribute('data-color-preset'));
                 });
             });
-            hiddenInput.calendariSetColor = setColor;
+            hiddenInput.calendariSetColor = setSavedColor;
             picker.calendariCloseColorPicker = closePicker;
             var initialColor = parseHex(hiddenInput.value);
             if (initialColor) {

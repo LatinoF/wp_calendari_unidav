@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.8.9 - 2026-11-30
+
+### Description
+Keep accent color edits in the modal preview until saved and remove preset hover movement.
+
+### Type
+Patch
+
+### Notes
+- Keep the accent field swatch unchanged while editing; apply its draft only from the modal save action.
+- Show the draft color in a rounded preview bar with centered, editable white hex text.
+- Remove all preset hover transforms while preserving each preset's color.
+
 ## v4.8.8 - 2026-11-30
 
 ### Description
