@@ -46,6 +46,14 @@ final class Calendari_Updater {
         }
 
         $plugin_basename = plugin_basename($this->plugin_file);
+        if (!is_object($upgrader)
+            || !isset($upgrader->result)
+            || is_wp_error($upgrader->result)
+            || !is_file(WP_PLUGIN_DIR . '/' . $plugin_basename)
+        ) {
+            return;
+        }
+
         $updated_plugins = array_filter(array(
             (string) ($options['plugin'] ?? ''),
             ...(array) ($options['plugins'] ?? array()),

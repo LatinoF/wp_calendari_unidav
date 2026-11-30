@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.8.2 - 2026-11-30
+
+### Description
+Fix the v4.8.1 update package structure and prevent activation attempts when the plugin file is missing.
+
+### Type
+Patch
+
+### Notes
+- Include an explicit `calendari/` root directory entry in the update ZIP so WordPress installs files under the expected plugin path.
+- Verify the upgrader succeeded and the plugin file exists before restoring activation.
+
 ## v4.8.1 - 2026-11-30
 
 ### Description
