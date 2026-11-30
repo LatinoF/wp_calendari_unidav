@@ -586,6 +586,7 @@
     var syncDatePickerDisplays = initializeDatePickers();
 
     var customSelectId = 0;
+    var activeAdminSelectClose = null;
 
     function syncAdminSelect(select) {
         if (select && select.calendariSyncDropdown) {
@@ -654,6 +655,9 @@
                 }
                 panel.hidden = true;
                 trigger.setAttribute('aria-expanded', 'false');
+                if (activeAdminSelectClose === closeSelect) {
+                    activeAdminSelectClose = null;
+                }
                 window.removeEventListener('resize', positionPanel);
                 window.removeEventListener('scroll', positionPanel, true);
                 if (returnFocus) {
@@ -757,11 +761,15 @@
             }
 
             function openSelect() {
+                if (activeAdminSelectClose && activeAdminSelectClose !== closeSelect) {
+                    activeAdminSelectClose(false);
+                }
                 renderOptions();
                 panel.hidden = false;
                 if (typeof panel.showPopover === 'function' && !panel.matches(':popover-open')) {
                     panel.showPopover();
                 }
+                activeAdminSelectClose = closeSelect;
                 trigger.setAttribute('aria-expanded', 'true');
                 positionPanel();
                 window.addEventListener('resize', positionPanel);

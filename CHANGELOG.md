@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.8.1 - 2026-11-30
+
+### Description
+Ensure only one custom dropdown remains open at a time in the Create Shortcode section.
+
+### Type
+Patch
+
+### Notes
+- Close the currently open custom dropdown when another dropdown is opened.
+
 ## v4.8.0 - 2026-11-27
 
 ### Description
