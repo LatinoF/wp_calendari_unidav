@@ -199,11 +199,21 @@
     white-space: nowrap;
 }
 
-.calendari-builder-form,
-.calendari-settings-form {
+.calendari-builder-form {
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.calendari-settings-form {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.calendari-settings-grid {
+    display: grid;
+    gap: .9rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .calendari-shortcode-builder-form {
@@ -263,14 +273,21 @@
 }
 
 .calendari-setting-control {
-    align-items: end;
+    align-items: center;
+    background: var(--calendari-admin-surface);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 12px;
     display: grid;
-    gap: .5rem;
+    gap: .9rem;
     grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 7rem;
+    min-width: 0;
+    padding: 1rem;
 }
 
 .calendari-setting-control label {
     min-width: 0;
+    width: 100%;
 }
 
 .calendari-builder-form label,
@@ -308,6 +325,49 @@
     height: var(--calendari-control-height);
     min-height: var(--calendari-control-height);
     padding: .45rem .65rem;
+}
+
+.calendari-settings-form select {
+    width: 100%;
+}
+
+.calendari-settings-form input[type="color"] {
+    cursor: pointer;
+    height: 2.8rem;
+    max-width: 5rem;
+    padding: .25rem;
+}
+
+.calendari-settings-actions {
+    border-top: 1px solid var(--calendari-admin-line);
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 1rem;
+}
+
+.calendari-settings-save {
+    gap: .55rem;
+    justify-content: center;
+    min-width: 11rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+.calendari-settings-save .ti {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.calendari-admin .calendari-setting-control .calendari-setting-reset {
+    flex: 0 0 2.6rem;
+    justify-content: center;
+    padding: 0;
+    width: 2.6rem;
+}
+
+.calendari-setting-reset .ti {
+    font-size: 1.1rem;
+    line-height: 1;
 }
 
 .calendari-admin input[type=checkbox],
@@ -389,8 +449,7 @@
     padding-top: 0;
 }
 
-.calendari-builder-form > button,
-.calendari-settings-form > button {
+.calendari-builder-form > button {
     grid-column: 1 / -1;
     justify-self: start;
 }
@@ -886,9 +945,20 @@
 @media (max-width: 720px) {
     .calendari-import-card,
     .calendari-builder-form,
-    .calendari-settings-form,
     .calendari-edit-form {
         grid-template-columns: 1fr;
+    }
+
+    .calendari-settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calendari-settings-actions {
+        justify-content: stretch;
+    }
+
+    .calendari-settings-save {
+        width: 100%;
     }
 
     .calendari-import-card form {

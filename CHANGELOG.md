@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.8.3 - 2026-11-30
+
+### Description
+Reorganize the Format settings tab and improve its reset, save, and font controls.
+
+### Type
+Patch
+
+### Notes
+- Lay out Format controls in a consistent responsive grid.
+- Replace text reset buttons with accessible icon-only controls and add an icon to Save Settings.
+- Add an inherit option and common font families.
+
 ## v4.8.2 - 2026-11-30
 
 ### Description

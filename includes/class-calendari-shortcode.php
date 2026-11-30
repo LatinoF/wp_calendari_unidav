@@ -287,10 +287,23 @@ final class Calendari_Shortcode {
             'font_family' => 'Nunito',
             'accent_color' => '#037aa4',
         ));
-        $font_family = in_array($settings['font_family'], array('Nunito', 'system-ui', 'Arial', 'Georgia'), true) ? $settings['font_family'] : 'Nunito';
+        $font_families = array(
+            'inherit' => 'inherit',
+            'Nunito' => '"Nunito", system-ui, sans-serif',
+            'system-ui' => 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+            'Arial' => 'Arial, Helvetica, sans-serif',
+            'Helvetica' => 'Helvetica, Arial, sans-serif',
+            'Verdana' => 'Verdana, sans-serif',
+            'Tahoma' => 'Tahoma, sans-serif',
+            'Trebuchet MS' => '"Trebuchet MS", sans-serif',
+            'Georgia' => 'Georgia, serif',
+            'Times New Roman' => '"Times New Roman", Times, serif',
+            'Courier New' => '"Courier New", Courier, monospace',
+        );
+        $font_family = $font_families[$settings['font_family']] ?? $font_families['Nunito'];
         $colors = Calendari_Colors::derive($settings['accent_color']);
         $css = sprintf(
-            '.calendari-calendar { --calendari-table-radius: %dpx; --calendari-font-family: %s, system-ui, sans-serif; --calendari-header: %s; --calendari-row-soft: %s; --calendari-surface: %s; --calendari-card: %s; --calendari-ink: %s; --calendari-muted: %s; --calendari-accent: %s; --calendari-accent-deep: %s; --calendari-accent-soft: %s; --calendari-line: %s; --calendari-border: %s; --calendari-contrast: %s; }',
+            '.calendari-calendar { --calendari-table-radius: %dpx; --calendari-font-family: %s; --calendari-header: %s; --calendari-row-soft: %s; --calendari-surface: %s; --calendari-card: %s; --calendari-ink: %s; --calendari-muted: %s; --calendari-accent: %s; --calendari-accent-deep: %s; --calendari-accent-soft: %s; --calendari-line: %s; --calendari-border: %s; --calendari-contrast: %s; }',
             max(0, min(40, absint($settings['border_radius']))),
             $font_family,
             $colors['header'],

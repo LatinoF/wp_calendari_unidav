@@ -756,6 +756,10 @@ final class Calendari_Admin {
 
     private function render_graphics_settings(?array $notice = null): void {
         $settings = $this->get_graphics_settings();
+        $font_options = $this->get_graphics_font_options();
+        if (!array_key_exists($settings['font_family'], $font_options)) {
+            $settings['font_family'] = $this->get_graphics_defaults()['font_family'];
+        }
         ?>
         <div class="calendari-card">
             <div class="calendari-section-heading">
@@ -763,26 +767,77 @@ final class Calendari_Admin {
             </div>
             <form method="post" class="calendari-settings-form">
                 <?php wp_nonce_field('calendari_save_graphics', 'calendari_graphics_nonce'); ?>
-                <div class="calendari-setting-control"><label><span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span><input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>"></label><button type="submit" name="calendari_reset_graphics" value="border_radius" class="button"><?php esc_html_e('Ripristina', 'calendari'); ?></button></div>
-                <div class="calendari-setting-control"><label><span><?php esc_html_e('FONT', 'calendari'); ?></span><select name="font_family">
-                    <option value="Nunito" <?php selected($settings['font_family'], 'Nunito'); ?>>Nunito</option>
-                    <option value="system-ui" <?php selected($settings['font_family'], 'system-ui'); ?>><?php esc_html_e('Font di sistema', 'calendari'); ?></option>
-                    <option value="Arial" <?php selected($settings['font_family'], 'Arial'); ?>>Arial</option>
-                    <option value="Georgia" <?php selected($settings['font_family'], 'Georgia'); ?>>Georgia</option>
-                </select></label><button type="submit" name="calendari_reset_graphics" value="font_family" class="button"><?php esc_html_e('Ripristina', 'calendari'); ?></button></div>
-                <div class="calendari-setting-control"><?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?><button type="submit" name="calendari_reset_graphics" value="accent_color" class="button"><?php esc_html_e('Ripristina', 'calendari'); ?></button></div>
-                <div class="calendari-setting-control"><label><span><?php esc_html_e('Formato data', 'calendari'); ?></span><select name="date_format">
-                    <?php foreach (Calendari_Format::date_formats() as $format => $label) : ?>
-                        <option value="<?php echo esc_attr($format); ?>" <?php selected($settings['date_format'], $format); ?>><?php echo esc_html($label); ?></option>
-                    <?php endforeach; ?>
-                </select></label><button type="submit" name="calendari_reset_graphics" value="date_format" class="button"><?php esc_html_e('Ripristina', 'calendari'); ?></button></div>
-                <button type="submit" name="calendari_save_graphics" class="button button-primary"><?php esc_html_e('Salva impostazioni', 'calendari'); ?></button>
+                <div class="calendari-settings-grid">
+                    <div class="calendari-setting-control">
+                        <label>
+                            <span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span>
+                            <input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>">
+                        </label>
+                        <?php $this->render_graphics_reset_button('border_radius', 'Reset border radius to default'); ?>
+                    </div>
+                    <div class="calendari-setting-control">
+                        <label>
+                            <span><?php esc_html_e('FONT', 'calendari'); ?></span>
+                            <select name="font_family">
+                                <?php foreach ($font_options as $font_value => $font_label) : ?>
+                                    <option value="<?php echo esc_attr($font_value); ?>" <?php selected($settings['font_family'], $font_value); ?>><?php echo esc_html($font_label); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <?php $this->render_graphics_reset_button('font_family', 'Reset font to default'); ?>
+                    </div>
+                    <div class="calendari-setting-control">
+                        <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
+                        <?php $this->render_graphics_reset_button('accent_color', 'Reset accent color to default'); ?>
+                    </div>
+                    <div class="calendari-setting-control">
+                        <label>
+                            <span><?php esc_html_e('Formato data', 'calendari'); ?></span>
+                            <select name="date_format">
+                                <?php foreach (Calendari_Format::date_formats() as $format => $label) : ?>
+                                    <option value="<?php echo esc_attr($format); ?>" <?php selected($settings['date_format'], $format); ?>><?php echo esc_html($label); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <?php $this->render_graphics_reset_button('date_format', 'Reset date format to default'); ?>
+                    </div>
+                </div>
+                <div class="calendari-settings-actions">
+                    <button type="submit" name="calendari_save_graphics" class="button button-primary calendari-settings-save">
+                        <i class="ti ti-device-floppy" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Salva impostazioni', 'calendari'); ?></span>
+                    </button>
+                </div>
                 <?php if ($notice) : ?>
                     <?php $this->render_notice($notice); ?>
                 <?php endif; ?>
             </form>
         </div>
         <?php
+    }
+
+    private function render_graphics_reset_button(string $field, string $label): void {
+        ?>
+        <button type="submit" name="calendari_reset_graphics" value="<?php echo esc_attr($field); ?>" class="button calendari-setting-reset" aria-label="<?php echo esc_attr($label); ?>" title="<?php echo esc_attr($label); ?>">
+            <i class="ti ti-refresh" aria-hidden="true"></i>
+        </button>
+        <?php
+    }
+
+    private function get_graphics_font_options(): array {
+        return array(
+            'inherit' => __('Eredita', 'calendari'),
+            'Nunito' => 'Nunito',
+            'system-ui' => __('Font di sistema', 'calendari'),
+            'Arial' => 'Arial',
+            'Helvetica' => 'Helvetica',
+            'Verdana' => 'Verdana',
+            'Tahoma' => 'Tahoma',
+            'Trebuchet MS' => 'Trebuchet MS',
+            'Georgia' => 'Georgia',
+            'Times New Roman' => 'Times New Roman',
+            'Courier New' => 'Courier New',
+        );
     }
 
     private function render_color_setting(string $name, string $label, string $value): void {
@@ -794,9 +849,11 @@ final class Calendari_Admin {
     private function handle_graphics_save(): void {
         check_admin_referer('calendari_save_graphics', 'calendari_graphics_nonce');
         $defaults = $this->get_graphics_settings();
+        $font_options = $this->get_graphics_font_options();
+        $font_family = sanitize_text_field(wp_unslash($_POST['font_family'] ?? ''));
         $settings = array(
             'border_radius' => max(0, min(40, absint($_POST['border_radius'] ?? $defaults['border_radius']))),
-            'font_family' => in_array($_POST['font_family'] ?? '', array('Nunito', 'system-ui', 'Arial', 'Georgia'), true) ? sanitize_text_field($_POST['font_family']) : $defaults['font_family'],
+            'font_family' => array_key_exists($font_family, $font_options) ? $font_family : $defaults['font_family'],
             'accent_color' => $this->sanitize_color($_POST['accent_color'] ?? '', $defaults['accent_color']),
             'date_format' => Calendari_Format::sanitize_date_format(wp_unslash($_POST['date_format'] ?? '')) ?: $defaults['date_format'],
         );
