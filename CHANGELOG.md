@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.8.8 - 2026-11-30
+
+### Description
+Restore the requested settings terminology and refine the color picker controls.
+
+### Type
+Patch
+
+### Notes
+- Keep the labels “Border Radius”, “Accent”, and “Reset” unchanged.
+- Remove the extra picker instruction, square the preset swatches with color-preserving hover feedback, and narrow the hue handle.
+- Localize the reset confirmation and picker interface in Italian and simplify its button layout.
+
 ## v4.8.7 - 2026-11-30
 
 ### Description

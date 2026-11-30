@@ -883,7 +883,7 @@
             activeResetButton = button;
             if (resetDescription) {
                 var settingLabel = button.getAttribute('data-reset-label') || 'il campo selezionato';
-                resetDescription.textContent = 'Ripristinare ' + settingLabel + ' ai valori predefiniti?';
+                resetDescription.textContent = 'Confermi il reset di ' + settingLabel + ' ai valori predefiniti?';
             }
             if (resetError) {
                 resetError.hidden = true;
@@ -926,7 +926,7 @@
             var settings = window.CalendariAdmin || {};
             if (!nonce || !settings.ajaxUrl) {
                 if (resetError) {
-                    resetError.textContent = 'Impossibile ripristinare il campo. Ricarica la pagina e riprova.';
+                    resetError.textContent = 'Impossibile eseguire il reset. Ricarica la pagina e riprova.';
                     resetError.hidden = false;
                 }
                 return;
@@ -950,7 +950,7 @@
                     if (!response.ok || !data.success) {
                         throw new Error(data && data.data && data.data.message
                             ? data.data.message
-                            : 'Impossibile ripristinare il campo. Riprova.');
+                            : 'Impossibile eseguire il reset. Riprova.');
                     }
                     return data.data;
                 });
@@ -958,12 +958,12 @@
                 updateResetField(data.field, data.value);
                 closeResetDialog(false);
                 if (resetStatus) {
-                    resetStatus.textContent = data.message || 'Impostazione ripristinata.';
+                    resetStatus.textContent = data.message || 'Reset completato.';
                     resetStatus.hidden = false;
                 }
             }).catch(function (error) {
                 if (resetError) {
-                    resetError.textContent = error.message || 'Impossibile ripristinare il campo. Riprova.';
+                    resetError.textContent = error.message || 'Impossibile eseguire il reset. Riprova.';
                     resetError.hidden = false;
                 }
                 resetConfirm.disabled = false;
@@ -1075,7 +1075,7 @@
             function renderColor() {
                 var color = hsvToHex();
                 preview.style.setProperty('--calendari-picked-color', color);
-                valueLabel.textContent = 'Colore accento ' + color.toUpperCase();
+                valueLabel.textContent = 'Accent ' + color.toUpperCase();
                 hiddenInput.value = color;
                 hexInput.value = color.toUpperCase();
                 hexInput.removeAttribute('aria-invalid');
