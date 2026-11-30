@@ -620,8 +620,9 @@
     background: var(--calendari-picked-color, #037aa4);
     border: 1px solid rgb(0 0 0 / 14%);
     border-radius: 10px;
+    box-sizing: border-box;
     display: flex;
-    height: 3.4rem;
+    height: 2.4rem;
     justify-content: center;
     overflow: hidden;
     padding: .35rem;
@@ -630,7 +631,7 @@
 .calendari-settings-form .calendari-color-preview-bar input[type="text"] {
     background: transparent;
     border: 0;
-    border-radius: 7px;
+    border-radius: 0;
     box-shadow: none;
     color: #fff;
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -642,20 +643,24 @@
     max-width: 12rem;
     padding: .3rem .5rem;
     text-align: center;
-    text-shadow: 0 1px 3px rgb(0 0 0 / 52%);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 44%);
     width: 100%;
 }
 
 .calendari-settings-form .calendari-color-preview-bar input[type="text"]:focus {
-    background: rgb(0 0 0 / 16%);
+    background: transparent;
     border: 0;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 70%) inset;
+    box-shadow: none;
     color: #fff;
     outline: 0;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 88%);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
 }
 
 .calendari-settings-form .calendari-color-preview-bar input[type="text"][aria-invalid="true"] {
-    box-shadow: 0 0 0 2px #fff inset;
+    text-decoration-color: #ffb4a8;
 }
 
 .calendari-color-hue-control,
@@ -714,6 +719,7 @@
     border: 2px solid var(--calendari-admin-card);
     border-radius: 6px;
     box-shadow: 0 0 0 1px var(--calendari-admin-line);
+    cursor: pointer;
     height: 1.55rem;
     justify-self: center;
     min-height: 1.55rem;

@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.8.10 - 2026-11-30
+
+### Description
+Compact the accent preview bar and keep its hex value as plain editable text.
+
+### Type
+Patch
+
+### Notes
+- Reduce the modal preview bar to the standard field height and remove the hex input's separate backdrop and border.
+- Add a pointer cursor to color presets without adding hover movement.
+
 ## v4.8.9 - 2026-11-30
 
 ### Description
