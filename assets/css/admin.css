@@ -366,15 +366,33 @@
     line-height: 1;
 }
 
-.calendari-admin .calendari-setting-control .calendari-setting-reset {
+.calendari-admin .calendari-card .calendari-setting-control .calendari-setting-reset {
     align-self: end;
     aspect-ratio: 1;
+    background: var(--calendari-admin-card);
+    border: 1px solid var(--calendari-admin-line);
+    color: var(--calendari-admin-muted);
     height: var(--calendari-control-height);
     justify-content: center;
     min-height: var(--calendari-control-height);
     min-width: var(--calendari-control-height);
     padding: 0;
+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease, transform .16s ease;
     width: var(--calendari-control-height);
+}
+
+.calendari-admin .calendari-card .calendari-setting-control .calendari-setting-reset:hover,
+.calendari-admin .calendari-card .calendari-setting-control .calendari-setting-reset:focus-visible {
+    background: var(--calendari-admin-soft);
+    border-color: var(--calendari-admin-accent);
+    box-shadow: 0 2px 8px rgb(6 28 39 / 12%);
+    color: var(--calendari-admin-deep);
+    transform: translateY(-1px);
+}
+
+.calendari-admin .calendari-card .calendari-setting-control .calendari-setting-reset:focus-visible {
+    outline: 2px solid var(--calendari-admin-accent);
+    outline-offset: 2px;
 }
 
 .calendari-setting-reset .ti {
@@ -416,20 +434,6 @@
     padding: 1.5rem;
 }
 
-.calendari-reset-dialog-icon {
-    align-items: center;
-    background: var(--calendari-admin-soft);
-    border: 1px solid var(--calendari-admin-line);
-    border-radius: 12px;
-    color: var(--calendari-admin-deep);
-    display: inline-flex;
-    font-size: 1.25rem;
-    height: 2.75rem;
-    justify-content: center;
-    margin-bottom: .9rem;
-    width: 2.75rem;
-}
-
 .calendari-reset-dialog h3 {
     color: var(--calendari-admin-ink);
     font-size: 1.15rem;
@@ -463,7 +467,17 @@
 }
 
 .calendari-reset-dialog-actions button {
+    align-items: center;
+    display: inline-flex;
+    gap: .45rem;
+    justify-content: center;
     min-width: 6rem;
+}
+
+.calendari-reset-dialog-actions .ti,
+.calendari-color-dialog-actions .ti {
+    font-size: 1rem;
+    line-height: 1;
 }
 
 .calendari-reset-dialog [data-reset-confirm]:disabled {
@@ -528,10 +542,8 @@
 }
 
 .calendari-color-dialog-heading {
-    align-items: flex-start;
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
+    display: grid;
+    gap: .25rem;
 }
 
 .calendari-color-dialog-heading h3 {
@@ -546,19 +558,6 @@
     margin: .25rem 0 0;
 }
 
-.calendari-admin .calendari-color-dialog-close {
-    flex: 0 0 2.4rem;
-    height: 2.4rem;
-    justify-content: center;
-    min-height: 2.4rem;
-    padding: 0;
-    width: 2.4rem;
-}
-
-.calendari-color-dialog-close .ti {
-    font-size: 1.1rem;
-}
-
 .calendari-color-dialog-actions {
     border-top: 1px solid var(--calendari-admin-line);
     display: flex;
@@ -568,17 +567,34 @@
     padding-top: .85rem;
 }
 
+.calendari-color-dialog-actions button {
+    align-items: center;
+    display: inline-flex;
+    gap: .45rem;
+    justify-content: center;
+    min-width: 6rem;
+}
+
 .calendari-color-spectrum {
+    background: var(--calendari-admin-card);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 10px;
+    cursor: crosshair;
+    height: 11rem;
+    isolation: isolate;
+    position: relative;
+    touch-action: none;
+}
+
+.calendari-color-spectrum-surface {
     background-color: var(--calendari-picker-hue, hsl(195 100% 50%));
     background-image:
         linear-gradient(0deg, #000, transparent),
         linear-gradient(90deg, #fff, transparent);
-    border: 1px solid rgb(0 0 0 / 12%);
-    border-radius: 9px;
-    cursor: crosshair;
-    height: 11rem;
-    position: relative;
-    touch-action: none;
+    border-radius: 8px;
+    inset: 1px;
+    pointer-events: none;
+    position: absolute;
 }
 
 .calendari-color-spectrum:focus-visible {
@@ -597,6 +613,7 @@
     top: 0;
     transform: translate(-50%, -50%);
     width: 1rem;
+    z-index: 1;
 }
 
 .calendari-color-hue-control,
@@ -618,10 +635,10 @@
     appearance: none;
     background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
     border: 0;
-    border-radius: 999px;
+    border-radius: 5px;
     cursor: pointer;
-    height: .65rem;
-    min-height: .65rem;
+    height: 1rem;
+    min-height: 1rem;
     padding: 0;
     width: 100%;
 }
@@ -630,17 +647,17 @@
     appearance: none;
     background: #fff;
     border: 2px solid var(--calendari-admin-deep);
-    border-radius: 50%;
-    height: 1rem;
+    border-radius: 5px;
+    height: 1.5rem;
     width: 1rem;
 }
 
 .calendari-settings-form .calendari-color-hue-control input[type="range"]::-moz-range-thumb {
     background: #fff;
     border: 2px solid var(--calendari-admin-deep);
-    border-radius: 50%;
-    height: .8rem;
-    width: .8rem;
+    border-radius: 5px;
+    height: 1.35rem;
+    width: .95rem;
 }
 
 .calendari-color-presets {

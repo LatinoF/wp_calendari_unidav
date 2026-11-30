@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.8.7 - 2026-11-30
+
+### Description
+Refine the Italian settings dialogs and custom accent picker controls.
+
+### Type
+Patch
+
+### Notes
+- Move preset colors above the color spectrum, correct the spectrum edges, and make the hue selector taller and rectangular.
+- Remove the redundant close control, add icons to save and cancel actions, and localize picker and reset dialogs in Italian.
+- Improve reset button backgrounds and hover feedback.
+
 ## v4.8.6 - 2026-11-30
 
 ### Description
