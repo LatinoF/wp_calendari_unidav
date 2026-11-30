@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.8.4 - 2026-11-30
+
+### Description
+Align Format reset buttons and accent color control to the standard field dimensions.
+
+### Type
+Patch
+
+### Notes
+- Make reset buttons square and the same height as the form controls, aligned to the input row.
+- Give the accent color picker the same full-width dimensions as the other fields.
+
 ## v4.8.3 - 2026-11-30
 
 ### Description

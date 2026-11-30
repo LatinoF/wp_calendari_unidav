@@ -273,7 +273,7 @@
 }
 
 .calendari-setting-control {
-    align-items: center;
+    align-items: end;
     background: var(--calendari-admin-surface);
     border: 1px solid var(--calendari-admin-line);
     border-radius: 12px;
@@ -287,6 +287,11 @@
 
 .calendari-setting-control label {
     min-width: 0;
+    width: 100%;
+}
+
+.calendari-setting-control input,
+.calendari-setting-control select {
     width: 100%;
 }
 
@@ -332,10 +337,13 @@
 }
 
 .calendari-settings-form input[type="color"] {
+    box-sizing: border-box;
     cursor: pointer;
-    height: 2.8rem;
-    max-width: 5rem;
+    height: var(--calendari-control-height);
+    max-width: none;
+    min-height: var(--calendari-control-height);
     padding: .25rem;
+    width: 100%;
 }
 
 .calendari-settings-actions {
@@ -359,10 +367,14 @@
 }
 
 .calendari-admin .calendari-setting-control .calendari-setting-reset {
-    flex: 0 0 2.6rem;
+    align-self: end;
+    aspect-ratio: 1;
+    height: var(--calendari-control-height);
     justify-content: center;
+    min-height: var(--calendari-control-height);
+    min-width: var(--calendari-control-height);
     padding: 0;
-    width: 2.6rem;
+    width: var(--calendari-control-height);
 }
 
 .calendari-setting-reset .ti {
