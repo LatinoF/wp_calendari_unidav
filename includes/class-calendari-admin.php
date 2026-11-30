@@ -14,6 +14,7 @@ final class Calendari_Admin {
         add_action('admin_init', array($this, 'handle_actions'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
         add_action('wp_ajax_calendari_filter_database', array($this, 'handle_filter_ajax'));
+        add_action('wp_ajax_calendari_reset_graphics', array($this, 'handle_graphics_reset_ajax'));
         add_action('wp_ajax_calendari_shortcode_builder_options', array($this, 'handle_shortcode_builder_options_ajax'));
         add_action('wp_ajax_calendari_save_exam_record', array($this, 'handle_exam_save_ajax'));
         add_action('wp_ajax_calendari_save_degree_session', array($this, 'handle_degree_save_ajax'));
@@ -78,10 +79,6 @@ final class Calendari_Admin {
 
         if (isset($_POST['calendari_save_graphics'])) {
             $this->handle_graphics_save();
-        }
-
-        if (isset($_POST['calendari_reset_graphics'])) {
-            $this->handle_graphics_reset();
         }
 
         if (isset($_POST['calendari_degree_save'])) {
@@ -773,7 +770,7 @@ final class Calendari_Admin {
                             <span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span>
                             <input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>">
                         </label>
-                        <?php $this->render_graphics_reset_button('border_radius', 'Reset border radius to default'); ?>
+                        <?php $this->render_graphics_reset_button('border_radius', 'border radius'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <label>
@@ -784,11 +781,11 @@ final class Calendari_Admin {
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <?php $this->render_graphics_reset_button('font_family', 'Reset font to default'); ?>
+                        <?php $this->render_graphics_reset_button('font_family', 'font'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
-                        <?php $this->render_graphics_reset_button('accent_color', 'Reset accent color to default'); ?>
+                        <?php $this->render_graphics_reset_button('accent_color', 'accent color'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <label>
@@ -799,7 +796,7 @@ final class Calendari_Admin {
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <?php $this->render_graphics_reset_button('date_format', 'Reset date format to default'); ?>
+                        <?php $this->render_graphics_reset_button('date_format', 'date format'); ?>
                     </div>
                 </div>
                 <div class="calendari-settings-actions">
@@ -812,13 +809,26 @@ final class Calendari_Admin {
                     <?php $this->render_notice($notice); ?>
                 <?php endif; ?>
             </form>
+            <p class="calendari-settings-reset-status" data-settings-reset-status role="status" aria-live="polite" hidden></p>
+            <dialog class="calendari-reset-dialog" data-reset-dialog aria-labelledby="calendari-reset-dialog-title">
+                <div class="calendari-reset-dialog-content">
+                    <div class="calendari-reset-dialog-icon" aria-hidden="true"><i class="ti ti-rotate-clockwise"></i></div>
+                    <h3 id="calendari-reset-dialog-title">Confirm reset</h3>
+                    <p data-reset-description>Restore this setting to its default value?</p>
+                    <p class="calendari-reset-dialog-error" data-reset-error role="alert" hidden></p>
+                    <div class="calendari-reset-dialog-actions">
+                        <button type="button" class="button" data-reset-cancel>Cancel</button>
+                        <button type="button" class="button button-primary" data-reset-confirm>Reset</button>
+                    </div>
+                </div>
+            </dialog>
         </div>
         <?php
     }
 
     private function render_graphics_reset_button(string $field, string $label): void {
         ?>
-        <button type="submit" name="calendari_reset_graphics" value="<?php echo esc_attr($field); ?>" class="button calendari-setting-reset" aria-label="<?php echo esc_attr($label); ?>" title="<?php echo esc_attr($label); ?>">
+        <button type="button" class="button calendari-setting-reset" data-reset-field="<?php echo esc_attr($field); ?>" data-reset-label="<?php echo esc_attr($label); ?>" aria-label="<?php echo esc_attr(sprintf(__('Restore %s to default', 'calendari'), $label)); ?>" title="<?php echo esc_attr(sprintf(__('Restore %s to default', 'calendari'), $label)); ?>">
             <i class="ti ti-refresh" aria-hidden="true"></i>
         </button>
         <?php
@@ -842,7 +852,33 @@ final class Calendari_Admin {
 
     private function render_color_setting(string $name, string $label, string $value): void {
         ?>
-        <label><span><?php esc_html_e($label, 'calendari'); ?></span><input type="color" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($value); ?>"></label>
+        <div class="calendari-custom-color" data-color-picker>
+            <label for="calendari-accent-color-trigger"><span><?php esc_html_e($label, 'calendari'); ?></span></label>
+            <button type="button" id="calendari-accent-color-trigger" class="calendari-color-trigger" data-color-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="calendari-accent-color-popover">
+                <span class="calendari-color-swatch" data-color-preview style="--calendari-picked-color: <?php echo esc_attr($value); ?>;"></span>
+                <span class="calendari-color-hex-value" data-color-value-label><?php echo esc_html(strtoupper($value)); ?></span>
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="calendari-color-popover" id="calendari-accent-color-popover" data-color-popover role="dialog" aria-label="Choose accent color" hidden>
+                <div class="calendari-color-spectrum" data-color-spectrum role="slider" tabindex="0" aria-label="Color saturation and brightness" aria-valuemin="0" aria-valuemax="100">
+                    <span class="calendari-color-spectrum-thumb" data-color-thumb aria-hidden="true"></span>
+                </div>
+                <label class="calendari-color-hue-control">
+                    <span>Hue</span>
+                    <input type="range" min="0" max="360" step="1" value="195" data-color-hue aria-label="Hue">
+                </label>
+                <div class="calendari-color-presets" role="group" aria-label="Suggested colors">
+                    <?php foreach (array('#037AA4', '#2563EB', '#0F766E', '#D97706', '#BE123C', '#6D28D9', '#334155', '#111827') as $preset) : ?>
+                        <button type="button" class="calendari-color-preset" data-color-preset="<?php echo esc_attr($preset); ?>" aria-label="<?php echo esc_attr(sprintf(__('Choose %s', 'calendari'), $preset)); ?>" title="<?php echo esc_attr($preset); ?>" style="--calendari-picked-color: <?php echo esc_attr($preset); ?>;"></button>
+                    <?php endforeach; ?>
+                </div>
+                <label class="calendari-color-hex-control">
+                    <span>Hex</span>
+                    <input type="text" value="<?php echo esc_attr(strtoupper($value)); ?>" maxlength="7" autocomplete="off" spellcheck="false" data-color-hex aria-label="Hex color value">
+                </label>
+            </div>
+            <input type="hidden" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($value); ?>" data-color-value>
+        </div>
         <?php
     }
 
@@ -861,18 +897,29 @@ final class Calendari_Admin {
         $this->redirect_with_notice(array('messages' => array(__('Impostazioni di formato salvate.', 'calendari'))), array('tab' => 'grafica'));
     }
 
-    private function handle_graphics_reset(): void {
-        check_admin_referer('calendari_save_graphics', 'calendari_graphics_nonce');
-        $field = sanitize_key($_POST['calendari_reset_graphics'] ?? '');
+    public function handle_graphics_reset_ajax(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Insufficient permissions.', 'calendari')), 403);
+        }
+        if (!check_ajax_referer('calendari_save_graphics', 'nonce', false)) {
+            wp_send_json_error(array('message' => __('The request expired. Reload the page and try again.', 'calendari')), 403);
+        }
+
+        $raw_field = wp_unslash($_POST['field'] ?? '');
+        $field = sanitize_key(is_scalar($raw_field) ? (string) $raw_field : '');
         $defaults = $this->get_graphics_defaults();
-        if (!isset($defaults[$field])) {
-            return;
+        if (!array_key_exists($field, $defaults)) {
+            wp_send_json_error(array('message' => __('Unknown setting.', 'calendari')), 400);
         }
 
         $settings = $this->get_graphics_settings();
         $settings[$field] = $defaults[$field];
         update_option('calendari_graphics', $settings);
-        $this->redirect_with_notice(array('messages' => array(__('Campo ripristinato.', 'calendari'))), array('tab' => 'grafica'));
+        wp_send_json_success(array(
+            'field' => $field,
+            'value' => $defaults[$field],
+            'message' => __('Setting restored.', 'calendari'),
+        ));
     }
 
     private function get_graphics_settings(): array {

@@ -839,6 +839,382 @@
 
     initializeAdminSelects();
 
+    function initializeGraphicsSettings() {
+        var settingsForm = document.querySelector('.calendari-settings-form');
+        if (!settingsForm) {
+            return;
+        }
+
+        var dialog = document.querySelector('[data-reset-dialog]');
+        var resetDescription = dialog ? dialog.querySelector('[data-reset-description]') : null;
+        var resetError = dialog ? dialog.querySelector('[data-reset-error]') : null;
+        var resetConfirm = dialog ? dialog.querySelector('[data-reset-confirm]') : null;
+        var resetCancel = dialog ? dialog.querySelector('[data-reset-cancel]') : null;
+        var resetStatus = document.querySelector('[data-settings-reset-status]');
+        var activeResetButton = null;
+
+        function closeResetDialog(returnFocus) {
+            if (!dialog) {
+                return;
+            }
+            if (typeof dialog.close === 'function' && dialog.open) {
+                dialog.close();
+            } else {
+                dialog.removeAttribute('open');
+            }
+            dialog.removeAttribute('aria-busy');
+            if (resetError) {
+                resetError.hidden = true;
+                resetError.textContent = '';
+            }
+            if (resetConfirm) {
+                resetConfirm.disabled = false;
+            }
+            if (returnFocus && activeResetButton) {
+                activeResetButton.focus({ preventScroll: true });
+            }
+            activeResetButton = null;
+        }
+
+        function openResetDialog(button) {
+            if (!dialog || !resetConfirm) {
+                return;
+            }
+            activeResetButton = button;
+            if (resetDescription) {
+                var settingLabel = button.getAttribute('data-reset-label') || 'this setting';
+                resetDescription.textContent = 'Restore ' + settingLabel + ' to its default value?';
+            }
+            if (resetError) {
+                resetError.hidden = true;
+                resetError.textContent = '';
+            }
+            if (resetStatus) {
+                resetStatus.hidden = true;
+                resetStatus.textContent = '';
+            }
+            resetConfirm.disabled = false;
+            if (typeof dialog.showModal === 'function') {
+                dialog.showModal();
+            } else {
+                dialog.setAttribute('open', '');
+            }
+            if (resetCancel) {
+                resetCancel.focus({ preventScroll: true });
+            }
+        }
+
+        function updateResetField(field, value) {
+            var control = settingsForm.querySelector('[name="' + field + '"]');
+            if (!control) {
+                return;
+            }
+            if ('accent_color' === field && typeof control.calendariSetColor === 'function') {
+                control.calendariSetColor(value);
+            } else {
+                control.value = value;
+                control.dispatchEvent(new Event('input', { bubbles: true }));
+                control.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        function resetCurrentField() {
+            if (!activeResetButton || !resetConfirm) {
+                return;
+            }
+            var nonce = settingsForm.querySelector('[name="calendari_graphics_nonce"]');
+            var settings = window.CalendariAdmin || {};
+            if (!nonce || !settings.ajaxUrl) {
+                if (resetError) {
+                    resetError.textContent = 'Unable to reset this setting. Please reload the page and try again.';
+                    resetError.hidden = false;
+                }
+                return;
+            }
+
+            var field = activeResetButton.getAttribute('data-reset-field') || '';
+            var payload = new URLSearchParams();
+            payload.set('action', 'calendari_reset_graphics');
+            payload.set('nonce', nonce.value);
+            payload.set('field', field);
+            resetConfirm.disabled = true;
+            dialog.setAttribute('aria-busy', 'true');
+
+            fetch(settings.ajaxUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: payload.toString(),
+            }).then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) {
+                        throw new Error(data && data.data && data.data.message
+                            ? data.data.message
+                            : 'Unable to reset this setting. Please try again.');
+                    }
+                    return data.data;
+                });
+            }).then(function (data) {
+                updateResetField(data.field, data.value);
+                closeResetDialog(false);
+                if (resetStatus) {
+                    resetStatus.textContent = data.message || 'Setting restored.';
+                    resetStatus.hidden = false;
+                }
+            }).catch(function (error) {
+                if (resetError) {
+                    resetError.textContent = error.message || 'Unable to reset this setting. Please try again.';
+                    resetError.hidden = false;
+                }
+                resetConfirm.disabled = false;
+                dialog.removeAttribute('aria-busy');
+            });
+        }
+
+        settingsForm.querySelectorAll('[data-reset-field]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                openResetDialog(button);
+            });
+        });
+
+        if (resetCancel) {
+            resetCancel.addEventListener('click', function () {
+                closeResetDialog(true);
+            });
+        }
+        if (resetConfirm) {
+            resetConfirm.addEventListener('click', resetCurrentField);
+        }
+        if (dialog) {
+            dialog.addEventListener('cancel', function () {
+                closeResetDialog(true);
+            });
+        }
+
+        document.querySelectorAll('[data-color-picker]').forEach(function (picker) {
+            var trigger = picker.querySelector('[data-color-trigger]');
+            var popover = picker.querySelector('[data-color-popover]');
+            var spectrum = picker.querySelector('[data-color-spectrum]');
+            var thumb = picker.querySelector('[data-color-thumb]');
+            var hueInput = picker.querySelector('[data-color-hue]');
+            var hexInput = picker.querySelector('[data-color-hex]');
+            var hiddenInput = picker.querySelector('[data-color-value]');
+            var preview = picker.querySelector('[data-color-preview]');
+            var valueLabel = picker.querySelector('[data-color-value-label]');
+            if (!trigger || !popover || !spectrum || !thumb || !hueInput || !hexInput || !hiddenInput || !preview || !valueLabel) {
+                return;
+            }
+
+            var hue = 195;
+            var saturation = 1;
+            var brightness = 1;
+
+            function parseHex(value) {
+                var match = /^#?([0-9a-f]{6})$/i.exec((value || '').trim());
+                if (!match) {
+                    return null;
+                }
+                var hex = match[1];
+                return {
+                    red: parseInt(hex.slice(0, 2), 16) / 255,
+                    green: parseInt(hex.slice(2, 4), 16) / 255,
+                    blue: parseInt(hex.slice(4, 6), 16) / 255,
+                };
+            }
+
+            function rgbToHsv(rgb) {
+                var red = rgb.red;
+                var green = rgb.green;
+                var blue = rgb.blue;
+                var maximum = Math.max(red, green, blue);
+                var minimum = Math.min(red, green, blue);
+                var delta = maximum - minimum;
+                var nextHue = 0;
+                if (delta) {
+                    if (maximum === red) {
+                        nextHue = 60 * (((green - blue) / delta) % 6);
+                    } else if (maximum === green) {
+                        nextHue = 60 * ((blue - red) / delta + 2);
+                    } else {
+                        nextHue = 60 * ((red - green) / delta + 4);
+                    }
+                }
+                return {
+                    hue: (nextHue + 360) % 360,
+                    saturation: maximum ? delta / maximum : 0,
+                    brightness: maximum,
+                };
+            }
+
+            function hsvToHex() {
+                var chroma = brightness * saturation;
+                var secondary = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
+                var offset = brightness - chroma;
+                var rgb;
+                if (hue < 60) {
+                    rgb = [chroma, secondary, 0];
+                } else if (hue < 120) {
+                    rgb = [secondary, chroma, 0];
+                } else if (hue < 180) {
+                    rgb = [0, chroma, secondary];
+                } else if (hue < 240) {
+                    rgb = [0, secondary, chroma];
+                } else if (hue < 300) {
+                    rgb = [secondary, 0, chroma];
+                } else {
+                    rgb = [chroma, 0, secondary];
+                }
+                return '#' + rgb.map(function (component) {
+                    return Math.round((component + offset) * 255).toString(16).padStart(2, '0');
+                }).join('');
+            }
+
+            function renderColor() {
+                var color = hsvToHex();
+                preview.style.setProperty('--calendari-picked-color', color);
+                valueLabel.textContent = color.toUpperCase();
+                hiddenInput.value = color;
+                hexInput.value = color.toUpperCase();
+                hexInput.removeAttribute('aria-invalid');
+                spectrum.style.setProperty('--calendari-picker-hue', 'hsl(' + hue + ' 100% 50%)');
+                thumb.style.left = (saturation * 100) + '%';
+                thumb.style.top = ((1 - brightness) * 100) + '%';
+                spectrum.setAttribute('aria-valuenow', String(Math.round(((saturation + brightness) / 2) * 100)));
+                spectrum.setAttribute('aria-valuetext', color.toUpperCase());
+                hueInput.value = String(Math.round(hue));
+                picker.querySelectorAll('[data-color-preset]').forEach(function (preset) {
+                    var selected = preset.getAttribute('data-color-preset').toLowerCase() === color;
+                    preset.setAttribute('aria-pressed', selected ? 'true' : 'false');
+                });
+            }
+
+            function setColor(value) {
+                var rgb = parseHex(value);
+                if (!rgb) {
+                    return false;
+                }
+                var hsv = rgbToHsv(rgb);
+                hue = hsv.hue;
+                saturation = hsv.saturation;
+                brightness = hsv.brightness;
+                renderColor();
+                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+            }
+
+            function setColorFromPointer(event) {
+                var bounds = spectrum.getBoundingClientRect();
+                if (!bounds.width || !bounds.height) {
+                    return;
+                }
+                saturation = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+                brightness = 1 - Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+                renderColor();
+            }
+
+            function closePicker(returnFocus) {
+                popover.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+                if (returnFocus) {
+                    trigger.focus({ preventScroll: true });
+                }
+            }
+
+            function openPicker() {
+                popover.hidden = false;
+                trigger.setAttribute('aria-expanded', 'true');
+                spectrum.focus({ preventScroll: true });
+            }
+
+            trigger.addEventListener('click', function () {
+                if (popover.hidden) {
+                    openPicker();
+                } else {
+                    closePicker(false);
+                }
+            });
+            hueInput.addEventListener('input', function () {
+                hue = Number(hueInput.value);
+                renderColor();
+            });
+            spectrum.addEventListener('pointerdown', function (event) {
+                event.preventDefault();
+                spectrum.setPointerCapture(event.pointerId);
+                setColorFromPointer(event);
+            });
+            spectrum.addEventListener('pointermove', function (event) {
+                if (spectrum.hasPointerCapture(event.pointerId)) {
+                    setColorFromPointer(event);
+                }
+            });
+            spectrum.addEventListener('keydown', function (event) {
+                var step = event.shiftKey ? .1 : .03;
+                if ('ArrowLeft' === event.key) {
+                    saturation = Math.max(0, saturation - step);
+                } else if ('ArrowRight' === event.key) {
+                    saturation = Math.min(1, saturation + step);
+                } else if ('ArrowUp' === event.key) {
+                    brightness = Math.min(1, brightness + step);
+                } else if ('ArrowDown' === event.key) {
+                    brightness = Math.max(0, brightness - step);
+                } else if ('Escape' === event.key) {
+                    event.preventDefault();
+                    closePicker(true);
+                    return;
+                } else {
+                    return;
+                }
+                event.preventDefault();
+                renderColor();
+            });
+            hexInput.addEventListener('input', function () {
+                var rgb = parseHex(hexInput.value);
+                if (!rgb) {
+                    hexInput.setAttribute('aria-invalid', 'true');
+                    return;
+                }
+                hexInput.removeAttribute('aria-invalid');
+                var hsv = rgbToHsv(rgb);
+                hue = hsv.hue;
+                saturation = hsv.saturation;
+                brightness = hsv.brightness;
+                renderColor();
+                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            picker.querySelectorAll('[data-color-preset]').forEach(function (preset) {
+                preset.addEventListener('click', function () {
+                    setColor(preset.getAttribute('data-color-preset'));
+                });
+            });
+            hiddenInput.calendariSetColor = setColor;
+            picker.calendariCloseColorPicker = closePicker;
+            var initialColor = parseHex(hiddenInput.value);
+            if (initialColor) {
+                var initialHsv = rgbToHsv(initialColor);
+                hue = initialHsv.hue;
+                saturation = initialHsv.saturation;
+                brightness = initialHsv.brightness;
+            }
+            renderColor();
+
+            document.addEventListener('click', function (event) {
+                if (!picker.contains(event.target) && !popover.hidden) {
+                    closePicker(false);
+                }
+            });
+            document.addEventListener('keydown', function (event) {
+                if ('Escape' === event.key && !popover.hidden) {
+                    event.preventDefault();
+                    closePicker(true);
+                }
+            });
+        });
+    }
+
+    initializeGraphicsSettings();
+
     function submitAjaxFilters(form, page, append) {
         var settings = window.CalendariAdmin || {};
         var card = form.closest('.calendari-card');

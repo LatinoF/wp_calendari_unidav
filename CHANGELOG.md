@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.8.5 - 2026-11-30
+
+### Description
+Add confirmed, in-place settings resets and a custom accent color picker.
+
+### Type
+Patch
+
+### Notes
+- Confirm resets in an accessible modal and update only the selected setting over AJAX.
+- Replace the native accent input with a custom hue, saturation, brightness, preset, and hex picker.
+
 ## v4.8.4 - 2026-11-30
 
 ### Description
