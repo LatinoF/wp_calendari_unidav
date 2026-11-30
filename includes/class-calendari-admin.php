@@ -856,27 +856,41 @@ final class Calendari_Admin {
             <label for="calendari-accent-color-trigger"><span><?php esc_html_e($label, 'calendari'); ?></span></label>
             <button type="button" id="calendari-accent-color-trigger" class="calendari-color-trigger" data-color-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="calendari-accent-color-popover">
                 <span class="calendari-color-swatch" data-color-preview style="--calendari-picked-color: <?php echo esc_attr($value); ?>;"></span>
-                <span class="calendari-color-hex-value" data-color-value-label><?php echo esc_html(strtoupper($value)); ?></span>
-                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                <span class="screen-reader-text calendari-color-hex-value" data-color-value-label><?php echo esc_html(sprintf(__('Accent color %s', 'calendari'), strtoupper($value))); ?></span>
             </button>
-            <div class="calendari-color-popover" id="calendari-accent-color-popover" data-color-popover role="dialog" aria-label="Choose accent color" hidden>
-                <div class="calendari-color-spectrum" data-color-spectrum role="slider" tabindex="0" aria-label="Color saturation and brightness" aria-valuemin="0" aria-valuemax="100">
-                    <span class="calendari-color-spectrum-thumb" data-color-thumb aria-hidden="true"></span>
+            <dialog class="calendari-color-dialog" id="calendari-accent-color-popover" data-color-popover aria-labelledby="calendari-accent-color-title">
+                <div class="calendari-color-dialog-content">
+                    <div class="calendari-color-dialog-heading">
+                        <div>
+                            <h3 id="calendari-accent-color-title">Choose accent color</h3>
+                            <p>Pick a color or enter a hex value.</p>
+                        </div>
+                        <button type="button" class="calendari-color-dialog-close" data-color-cancel aria-label="Cancel color selection" title="Cancel">
+                            <i class="ti ti-x" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="calendari-color-spectrum" data-color-spectrum role="slider" tabindex="0" aria-label="Color saturation and brightness" aria-valuemin="0" aria-valuemax="100">
+                        <span class="calendari-color-spectrum-thumb" data-color-thumb aria-hidden="true"></span>
+                    </div>
+                    <label class="calendari-color-hue-control">
+                        <span>Hue</span>
+                        <input type="range" min="0" max="360" step="1" value="195" data-color-hue aria-label="Hue">
+                    </label>
+                    <div class="calendari-color-presets" role="group" aria-label="Suggested colors">
+                        <?php foreach (array('#037AA4', '#2563EB', '#0F766E', '#D97706', '#BE123C', '#6D28D9', '#334155', '#111827') as $preset) : ?>
+                            <button type="button" class="calendari-color-preset" data-color-preset="<?php echo esc_attr($preset); ?>" aria-label="<?php echo esc_attr(sprintf(__('Choose %s', 'calendari'), $preset)); ?>" title="<?php echo esc_attr($preset); ?>" style="--calendari-picked-color: <?php echo esc_attr($preset); ?>;"></button>
+                        <?php endforeach; ?>
+                    </div>
+                    <label class="calendari-color-hex-control">
+                        <span>Hex</span>
+                        <input type="text" value="<?php echo esc_attr(strtoupper($value)); ?>" maxlength="7" autocomplete="off" spellcheck="false" data-color-hex aria-label="Hex color value">
+                    </label>
+                    <div class="calendari-color-dialog-actions">
+                        <button type="button" class="button" data-color-cancel>Cancel</button>
+                        <button type="button" class="button button-primary" data-color-apply>Apply</button>
+                    </div>
                 </div>
-                <label class="calendari-color-hue-control">
-                    <span>Hue</span>
-                    <input type="range" min="0" max="360" step="1" value="195" data-color-hue aria-label="Hue">
-                </label>
-                <div class="calendari-color-presets" role="group" aria-label="Suggested colors">
-                    <?php foreach (array('#037AA4', '#2563EB', '#0F766E', '#D97706', '#BE123C', '#6D28D9', '#334155', '#111827') as $preset) : ?>
-                        <button type="button" class="calendari-color-preset" data-color-preset="<?php echo esc_attr($preset); ?>" aria-label="<?php echo esc_attr(sprintf(__('Choose %s', 'calendari'), $preset)); ?>" title="<?php echo esc_attr($preset); ?>" style="--calendari-picked-color: <?php echo esc_attr($preset); ?>;"></button>
-                    <?php endforeach; ?>
-                </div>
-                <label class="calendari-color-hex-control">
-                    <span>Hex</span>
-                    <input type="text" value="<?php echo esc_attr(strtoupper($value)); ?>" maxlength="7" autocomplete="off" spellcheck="false" data-color-hex aria-label="Hex color value">
-                </label>
-            </div>
+            </dialog>
             <input type="hidden" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($value); ?>" data-color-value>
         </div>
         <?php

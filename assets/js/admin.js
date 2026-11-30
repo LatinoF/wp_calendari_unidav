@@ -1001,6 +1001,8 @@
             var hiddenInput = picker.querySelector('[data-color-value]');
             var preview = picker.querySelector('[data-color-preview]');
             var valueLabel = picker.querySelector('[data-color-value-label]');
+            var cancelButtons = picker.querySelectorAll('[data-color-cancel]');
+            var applyButton = picker.querySelector('[data-color-apply]');
             if (!trigger || !popover || !spectrum || !thumb || !hueInput || !hexInput || !hiddenInput || !preview || !valueLabel) {
                 return;
             }
@@ -1008,6 +1010,7 @@
             var hue = 195;
             var saturation = 1;
             var brightness = 1;
+            var colorBeforeOpen = hiddenInput.value;
 
             function parseHex(value) {
                 var match = /^#?([0-9a-f]{6})$/i.exec((value || '').trim());
@@ -1072,7 +1075,7 @@
             function renderColor() {
                 var color = hsvToHex();
                 preview.style.setProperty('--calendari-picked-color', color);
-                valueLabel.textContent = color.toUpperCase();
+                valueLabel.textContent = 'Accent color ' + color.toUpperCase();
                 hiddenInput.value = color;
                 hexInput.value = color.toUpperCase();
                 hexInput.removeAttribute('aria-invalid');
@@ -1113,8 +1116,15 @@
                 renderColor();
             }
 
-            function closePicker(returnFocus) {
-                popover.hidden = true;
+            function closePicker(returnFocus, revertChanges) {
+                if (revertChanges) {
+                    setColor(colorBeforeOpen);
+                }
+                if (typeof popover.close === 'function' && popover.open) {
+                    popover.close();
+                } else {
+                    popover.removeAttribute('open');
+                }
                 trigger.setAttribute('aria-expanded', 'false');
                 if (returnFocus) {
                     trigger.focus({ preventScroll: true });
@@ -1122,17 +1132,40 @@
             }
 
             function openPicker() {
-                popover.hidden = false;
+                colorBeforeOpen = hiddenInput.value;
+                if (typeof popover.showModal === 'function') {
+                    popover.showModal();
+                } else {
+                    popover.setAttribute('open', '');
+                }
                 trigger.setAttribute('aria-expanded', 'true');
                 spectrum.focus({ preventScroll: true });
             }
 
             trigger.addEventListener('click', function () {
-                if (popover.hidden) {
+                if (!popover.open && !popover.hasAttribute('open')) {
                     openPicker();
                 } else {
-                    closePicker(false);
+                    closePicker(false, true);
                 }
+            });
+            cancelButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    closePicker(true, true);
+                });
+            });
+            if (applyButton) {
+                applyButton.addEventListener('click', function () {
+                    if (hexInput.getAttribute('aria-invalid') === 'true') {
+                        hexInput.focus();
+                        return;
+                    }
+                    closePicker(true, false);
+                });
+            }
+            popover.addEventListener('cancel', function (event) {
+                event.preventDefault();
+                closePicker(true, true);
             });
             hueInput.addEventListener('input', function () {
                 hue = Number(hueInput.value);
@@ -1160,7 +1193,7 @@
                     brightness = Math.max(0, brightness - step);
                 } else if ('Escape' === event.key) {
                     event.preventDefault();
-                    closePicker(true);
+                    closePicker(true, true);
                     return;
                 } else {
                     return;
@@ -1199,17 +1232,6 @@
             }
             renderColor();
 
-            document.addEventListener('click', function (event) {
-                if (!picker.contains(event.target) && !popover.hidden) {
-                    closePicker(false);
-                }
-            });
-            document.addEventListener('keydown', function (event) {
-                if ('Escape' === event.key && !popover.hidden) {
-                    event.preventDefault();
-                    closePicker(true);
-                }
-            });
         });
     }
 

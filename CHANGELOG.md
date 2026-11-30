@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.8.6 - 2026-11-30
+
+### Description
+Restore the accent field's original appearance and open the custom color picker in a modal.
+
+### Type
+Patch
+
+### Notes
+- Keep the full-width accent swatch field, adjusting only the swatch corner radius.
+- Present custom color selection in an Apply/Cancel modal.
+
 ## v4.8.5 - 2026-11-30
 
 ### Description
