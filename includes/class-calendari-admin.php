@@ -14,7 +14,9 @@ final class Calendari_Admin {
         add_action('admin_init', array($this, 'handle_actions'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
         add_action('admin_post_calendari_export_exams', array($this, 'handle_export_exams'));
+        add_action('admin_post_calendari_export_exams_xlsx', array($this, 'handle_export_exams_xlsx'));
         add_action('admin_post_calendari_export_degree', array($this, 'handle_export_degree'));
+        add_action('admin_post_calendari_export_degree_xlsx', array($this, 'handle_export_degree_xlsx'));
         add_action('wp_ajax_calendari_filter_database', array($this, 'handle_filter_ajax'));
         add_action('wp_ajax_calendari_reset_graphics', array($this, 'handle_graphics_reset_ajax'));
         add_action('wp_ajax_calendari_shortcode_builder_options', array($this, 'handle_shortcode_builder_options_ajax'));
@@ -71,15 +73,19 @@ final class Calendari_Admin {
             return;
         }
 
-        if (isset($_POST['calendari_import'])) {
+        if (isset($_POST['calendari_import']) || isset($_POST['calendari_import_exams'])) {
             $this->handle_import();
         }
 
-        if (isset($_POST['calendari_clear_exams'])) {
+        if (!empty($_POST['calendari_import_degree'])) {
+            $this->handle_degree_import();
+        }
+
+        if (!empty($_POST['calendari_clear_exams'])) {
             $this->handle_clear_exams();
         }
 
-        if (isset($_POST['calendari_clear_degree'])) {
+        if (!empty($_POST['calendari_clear_degree'])) {
             $this->handle_clear_degree();
         }
 
@@ -1032,8 +1038,54 @@ final class Calendari_Admin {
         $this->redirect_with_notice(array('messages' => array_merge($messages, $result['errors'])), array('tab' => 'importazione'));
     }
 
+    private function handle_degree_import(): void {
+        check_admin_referer('calendari_degree_import', 'calendari_degree_nonce');
+        if (empty($_FILES['calendari_degree_file']['tmp_name'])) {
+            $this->redirect_with_notice(array('messages' => array(__('Seleziona un file CSV o XLSX.', 'calendari'))), array('tab' => 'importazione'));
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        $upload = wp_handle_upload(
+            $_FILES['calendari_degree_file'],
+            array(
+                'test_form' => false,
+                'mimes' => array(
+                    'csv' => 'text/csv',
+                    'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                ),
+            )
+        );
+        if (!empty($upload['error'])) {
+            $this->redirect_with_notice(array('messages' => array($upload['error'])), array('tab' => 'importazione'));
+        }
+        if (empty($upload['file']) || !is_file($upload['file'])) {
+            $this->redirect_with_notice(array('messages' => array(__('Il file caricato non è disponibile per l’importazione.', 'calendari'))), array('tab' => 'importazione'));
+        }
+
+        try {
+            $result = (new Calendari_Degree_Importer($this->degree_db, new Calendari_Importer($this->db)))->import_file($upload['file']);
+        } finally {
+            wp_delete_file($upload['file']);
+        }
+        if (is_wp_error($result)) {
+            $this->redirect_with_notice(array('messages' => array($result->get_error_message())), array('tab' => 'importazione'));
+        }
+
+        $messages = array(
+            sprintf(__('Righe elaborate: %1$d; inserite: %2$d; duplicati ignorati: %3$d.', 'calendari'), $result['rows'], $result['inserted'], $result['skipped']),
+        );
+        if (!empty($result['invalid_rows'])) {
+            $messages[] = sprintf(__('Righe non valide ignorate: %d.', 'calendari'), (int) $result['invalid_rows']);
+        }
+
+        $this->redirect_with_notice(array('messages' => array_merge($messages, $result['errors'])), array('tab' => 'importazione'));
+    }
+
     private function handle_clear_exams(): void {
-        check_admin_referer('calendari_clear_exams');
+        check_admin_referer('calendari_clear_exams', '_wpnonce');
+        if ('CONFERMO' !== sanitize_text_field(wp_unslash($_POST['confirmation_text'] ?? ''))) {
+            $this->redirect_with_notice(array('messages' => array(__('Scrivi CONFERMO per cancellare il database esami.', 'calendari'))), array('tab' => 'importazione'));
+        }
         $deleted = $this->db->clear_all();
         if (false === $deleted) {
             $this->redirect_with_notice(array('messages' => array(__('Impossibile cancellare il database esami.', 'calendari'))), array('tab' => 'importazione'));
@@ -1046,7 +1098,10 @@ final class Calendari_Admin {
     }
 
     private function handle_clear_degree(): void {
-        check_admin_referer('calendari_clear_degree');
+        check_admin_referer('calendari_clear_degree', '_wpnonce');
+        if ('CONFERMO' !== sanitize_text_field(wp_unslash($_POST['confirmation_text'] ?? ''))) {
+            $this->redirect_with_notice(array('messages' => array(__('Scrivi CONFERMO per cancellare il database laurea.', 'calendari'))), array('tab' => 'importazione'));
+        }
         $deleted = $this->degree_db->clear_all();
         if (false === $deleted) {
             $this->redirect_with_notice(array('messages' => array(__('Impossibile cancellare il database laurea.', 'calendari'))), array('tab' => 'importazione'));
@@ -1059,55 +1114,71 @@ final class Calendari_Admin {
     }
 
     public function handle_export_exams(): void {
-        if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('Permessi insufficienti.', 'calendari'), '', array('response' => 403));
-        }
-        check_admin_referer('calendari_export_exams');
+        $this->export_database_file('calendari_export_exams', 'calendari-esami', 'csv', Calendari_Importer::HEADERS, array($this, 'fetch_exam_export_rows'), array($this, 'format_exam_export_row'));
+    }
 
-        $this->stream_csv_download(
-            'calendari-esami-' . gmdate('Ymd') . '.csv',
-            Calendari_Importer::HEADERS,
-            function (int $limit, int $offset): array {
-                return $this->db->list(array(), $limit, $offset);
-            },
-            static function (array $record): array {
-                return array(
-                    $record['aa_id'] ?? '',
-                    $record['tipo_corso'] ?? '',
-                    $record['cds_ids'] ?? '',
-                    $record['gruppo'] ?? '',
-                    $record['data_apertura_prenotazioni'] ?? '',
-                    $record['data_chiusura_prenotazioni'] ?? '',
-                    $record['data_esami'] ?? '',
-                    $record['data_termine_pw'] ?? '',
-                    $record['tipo_prova'] ?? '',
-                    $record['sede'] ?? '',
-                );
-            }
-        );
-        exit;
+    public function handle_export_exams_xlsx(): void {
+        $this->export_database_file('calendari_export_exams_xlsx', 'calendari-esami', 'xlsx', Calendari_Importer::HEADERS, array($this, 'fetch_exam_export_rows'), array($this, 'format_exam_export_row'));
     }
 
     public function handle_export_degree(): void {
+        $this->export_database_file('calendari_export_degree', 'calendari-laurea', 'csv', array('AA_ID', 'DATA', 'SEDE'), array($this, 'fetch_degree_export_rows'), array($this, 'format_degree_export_row'));
+    }
+
+    public function handle_export_degree_xlsx(): void {
+        $this->export_database_file('calendari_export_degree_xlsx', 'calendari-laurea', 'xlsx', array('AA_ID', 'DATA', 'SEDE'), array($this, 'fetch_degree_export_rows'), array($this, 'format_degree_export_row'));
+    }
+
+    private function fetch_exam_export_rows(int $limit, int $offset): array {
+        return $this->db->list(array(), $limit, $offset);
+    }
+
+    private function format_exam_export_row(array $record): array {
+        return array(
+            $record['aa_id'] ?? '',
+            $record['tipo_corso'] ?? '',
+            $record['cds_ids'] ?? '',
+            $record['gruppo'] ?? '',
+            $record['data_apertura_prenotazioni'] ?? '',
+            $record['data_chiusura_prenotazioni'] ?? '',
+            $record['data_esami'] ?? '',
+            $record['data_termine_pw'] ?? '',
+            $record['tipo_prova'] ?? '',
+            $record['sede'] ?? '',
+        );
+    }
+
+    private function fetch_degree_export_rows(int $limit, int $offset): array {
+        return $this->degree_db->list(array(), $limit, $offset);
+    }
+
+    private function format_degree_export_row(array $record): array {
+        return array(
+            $record['aa_id'] ?? '',
+            $record['data'] ?? '',
+            $record['sede'] ?? '',
+        );
+    }
+
+    private function export_database_file(
+        string $nonce_action,
+        string $filename,
+        string $format,
+        array $headers,
+        callable $fetch_records,
+        callable $format_record
+    ): void {
         if (!current_user_can('manage_options')) {
             wp_die(esc_html__('Permessi insufficienti.', 'calendari'), '', array('response' => 403));
         }
-        check_admin_referer('calendari_export_degree');
+        check_admin_referer($nonce_action);
 
-        $this->stream_csv_download(
-            'calendari-laurea-' . gmdate('Ymd') . '.csv',
-            array('AA_ID', 'DATA', 'SEDE'),
-            function (int $limit, int $offset): array {
-                return $this->degree_db->list(array(), $limit, $offset);
-            },
-            static function (array $record): array {
-                return array(
-                    $record['aa_id'] ?? '',
-                    $record['data'] ?? '',
-                    $record['sede'] ?? '',
-                );
-            }
-        );
+        $filename .= '-' . gmdate('Ymd');
+        if ('xlsx' === $format) {
+            $this->stream_xlsx_download($filename . '.xlsx', $headers, $fetch_records, $format_record);
+        } else {
+            $this->stream_csv_download($filename . '.csv', $headers, $fetch_records, $format_record);
+        }
         exit;
     }
 
@@ -1137,6 +1208,116 @@ final class Calendari_Admin {
         } while ($count === $limit);
 
         fclose($output);
+    }
+
+    private function stream_xlsx_download(string $filename, array $headers, callable $fetch_records, callable $format_record): void {
+        if (!class_exists('ZipArchive')) {
+            wp_die(esc_html__('L’esportazione XLSX richiede l’estensione PHP ZipArchive.', 'calendari'));
+        }
+
+        $temporary_directory = trailingslashit(get_temp_dir()) . 'calendari-export-' . wp_generate_password(16, false, false);
+        if (!wp_mkdir_p($temporary_directory)) {
+            wp_die(esc_html__('Impossibile creare il file XLSX.', 'calendari'));
+        }
+
+        $sheet_path = trailingslashit($temporary_directory) . 'sheet1.xml';
+        $zip_path = tempnam(get_temp_dir(), 'calendari-export-');
+        if (!$zip_path) {
+            rmdir($temporary_directory);
+            wp_die(esc_html__('Impossibile creare il file XLSX.', 'calendari'));
+        }
+
+        $sheet = fopen($sheet_path, 'wb');
+        if (false === $sheet) {
+            wp_delete_file($zip_path);
+            rmdir($temporary_directory);
+            wp_die(esc_html__('Impossibile creare il file XLSX.', 'calendari'));
+        }
+
+        fwrite($sheet, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
+        fwrite($sheet, '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>');
+        $row_number = 0;
+        $write_row = function (array $values) use ($sheet, &$row_number): void {
+            $row_number++;
+            fwrite($sheet, '<row r="' . $row_number . '">');
+            foreach (array_values($values) as $column_index => $value) {
+                $reference = $this->xlsx_column_name($column_index + 1) . $row_number;
+                $text = wp_check_invalid_utf8((string) ($value ?? ''));
+                $text = preg_replace('/[^\x09\x0A\x0D\x20-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $text);
+                $escaped = htmlspecialchars((string) $text, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+                fwrite($sheet, '<c r="' . $reference . '" t="inlineStr"><is><t xml:space="preserve">' . $escaped . '</t></is></c>');
+            }
+            fwrite($sheet, '</row>');
+        };
+
+        $write_row($headers);
+        $limit = 500;
+        $offset = 0;
+        do {
+            $records = $fetch_records($limit, $offset);
+            foreach ($records as $record) {
+                $write_row($format_record($record));
+            }
+            $count = count($records);
+            $offset += $count;
+        } while ($count === $limit);
+        fwrite($sheet, '</sheetData></worksheet>');
+        fclose($sheet);
+
+        $zip = new ZipArchive();
+        $opened = $zip->open($zip_path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        if (true !== $opened) {
+            wp_delete_file($sheet_path);
+            wp_delete_file($zip_path);
+            rmdir($temporary_directory);
+            wp_die(esc_html__('Impossibile creare il file XLSX.', 'calendari'));
+        }
+
+        $archive_created = $zip->addFromString(
+            '[Content_Types].xml',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'
+        );
+        $archive_created = $archive_created && $zip->addFromString(
+            '_rels/.rels',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+        );
+        $archive_created = $archive_created && $zip->addFromString(
+            'xl/workbook.xml',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Calendari" sheetId="1" r:id="rId1"/></sheets></workbook>'
+        );
+        $archive_created = $archive_created && $zip->addFromString(
+            'xl/_rels/workbook.xml.rels',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'
+        );
+        $archive_created = $archive_created && $zip->addFile($sheet_path, 'xl/worksheets/sheet1.xml');
+        $archive_closed = $zip->close();
+
+        if (!$archive_created || !$archive_closed) {
+            wp_delete_file($sheet_path);
+            wp_delete_file($zip_path);
+            rmdir($temporary_directory);
+            wp_die(esc_html__('Impossibile creare il file XLSX.', 'calendari'));
+        }
+
+        nocache_headers();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="' . sanitize_file_name($filename) . '"');
+        header('X-Content-Type-Options: nosniff');
+        readfile($zip_path);
+        wp_delete_file($sheet_path);
+        wp_delete_file($zip_path);
+        rmdir($temporary_directory);
+    }
+
+    private function xlsx_column_name(int $index): string {
+        $name = '';
+        while ($index > 0) {
+            $remainder = ($index - 1) % 26;
+            $name = chr(65 + $remainder) . $name;
+            $index = intdiv($index - 1, 26);
+        }
+
+        return $name;
     }
 
     private function safe_csv_export_value(mixed $value): string {
@@ -1279,58 +1460,110 @@ final class Calendari_Admin {
     }
 
     private function render_import_form(?array $notice = null): void {
-        $exam_export_url = wp_nonce_url(
-            add_query_arg('action', 'calendari_export_exams', admin_url('admin-post.php')),
-            'calendari_export_exams'
-        );
-        $degree_export_url = wp_nonce_url(
-            add_query_arg('action', 'calendari_export_degree', admin_url('admin-post.php')),
-            'calendari_export_degree'
+        $export_urls = array(
+            'exams_csv' => wp_nonce_url(add_query_arg('action', 'calendari_export_exams', admin_url('admin-post.php')), 'calendari_export_exams'),
+            'exams_xlsx' => wp_nonce_url(add_query_arg('action', 'calendari_export_exams_xlsx', admin_url('admin-post.php')), 'calendari_export_exams_xlsx'),
+            'degree_csv' => wp_nonce_url(add_query_arg('action', 'calendari_export_degree', admin_url('admin-post.php')), 'calendari_export_degree'),
+            'degree_xlsx' => wp_nonce_url(add_query_arg('action', 'calendari_export_degree_xlsx', admin_url('admin-post.php')), 'calendari_export_degree_xlsx'),
         );
         ?>
         <div class="calendari-data-layout">
-            <section class="calendari-card calendari-data-section">
+            <section class="calendari-card calendari-data-column">
                 <div class="calendari-section-heading">
-                    <h2><?php esc_html_e('Importa / Esporta', 'calendari'); ?></h2>
+                    <h2><?php esc_html_e('Import', 'calendari'); ?></h2>
                 </div>
                 <?php if ($notice) : ?>
                     <?php $this->render_notice($notice); ?>
                 <?php endif; ?>
-                <div class="calendari-data-controls">
+                <div class="calendari-data-tool">
+                    <h3><?php esc_html_e('Appelli d’esame', 'calendari'); ?></h3>
                     <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
                         <?php wp_nonce_field('calendari_import', 'calendari_nonce'); ?>
-                        <label class="screen-reader-text" for="calendari_file"><?php esc_html_e('File CSV o XLSX', 'calendari'); ?></label>
-                        <input type="file" id="calendari_file" name="calendari_file" accept=".csv,.xlsx" required>
-                        <button type="submit" name="calendari_import" class="button button-primary"><?php esc_html_e('Importa', 'calendari'); ?></button>
+                        <div class="calendari-file-picker" data-file-picker>
+                            <input class="calendari-file-picker-input" type="file" id="calendari_exam_file" name="calendari_file" accept=".csv,.xlsx" required>
+                            <label class="calendari-file-picker-button" for="calendari_exam_file">
+                                <i class="ti ti-upload" aria-hidden="true"></i>
+                                <span><?php esc_html_e('Scegli file', 'calendari'); ?></span>
+                            </label>
+                            <span class="calendari-file-picker-name" data-file-picker-name aria-live="polite"><?php esc_html_e('Nessun file selezionato', 'calendari'); ?></span>
+                        </div>
+                        <div class="calendari-data-tool-actions">
+                            <a class="button button-secondary" href="<?php echo esc_url(CALENDARI_URL . 'examples/calendar-sample.csv'); ?>" download><i class="ti ti-file-download" aria-hidden="true"></i><span><?php esc_html_e('Modello appelli CSV', 'calendari'); ?></span></a>
+                            <button type="submit" name="calendari_import" class="button button-primary"><i class="ti ti-upload" aria-hidden="true"></i><span><?php esc_html_e('Importa', 'calendari'); ?></span></button>
+                        </div>
                     </form>
-                    <div class="calendari-data-export-actions">
-                        <a class="button" href="<?php echo esc_url($exam_export_url); ?>"><?php esc_html_e('Esporta appelli CSV', 'calendari'); ?></a>
-                        <a class="button" href="<?php echo esc_url($degree_export_url); ?>"><?php esc_html_e('Esporta sessioni di laurea CSV', 'calendari'); ?></a>
-                        <a class="button button-secondary" href="<?php echo esc_url(CALENDARI_URL . 'examples/calendar-sample.csv'); ?>" download><?php esc_html_e('Modello CSV', 'calendari'); ?></a>
+                </div>
+                <div class="calendari-data-tool">
+                    <h3><?php esc_html_e('Sessioni di laurea', 'calendari'); ?></h3>
+                    <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
+                        <?php wp_nonce_field('calendari_degree_import', 'calendari_degree_nonce'); ?>
+                        <div class="calendari-file-picker" data-file-picker>
+                            <input class="calendari-file-picker-input" type="file" id="calendari_degree_file" name="calendari_degree_file" accept=".csv,.xlsx" required>
+                            <label class="calendari-file-picker-button" for="calendari_degree_file">
+                                <i class="ti ti-upload" aria-hidden="true"></i>
+                                <span><?php esc_html_e('Scegli file', 'calendari'); ?></span>
+                            </label>
+                            <span class="calendari-file-picker-name" data-file-picker-name aria-live="polite"><?php esc_html_e('Nessun file selezionato', 'calendari'); ?></span>
+                        </div>
+                        <div class="calendari-data-tool-actions">
+                            <a class="button button-secondary" href="<?php echo esc_url(CALENDARI_URL . 'examples/degree-sample.csv'); ?>" download><i class="ti ti-file-download" aria-hidden="true"></i><span><?php esc_html_e('Modello laurea CSV', 'calendari'); ?></span></a>
+                            <button type="submit" name="calendari_degree_import" value="1" class="button button-primary"><i class="ti ti-upload" aria-hidden="true"></i><span><?php esc_html_e('Importa', 'calendari'); ?></span></button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="calendari-card calendari-data-column">
+                <div class="calendari-section-heading">
+                    <h2><?php esc_html_e('Export', 'calendari'); ?></h2>
+                </div>
+                <div class="calendari-data-tool">
+                    <h3><?php esc_html_e('Appelli d’esame', 'calendari'); ?></h3>
+                    <div class="calendari-data-tool-actions">
+                        <a class="button" href="<?php echo esc_url($export_urls['exams_csv']); ?>"><i class="ti ti-file-type-csv" aria-hidden="true"></i><span>CSV</span></a>
+                        <a class="button" href="<?php echo esc_url($export_urls['exams_xlsx']); ?>"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><span>XLSX</span></a>
+                    </div>
+                </div>
+                <div class="calendari-data-tool">
+                    <h3><?php esc_html_e('Sessioni di laurea', 'calendari'); ?></h3>
+                    <div class="calendari-data-tool-actions">
+                        <a class="button" href="<?php echo esc_url($export_urls['degree_csv']); ?>"><i class="ti ti-file-type-csv" aria-hidden="true"></i><span>CSV</span></a>
+                        <a class="button" href="<?php echo esc_url($export_urls['degree_xlsx']); ?>"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><span>XLSX</span></a>
                     </div>
                 </div>
             </section>
 
-            <section class="calendari-card calendari-data-danger-zone">
+            <section class="calendari-card calendari-data-column calendari-data-danger-zone">
                 <div class="calendari-section-heading">
-                    <h2><?php esc_html_e('Zona pericolosa', 'calendari'); ?></h2>
+                    <h2><?php esc_html_e('Danger Zone', 'calendari'); ?></h2>
                 </div>
                 <div class="calendari-data-danger-actions">
-                    <form method="post">
-                        <?php wp_nonce_field('calendari_clear_exams'); ?>
-                        <button type="submit" name="calendari_clear_exams" value="1" class="button calendari-danger-button" onclick="return confirm('<?php echo esc_js(__('Cancellare tutti gli appelli? Questa operazione non può essere annullata.', 'calendari')); ?>');">
-                            <?php esc_html_e('Cancella database esami', 'calendari'); ?>
-                        </button>
-                    </form>
-                    <form method="post">
-                        <?php wp_nonce_field('calendari_clear_degree'); ?>
-                        <button type="submit" name="calendari_clear_degree" value="1" class="button calendari-danger-button" onclick="return confirm('<?php echo esc_js(__('Cancellare tutte le sessioni di laurea? Questa operazione non può essere annullata.', 'calendari')); ?>');">
-                            <?php esc_html_e('Cancella database laurea', 'calendari'); ?>
-                        </button>
-                    </form>
+                    <button type="button" class="button calendari-danger-button" data-open-data-danger data-danger-action="exams" data-danger-label="<?php echo esc_attr__('database esami', 'calendari'); ?>" data-danger-nonce="<?php echo esc_attr(wp_create_nonce('calendari_clear_exams')); ?>">
+                        <i class="ti ti-trash" aria-hidden="true"></i><span><?php esc_html_e('Cancella database esami', 'calendari'); ?></span>
+                    </button>
+                    <button type="button" class="button calendari-danger-button" data-open-data-danger data-danger-action="degree" data-danger-label="<?php echo esc_attr__('database laurea', 'calendari'); ?>" data-danger-nonce="<?php echo esc_attr(wp_create_nonce('calendari_clear_degree')); ?>">
+                        <i class="ti ti-trash" aria-hidden="true"></i><span><?php esc_html_e('Cancella database laurea', 'calendari'); ?></span>
+                    </button>
                 </div>
             </section>
         </div>
+        <dialog class="calendari-danger-dialog" data-data-danger-dialog aria-labelledby="calendari-danger-dialog-title">
+            <form method="post" class="calendari-danger-dialog-form" data-danger-form>
+                <h2 id="calendari-danger-dialog-title"><?php esc_html_e('Conferma eliminazione', 'calendari'); ?></h2>
+                <p data-danger-description><?php esc_html_e('L’operazione non può essere annullata.', 'calendari'); ?></p>
+                <label>
+                    <span><?php esc_html_e('Digita CONFERMO per procedere', 'calendari'); ?></span>
+                    <input type="text" name="confirmation_text" data-danger-confirm pattern="CONFERMO" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                </label>
+                <input type="hidden" name="_wpnonce" value="" data-danger-nonce>
+                <input type="hidden" name="calendari_clear_exams" value="" data-danger-exams-action>
+                <input type="hidden" name="calendari_clear_degree" value="" data-danger-degree-action>
+                <div class="calendari-danger-dialog-actions">
+                    <button type="button" class="button" data-danger-cancel><?php esc_html_e('Annulla', 'calendari'); ?></button>
+                    <button type="submit" class="button calendari-danger-button" data-danger-submit disabled><?php esc_html_e('Conferma', 'calendari'); ?></button>
+                </div>
+            </form>
+        </dialog>
         <?php
     }
 

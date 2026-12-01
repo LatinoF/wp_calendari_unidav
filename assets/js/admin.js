@@ -19,6 +19,106 @@
         });
     });
 
+    document.querySelectorAll('[data-file-picker]').forEach(function (picker) {
+        var input = picker.querySelector('input[type="file"]');
+        var fileName = picker.querySelector('[data-file-picker-name]');
+        if (!input || !fileName) {
+            return;
+        }
+
+        input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            fileName.textContent = file ? file.name : 'Nessun file selezionato';
+        });
+    });
+
+    var dataDangerDialog = document.querySelector('[data-data-danger-dialog]');
+    if (dataDangerDialog) {
+        var dangerForm = dataDangerDialog.querySelector('[data-danger-form]');
+        var dangerInput = dataDangerDialog.querySelector('[data-danger-confirm]');
+        var dangerSubmit = dataDangerDialog.querySelector('[data-danger-submit]');
+        var dangerNonce = dataDangerDialog.querySelector('[data-danger-nonce]');
+        var dangerDescription = dataDangerDialog.querySelector('[data-danger-description]');
+        var dangerExamsAction = dataDangerDialog.querySelector('[data-danger-exams-action]');
+        var dangerDegreeAction = dataDangerDialog.querySelector('[data-danger-degree-action]');
+
+        function resetDangerDialog() {
+            if (dangerInput) {
+                dangerInput.value = '';
+            }
+            if (dangerSubmit) {
+                dangerSubmit.disabled = true;
+            }
+            if (dangerNonce) {
+                dangerNonce.value = '';
+            }
+            if (dangerExamsAction) {
+                dangerExamsAction.value = '';
+            }
+            if (dangerDegreeAction) {
+                dangerDegreeAction.value = '';
+            }
+        }
+
+        document.querySelectorAll('[data-open-data-danger]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var action = button.getAttribute('data-danger-action') || '';
+                var target = button.getAttribute('data-danger-label') || '';
+                if (!dangerForm || !dangerInput || !dangerSubmit) {
+                    return;
+                }
+
+                resetDangerDialog();
+                if (dangerDescription) {
+                    dangerDescription.textContent = 'Stai per cancellare ' + target + '. Digita CONFERMO per procedere.';
+                }
+                if (dangerNonce) {
+                    dangerNonce.value = button.getAttribute('data-danger-nonce') || '';
+                }
+                if (dangerExamsAction) {
+                    dangerExamsAction.value = 'exams' === action ? '1' : '';
+                }
+                if (dangerDegreeAction) {
+                    dangerDegreeAction.value = 'degree' === action ? '1' : '';
+                }
+
+                if (typeof dataDangerDialog.showModal === 'function') {
+                    dataDangerDialog.showModal();
+                } else {
+                    dataDangerDialog.setAttribute('open', '');
+                }
+                dangerInput.focus({ preventScroll: true });
+            });
+        });
+
+        if (dangerInput && dangerSubmit) {
+            dangerInput.addEventListener('input', function () {
+                dangerSubmit.disabled = 'CONFERMO' !== dangerInput.value;
+            });
+        }
+
+        if (dangerForm && dangerInput) {
+            dangerForm.addEventListener('submit', function (event) {
+                if ('CONFERMO' !== dangerInput.value) {
+                    event.preventDefault();
+                }
+            });
+        }
+
+        var dangerCancel = dataDangerDialog.querySelector('[data-danger-cancel]');
+        if (dangerCancel) {
+            dangerCancel.addEventListener('click', function () {
+                if (typeof dataDangerDialog.close === 'function') {
+                    dataDangerDialog.close();
+                } else {
+                    dataDangerDialog.removeAttribute('open');
+                }
+            });
+        }
+
+        dataDangerDialog.addEventListener('close', resetDangerDialog);
+    }
+
     function cancelNoticeDismissal(notice) {
         if (notice && notice.calendariDismissTimer) {
             window.clearTimeout(notice.calendariDismissTimer);

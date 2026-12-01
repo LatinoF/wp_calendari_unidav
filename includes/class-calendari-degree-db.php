@@ -83,6 +83,17 @@ final class Calendari_Degree_DB {
         return false === $result ? false : (int) $this->wpdb->insert_id;
     }
 
+    public function has_exact_session(string $aa_id, string $date, string $venue): bool {
+        $sql = $this->wpdb->prepare(
+            "SELECT id FROM {$this->table} WHERE aa_id = %s AND data = %s AND HEX(sede) = HEX(%s) LIMIT 1",
+            Calendari_Format::normalize_academic_year_id($aa_id),
+            $date,
+            $venue
+        );
+
+        return (bool) $this->wpdb->get_var($sql);
+    }
+
     public function update(int $id, array $record): int|false {
         $date = (string) ($record['data'] ?? '');
         $month = Calendari_Format::month_from_date($date);

@@ -28,6 +28,27 @@ final class Calendari_Importer {
         $this->db = $db;
     }
 
+    public function read_rows(string $path, callable $consume_row): bool|WP_Error {
+        $extension = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
+        if (!in_array($extension, array('csv', 'xlsx'), true)) {
+            return new WP_Error('calendari_file_type', __('Sono supportati solo file CSV e XLSX.', 'calendari'));
+        }
+
+        $file_size = filesize($path);
+        $max_upload_size = (int) wp_max_upload_size();
+        if (false === $file_size || ($max_upload_size > 0 && $file_size > $max_upload_size)) {
+            return new WP_Error('calendari_import_size', __('Il file supera il limite di caricamento configurato per il sito.', 'calendari'));
+        }
+
+        try {
+            return 'csv' === $extension
+                ? $this->read_csv($path, $consume_row)
+                : $this->read_xlsx($path, $consume_row);
+        } catch (Throwable) {
+            return new WP_Error('calendari_import_failed', __('Impossibile elaborare il file caricato.', 'calendari'));
+        }
+    }
+
     public function import_file(string $path): array|WP_Error {
         $extension = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
         if (!in_array($extension, array('csv', 'xlsx'), true)) {

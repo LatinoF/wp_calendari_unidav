@@ -1,5 +1,42 @@
 # Changelog
 
+## v4.11.2 - 2026-12-01
+
+### Description
+Fix XLSX export temporary-file creation in standard WordPress admin requests.
+
+### Type
+Patch
+
+### Notes
+- Use PHP's built-in `tempnam()` instead of an unloaded WordPress helper.
+
+## v4.11.1 - 2026-12-01
+
+### Description
+Make exact graduation-venue duplicate detection compatible with SQLite and MySQL.
+
+### Type
+Patch
+
+### Notes
+- Compare venue values byte-for-byte using `HEX()` so case variants remain distinct across supported database engines.
+
+## v4.11.0 - 2026-12-01
+
+### Description
+Complete the DATA page redesign with separate import, export, and Danger Zone columns.
+
+### Type
+Minor
+
+### Notes
+- Add separate exam and graduation import controls and CSV templates.
+- Add graduation imports with exact duplicate skipping by AA_ID, DATA, and SEDE.
+- Export both databases as import-compatible CSV and XLSX files.
+- Require a modal confirmation with the exact text `CONFERMO` before clearing either database.
+- Add styled file pickers and responsive three-column DATA page layout.
+
 ## v4.10.0 - 2026-12-01
 
 ### Description

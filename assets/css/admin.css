@@ -141,33 +141,93 @@
 
 .calendari-data-layout {
     display: grid;
-    gap: 1rem;
+    align-items: start;
+    gap: .9rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.calendari-data-section .calendari-section-heading {
-    margin-bottom: 1rem;
-}
-
-.calendari-data-controls {
+.calendari-data-column {
+    align-content: start;
     display: grid;
-    gap: .75rem;
+    gap: .8rem;
+    min-width: 0;
 }
 
-.calendari-data-import-form {
-    align-items: center;
-    display: grid;
-    gap: .75rem;
-    grid-template-columns: minmax(0, 1fr) auto;
+.calendari-data-column > .calendari-section-heading {
     margin: 0;
 }
 
-.calendari-data-import-form input[type="file"] {
+.calendari-data-tool {
+    border-top: 1px solid var(--calendari-admin-line);
+    display: grid;
+    gap: .6rem;
     min-width: 0;
-    width: 100%;
+    padding-top: .75rem;
 }
 
-.calendari-data-import-form button {
-    height: var(--calendari-control-height);
+.calendari-data-tool h3 {
+    color: var(--calendari-admin-deep);
+    font-size: .82rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.calendari-data-import-form,
+.calendari-data-export-actions {
+    display: grid;
+    gap: .55rem;
+    margin: 0;
+    min-width: 0;
+}
+
+.calendari-file-picker {
+    align-items: center;
+    display: grid;
+    gap: .55rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-width: 0;
+}
+
+.calendari-file-picker-input {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.calendari-file-picker-button {
+    align-items: center;
+    background: var(--calendari-admin-card);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 8px;
+    color: var(--calendari-admin-deep);
+    cursor: pointer;
+    display: inline-flex !important;
+    gap: .4rem !important;
+    justify-content: center;
+    min-height: var(--calendari-control-height);
+    padding: .45rem .65rem;
+    white-space: nowrap;
+}
+
+.calendari-file-picker-button .ti {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.calendari-file-picker-input:focus-visible + .calendari-file-picker-button {
+    outline: 2px solid var(--calendari-admin-accent);
+    outline-offset: 2px;
+}
+
+.calendari-file-picker-name {
+    color: var(--calendari-admin-muted);
+    font-size: .75rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
@@ -179,6 +239,27 @@
     gap: .65rem;
 }
 
+.calendari-data-tool-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    min-width: 0;
+}
+
+.calendari-data-tool-actions .button {
+    align-items: center;
+    display: inline-flex;
+    gap: .35rem;
+    justify-content: center;
+    min-height: var(--calendari-control-height);
+}
+
+.calendari-data-tool-actions .ti {
+    font-size: .95rem;
+    line-height: 1;
+}
+
 .calendari-data-danger-zone {
     border-color: #e4a6a6;
 }
@@ -187,14 +268,21 @@
     color: #b42318;
 }
 
-.calendari-data-danger-actions form {
-    margin: 0;
+.calendari-data-danger-actions {
+    display: grid;
+    gap: .55rem;
 }
 
 .calendari-admin .calendari-data-danger-actions .calendari-danger-button {
+    align-items: center;
     background: #fff;
     border: 1px solid #d92d20;
     color: #b42318;
+    display: inline-flex;
+    gap: .45rem;
+    height: var(--calendari-control-height);
+    justify-content: flex-start;
+    width: 100%;
 }
 
 .calendari-admin .calendari-data-danger-actions .calendari-danger-button:hover,
@@ -202,6 +290,72 @@
     background: #fff1f0;
     border-color: #b42318;
     color: #8f1b13;
+}
+
+.calendari-danger-dialog {
+    background: var(--calendari-admin-card);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgb(6 28 39 / 28%);
+    color: var(--calendari-admin-ink);
+    max-width: calc(100vw - 2rem);
+    padding: 1.25rem;
+    width: 26rem;
+}
+
+.calendari-danger-dialog::backdrop {
+    background: rgb(12 29 43 / 46%);
+    backdrop-filter: blur(3px);
+}
+
+.calendari-danger-dialog-form {
+    display: grid;
+    gap: .85rem;
+}
+
+.calendari-danger-dialog-form h2,
+.calendari-danger-dialog-form p {
+    margin: 0;
+}
+
+.calendari-danger-dialog-form label {
+    display: grid;
+    gap: .35rem;
+}
+
+.calendari-danger-dialog-form label span {
+    color: var(--calendari-admin-deep);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.calendari-danger-dialog-form input[type="text"] {
+    background: var(--calendari-admin-card);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 8px;
+    color: var(--calendari-admin-ink);
+    min-height: var(--calendari-control-height);
+    padding: .45rem .65rem;
+}
+
+.calendari-danger-dialog-actions {
+    display: flex;
+    gap: .6rem;
+    justify-content: flex-end;
+}
+
+.calendari-danger-dialog-actions button {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: var(--calendari-control-height);
+}
+
+.calendari-danger-dialog [data-danger-submit]:disabled {
+    cursor: not-allowed;
+    opacity: .55;
 }
 
 .calendari-import-card {
@@ -1370,7 +1524,25 @@
     margin-left: 1.4rem;
 }
 
+@media (max-width: 1100px) {
+    .calendari-data-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .calendari-data-danger-zone {
+        grid-column: 1 / -1;
+    }
+}
+
 @media (max-width: 720px) {
+    .calendari-data-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calendari-data-danger-zone {
+        grid-column: auto;
+    }
+
     .calendari-import-card,
     .calendari-builder-form,
     .calendari-edit-form {
