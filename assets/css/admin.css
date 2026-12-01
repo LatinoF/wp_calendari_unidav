@@ -347,7 +347,6 @@
 }
 
 .calendari-settings-actions {
-    border-top: 1px solid var(--calendari-admin-line);
     display: flex;
     justify-content: flex-end;
     padding-top: 1rem;

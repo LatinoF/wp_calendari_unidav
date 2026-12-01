@@ -799,10 +799,10 @@ final class Calendari_Admin {
                     </div>
                     <div class="calendari-setting-control">
                         <label>
-                            <span><?php esc_html_e('GRANDEZZA TESTO TABELLE', 'calendari'); ?></span>
+                            <span><?php esc_html_e('GRANDEZZA FONT TABELLE (REM)', 'calendari'); ?></span>
                             <input type="number" name="table_font_size" min="0.75" max="1.5" step="0.05" value="<?php echo esc_attr(number_format($settings['table_font_size'], 2, '.', '')); ?>">
                         </label>
-                        <?php $this->render_graphics_reset_button('table_font_size', 'Grandezza testo tabelle'); ?>
+                        <?php $this->render_graphics_reset_button('table_font_size', 'Grandezza font tabelle (REM)'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <label>

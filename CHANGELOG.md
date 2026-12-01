@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.9.2 - 2026-12-01
+
+### Description
+Clarify the table font-size setting and remove its save-section separator.
+
+### Type
+Patch
+
+### Notes
+- Rename the Format setting to GRANDEZZA FONT TABELLE (REM).
+- Remove the divider line above the Save button while preserving its spacing.
+
 ## v4.9.1 - 2026-12-01
 
 ### Description
