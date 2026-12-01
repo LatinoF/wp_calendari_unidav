@@ -190,7 +190,7 @@
     border-collapse: separate;
     border-radius: 0;
     border-spacing: 0;
-    font-size: .875rem;
+    font-size: var(--calendari-table-font-size, .95rem);
     min-width: 100%;
     overflow: visible;
     width: max-content;
@@ -213,6 +213,7 @@
     border-bottom: 0;
     color: var(--calendari-ink);
     font-variant-numeric: tabular-nums;
+    font-size: var(--calendari-table-font-size, .95rem) !important;
     padding: .7rem 1rem;
     text-align: left;
     white-space: nowrap;
@@ -231,7 +232,7 @@
 }
 
 .calendari-table tbody td.calendari-month-cell {
-    font-size: .95rem;
+    font-size: inherit;
     font-weight: 700 !important;
 }
 
@@ -247,7 +248,7 @@
 
 .calendari-table tbody td.calendari-type-cell {
     color: var(--calendari-ink);
-    font-size: .95rem;
+    font-size: inherit;
     font-weight: 700 !important;
     letter-spacing: .05em;
     text-transform: uppercase;

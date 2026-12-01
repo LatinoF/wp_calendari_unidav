@@ -763,6 +763,7 @@ final class Calendari_Admin {
     private function render_graphics_settings(?array $notice = null): void {
         $settings = $this->get_graphics_settings();
         $font_options = $this->get_graphics_font_options();
+        $settings['table_font_size'] = $this->sanitize_table_font_size($settings['table_font_size'] ?? 0.95);
         if (!array_key_exists($settings['font_family'], $font_options)) {
             $settings['font_family'] = $this->get_graphics_defaults()['font_family'];
         }
@@ -791,6 +792,13 @@ final class Calendari_Admin {
                             </select>
                         </label>
                         <?php $this->render_graphics_reset_button('font_family', 'Font'); ?>
+                    </div>
+                    <div class="calendari-setting-control">
+                        <label>
+                            <span><?php esc_html_e('TABLE TEXT SIZE (REM)', 'calendari'); ?></span>
+                            <input type="number" name="table_font_size" min="0.75" max="1.5" step="0.05" value="<?php echo esc_attr(number_format($settings['table_font_size'], 2, '.', '')); ?>">
+                        </label>
+                        <?php $this->render_graphics_reset_button('table_font_size', 'Table text size'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
@@ -908,6 +916,7 @@ final class Calendari_Admin {
         $settings = array(
             'border_radius' => max(0, min(40, absint($_POST['border_radius'] ?? $defaults['border_radius']))),
             'font_family' => array_key_exists($font_family, $font_options) ? $font_family : $defaults['font_family'],
+            'table_font_size' => $this->sanitize_table_font_size(wp_unslash($_POST['table_font_size'] ?? $defaults['table_font_size']), (float) $defaults['table_font_size']),
             'accent_color' => $this->sanitize_color($_POST['accent_color'] ?? '', $defaults['accent_color']),
             'date_format' => Calendari_Format::sanitize_date_format(wp_unslash($_POST['date_format'] ?? '')) ?: $defaults['date_format'],
         );
@@ -948,9 +957,18 @@ final class Calendari_Admin {
         return array(
             'border_radius' => 10,
             'font_family' => 'Nunito',
+            'table_font_size' => 0.95,
             'accent_color' => '#037aa4',
             'date_format' => 'd/m/Y',
         );
+    }
+
+    private function sanitize_table_font_size(mixed $value, float $fallback = 0.95): float {
+        if (!is_scalar($value) || !is_numeric($value)) {
+            return $fallback;
+        }
+
+        return round(max(0.75, min(1.5, (float) $value)), 2);
     }
 
     private function sanitize_color(string $value, string $fallback): string {

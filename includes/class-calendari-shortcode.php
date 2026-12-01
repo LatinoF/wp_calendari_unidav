@@ -285,6 +285,7 @@ final class Calendari_Shortcode {
         $settings = wp_parse_args(get_option('calendari_graphics', array()), array(
             'border_radius' => 10,
             'font_family' => 'Nunito',
+            'table_font_size' => 0.95,
             'accent_color' => '#037aa4',
         ));
         $font_families = array(
@@ -301,10 +302,14 @@ final class Calendari_Shortcode {
             'Courier New' => '"Courier New", Courier, monospace',
         );
         $font_family = $font_families[$settings['font_family']] ?? $font_families['Nunito'];
+        $table_font_size = is_numeric($settings['table_font_size'])
+            ? max(0.75, min(1.5, (float) $settings['table_font_size']))
+            : 0.95;
         $colors = Calendari_Colors::derive($settings['accent_color']);
         $css = sprintf(
-            '.calendari-calendar { --calendari-table-radius: %dpx; --calendari-font-family: %s; --calendari-header: %s; --calendari-row-soft: %s; --calendari-surface: %s; --calendari-card: %s; --calendari-ink: %s; --calendari-muted: %s; --calendari-accent: %s; --calendari-accent-deep: %s; --calendari-accent-soft: %s; --calendari-line: %s; --calendari-border: %s; --calendari-contrast: %s; }',
+            '.calendari-calendar { --calendari-table-radius: %dpx; --calendari-table-font-size: %srem; --calendari-font-family: %s; --calendari-header: %s; --calendari-row-soft: %s; --calendari-surface: %s; --calendari-card: %s; --calendari-ink: %s; --calendari-muted: %s; --calendari-accent: %s; --calendari-accent-deep: %s; --calendari-accent-soft: %s; --calendari-line: %s; --calendari-border: %s; --calendari-contrast: %s; }',
             max(0, min(40, absint($settings['border_radius']))),
+            number_format($table_font_size, 2, '.', ''),
             $font_family,
             $colors['header'],
             $colors['row'],

@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.9.0 - 2026-12-01
+
+### Description
+Add a Format setting for table body text size.
+
+### Type
+Minor
+
+### Notes
+- Add a resettable rem-based font-size control for all table body cells, defaulting to 0.95rem.
+- Apply the setting consistently to month, exam-type, booking, deadline, date, and venue cells.
+
 ## v4.8.16 - 2026-12-01
 
 ### Description
