@@ -85,19 +85,19 @@ final class Calendari_Admin {
             $this->handle_degree_save();
         }
 
-        if (isset($_GET['calendari_delete'])) {
+        if (isset($_POST['calendari_delete'])) {
             $this->handle_delete();
         }
 
-        if (isset($_GET['calendari_visibility'])) {
+        if (isset($_POST['calendari_visibility'])) {
             $this->handle_visibility();
         }
 
-        if (isset($_GET['calendari_degree_delete'])) {
+        if (isset($_POST['calendari_degree_delete'])) {
             $this->handle_degree_delete();
         }
 
-        if (isset($_GET['calendari_degree_visibility'])) {
+        if (isset($_POST['calendari_degree_visibility'])) {
             $this->handle_degree_visibility();
         }
     }
@@ -732,15 +732,24 @@ final class Calendari_Admin {
                             <td><?php echo esc_html($record['sede']); ?></td>
                             <td class="calendari-actions-column">
                                 <div class="calendari-degree-actions">
-                                    <a class="calendari-icon-button calendari-icon-button-visibility<?php echo $is_hidden ? ' is-hidden' : ''; ?>" href="<?php echo esc_url(wp_nonce_url(add_query_arg(array('page' => 'calendari', 'tab' => 'database_laurea', 'calendari_degree_visibility' => $record['id'], 'calendari_degree_hidden' => $is_hidden ? '0' : '1'), admin_url('admin.php')), 'calendari_degree_visibility_' . $record['id'])); ?>" aria-label="<?php echo esc_attr($is_hidden ? __('Mostra la sessione nei calendari pubblici', 'calendari') : __('Nascondi la sessione dai calendari pubblici', 'calendari')); ?>" title="<?php echo esc_attr($is_hidden ? __('Mostra', 'calendari') : __('Nascondi', 'calendari')); ?>">
-                                        <i class="ti <?php echo $is_hidden ? 'ti-eye-off' : 'ti-eye'; ?>" aria-hidden="true"></i>
-                                    </a>
+                                    <form method="post" class="calendari-action-form">
+                                        <?php wp_nonce_field('calendari_degree_visibility_' . $record['id']); ?>
+                                        <input type="hidden" name="calendari_degree_visibility" value="<?php echo esc_attr($record['id']); ?>">
+                                        <input type="hidden" name="calendari_degree_hidden" value="<?php echo $is_hidden ? '0' : '1'; ?>">
+                                        <button type="submit" class="calendari-icon-button calendari-icon-button-visibility<?php echo $is_hidden ? ' is-hidden' : ''; ?>" aria-label="<?php echo esc_attr($is_hidden ? __('Mostra la sessione nei calendari pubblici', 'calendari') : __('Nascondi la sessione dai calendari pubblici', 'calendari')); ?>" title="<?php echo esc_attr($is_hidden ? __('Mostra', 'calendari') : __('Nascondi', 'calendari')); ?>">
+                                            <i class="ti <?php echo $is_hidden ? 'ti-eye-off' : 'ti-eye'; ?>" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
                                     <button type="button" class="calendari-icon-button calendari-icon-button-edit" data-degree-session-edit data-id="<?php echo esc_attr($record['id']); ?>" data-aa-id="<?php echo esc_attr($record['aa_id']); ?>" data-date="<?php echo esc_attr($record['data']); ?>" data-venue="<?php echo esc_attr($record['sede']); ?>" aria-label="<?php echo esc_attr(sprintf(__('Modifica sessione %s', 'calendari'), $record['aa_id'])); ?>" title="<?php esc_attr_e('Modifica', 'calendari'); ?>">
                                         <i class="ti ti-pencil" aria-hidden="true"></i>
                                     </button>
-                                    <a class="calendari-icon-button calendari-icon-button-delete" href="<?php echo esc_url(wp_nonce_url(add_query_arg(array('page' => 'calendari', 'tab' => 'database_laurea', 'calendari_degree_delete' => $record['id']), admin_url('admin.php')), 'calendari_degree_delete_' . $record['id'])); ?>" aria-label="<?php echo esc_attr(sprintf(__('Elimina sessione %s', 'calendari'), $record['aa_id'])); ?>" title="<?php esc_attr_e('Elimina', 'calendari'); ?>" onclick="return confirm('<?php echo esc_js(__('Eliminare questa sessione?', 'calendari')); ?>');">
-                                        <i class="ti ti-trash" aria-hidden="true"></i>
-                                    </a>
+                                    <form method="post" class="calendari-action-form">
+                                        <?php wp_nonce_field('calendari_degree_delete_' . $record['id']); ?>
+                                        <input type="hidden" name="calendari_degree_delete" value="<?php echo esc_attr($record['id']); ?>">
+                                        <button type="submit" class="calendari-icon-button calendari-icon-button-delete" aria-label="<?php echo esc_attr(sprintf(__('Elimina sessione %s', 'calendari'), $record['aa_id'])); ?>" title="<?php esc_attr_e('Elimina', 'calendari'); ?>" onclick="return confirm('<?php echo esc_js(__('Eliminare questa sessione?', 'calendari')); ?>');">
+                                            <i class="ti ti-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -972,8 +981,14 @@ final class Calendari_Admin {
             $this->redirect_with_notice(array('messages' => array($upload['error'])), array('tab' => 'importazione'));
         }
 
-        $result = (new Calendari_Importer($this->db))->import_file($upload['file']);
-        wp_delete_file($upload['file']);
+        if (empty($upload['file']) || !is_file($upload['file'])) {
+            $this->redirect_with_notice(array('messages' => array(__('Il file caricato non è disponibile per l’importazione.', 'calendari'))), array('tab' => 'importazione'));
+        }
+        try {
+            $result = (new Calendari_Importer($this->db))->import_file($upload['file']);
+        } finally {
+            wp_delete_file($upload['file']);
+        }
 
         if (is_wp_error($result)) {
             $this->redirect_with_notice(array('messages' => array($result->get_error_message())), array('tab' => 'importazione'));
@@ -982,8 +997,8 @@ final class Calendari_Admin {
         $messages = array(
             sprintf(__('Righe elaborate: %1$d; inserite: %2$d; aggiornate: %3$d.', 'calendari'), $result['rows'], $result['inserted'], $result['updated']),
         );
-        if ($result['errors']) {
-                $messages[] = sprintf(__('Righe non valide ignorate: %d.', 'calendari'), count($result['errors']));
+        if (!empty($result['invalid_rows'])) {
+            $messages[] = sprintf(__('Righe non valide ignorate: %d.', 'calendari'), (int) $result['invalid_rows']);
         }
 
         $this->redirect_with_notice(array('messages' => array_merge($messages, $result['errors'])), array('tab' => 'importazione'));
@@ -1019,7 +1034,7 @@ final class Calendari_Admin {
     }
 
     private function handle_delete(): void {
-        $id = absint($_GET['calendari_delete']);
+        $id = absint(wp_unslash($_POST['calendari_delete'] ?? 0));
         check_admin_referer('calendari_delete_' . $id);
         if ($id && false !== $this->db->delete($id)) {
             $this->redirect_with_notice(array('messages' => array(__('Record calendario eliminato.', 'calendari'))), array('tab' => 'database_esami'));
@@ -1029,8 +1044,8 @@ final class Calendari_Admin {
     }
 
     private function handle_visibility(): void {
-        $id = absint($_GET['calendari_visibility'] ?? 0);
-        $requested_state = wp_unslash($_GET['calendari_hidden'] ?? '');
+        $id = absint(wp_unslash($_POST['calendari_visibility'] ?? 0));
+        $requested_state = wp_unslash($_POST['calendari_hidden'] ?? '');
         if (!$id || !is_scalar($requested_state) || !in_array((string) $requested_state, array('0', '1'), true)) {
             $this->redirect_with_notice(array('messages' => array(__('Impostazione di visibilità dell’appello non valida.', 'calendari'))), array('tab' => 'database_esami'));
         }
@@ -1092,7 +1107,7 @@ final class Calendari_Admin {
     }
 
     private function handle_degree_delete(): void {
-        $id = absint($_GET['calendari_degree_delete']);
+        $id = absint(wp_unslash($_POST['calendari_degree_delete'] ?? 0));
         check_admin_referer('calendari_degree_delete_' . $id);
         if ($id && false !== $this->degree_db->delete($id)) {
             $this->redirect_with_notice(array('messages' => array(__('Sessione di laurea eliminata.', 'calendari'))), array('tab' => 'database_laurea'));
@@ -1102,8 +1117,8 @@ final class Calendari_Admin {
     }
 
     private function handle_degree_visibility(): void {
-        $id = absint($_GET['calendari_degree_visibility'] ?? 0);
-        $requested_state = wp_unslash($_GET['calendari_degree_hidden'] ?? '');
+        $id = absint(wp_unslash($_POST['calendari_degree_visibility'] ?? 0));
+        $requested_state = wp_unslash($_POST['calendari_degree_hidden'] ?? '');
         if (!$id || !is_scalar($requested_state) || !in_array((string) $requested_state, array('0', '1'), true)) {
             $this->redirect_with_notice(array('messages' => array(__('Impostazione di visibilità della sessione non valida.', 'calendari'))), array('tab' => 'database_laurea'));
         }
@@ -1124,7 +1139,8 @@ final class Calendari_Admin {
         <div class="calendari-card calendari-import-card">
             <div class="calendari-section-heading">
                 <h2><?php esc_html_e('Importa calendario esami', 'calendari'); ?></h2>
-                <p><?php esc_html_e('Upload a CSV or XLSX file. AA_ID is the first year only, for example 2026; the interface displays the full academic year. TIPO_CORSO accepts a course code or full course name without regard to capitalization. Booking opening and closing dates are optional; empty values display as DA DEFINIRE. CDS_IDS is optional and accepts comma-separated study-course codes. GRUPPO is optional and creates a separate table for matching events.', 'calendari'); ?></p>
+                <p><?php esc_html_e('Carica un file CSV o XLSX. AA_ID contiene solo il primo anno, ad esempio 2026; l’interfaccia mostra l’anno accademico completo. TIPO_CORSO accetta un codice o il nome completo del corso, senza distinzione tra maiuscole e minuscole. Le date di apertura e chiusura delle prenotazioni sono facoltative; se vuote, verrà mostrato DA DEFINIRE. CDS_IDS è facoltativo e accetta codici di corsi di studio separati da virgole. GRUPPO è facoltativo e crea una tabella separata per gli eventi corrispondenti.', 'calendari'); ?></p>
+                <p><?php esc_html_e('Il modello CSV contiene una riga di esempio: modificala o rimuovila prima dell’importazione.', 'calendari'); ?></p>
                 <a href="<?php echo esc_url(CALENDARI_URL . 'examples/calendar-sample.csv'); ?>" download><?php esc_html_e('Scarica il modello CSV', 'calendari'); ?></a>
             </div>
             <form method="post" enctype="multipart/form-data">
@@ -1347,15 +1363,24 @@ final class Calendari_Admin {
                             <td><?php echo $record['sede'] ? wp_kses($this->format_venue($record['sede']), array('br' => array())) : '—'; ?></td>
                             <td class="calendari-actions-column">
                                 <div class="calendari-degree-actions">
-                                    <a class="calendari-icon-button calendari-icon-button-visibility<?php echo $is_hidden ? ' is-hidden' : ''; ?>" href="<?php echo esc_url(wp_nonce_url(add_query_arg(array('page' => 'calendari', 'tab' => 'database_esami', 'calendari_visibility' => $record['id'], 'calendari_hidden' => $is_hidden ? '0' : '1'), admin_url('admin.php')), 'calendari_visibility_' . $record['id'])); ?>" aria-label="<?php echo esc_attr($is_hidden ? __('Mostra negli elenchi pubblici', 'calendari') : __('Nascondi dagli elenchi pubblici', 'calendari')); ?>" title="<?php echo esc_attr($is_hidden ? __('Mostra', 'calendari') : __('Nascondi', 'calendari')); ?>">
-                                        <i class="ti <?php echo $is_hidden ? 'ti-eye-off' : 'ti-eye'; ?>" aria-hidden="true"></i>
-                                    </a>
+                                    <form method="post" class="calendari-action-form">
+                                        <?php wp_nonce_field('calendari_visibility_' . $record['id']); ?>
+                                        <input type="hidden" name="calendari_visibility" value="<?php echo esc_attr($record['id']); ?>">
+                                        <input type="hidden" name="calendari_hidden" value="<?php echo $is_hidden ? '0' : '1'; ?>">
+                                        <button type="submit" class="calendari-icon-button calendari-icon-button-visibility<?php echo $is_hidden ? ' is-hidden' : ''; ?>" aria-label="<?php echo esc_attr($is_hidden ? __('Mostra negli elenchi pubblici', 'calendari') : __('Nascondi dagli elenchi pubblici', 'calendari')); ?>" title="<?php echo esc_attr($is_hidden ? __('Mostra', 'calendari') : __('Nascondi', 'calendari')); ?>">
+                                            <i class="ti <?php echo $is_hidden ? 'ti-eye-off' : 'ti-eye'; ?>" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
                                     <button type="button" class="calendari-icon-button calendari-icon-button-edit" data-exam-session-edit data-id="<?php echo esc_attr($record['id']); ?>" data-aa-id="<?php echo esc_attr($record['aa_id']); ?>" data-course="<?php echo esc_attr($record['tipo_corso']); ?>" data-course-ids="<?php echo esc_attr($record['cds_ids'] ?? ''); ?>" data-group="<?php echo esc_attr($record['gruppo'] ?? ''); ?>" data-booking-open="<?php echo esc_attr($record['data_apertura_prenotazioni']); ?>" data-booking-close="<?php echo esc_attr($record['data_chiusura_prenotazioni']); ?>" data-booking-dates-tbd="<?php echo !empty($record['booking_dates_tbd']) ? '1' : '0'; ?>" data-exam-date="<?php echo esc_attr($record['data_esami']); ?>" data-pw-deadline="<?php echo esc_attr($record['data_termine_pw'] ?? ''); ?>" data-exam-type="<?php echo esc_attr($record['tipo_prova'] ?? ''); ?>" data-venue="<?php echo esc_attr($record['sede']); ?>" aria-label="<?php echo esc_attr(sprintf(__('Modifica appello %s', 'calendari'), $record['aa_id'])); ?>" title="<?php esc_attr_e('Modifica', 'calendari'); ?>">
                                         <i class="ti ti-pencil" aria-hidden="true"></i>
                                     </button>
-                                    <a class="calendari-icon-button calendari-icon-button-delete" href="<?php echo esc_url(wp_nonce_url(add_query_arg(array('page' => 'calendari', 'tab' => 'database_esami', 'calendari_delete' => $record['id']), admin_url('admin.php')), 'calendari_delete_' . $record['id'])); ?>" aria-label="<?php echo esc_attr(sprintf(__('Elimina appello %s', 'calendari'), $record['aa_id'])); ?>" title="<?php esc_attr_e('Elimina', 'calendari'); ?>" onclick="return confirm('<?php echo esc_js(__('Eliminare questo record?', 'calendari')); ?>');">
-                                        <i class="ti ti-trash" aria-hidden="true"></i>
-                                    </a>
+                                    <form method="post" class="calendari-action-form">
+                                        <?php wp_nonce_field('calendari_delete_' . $record['id']); ?>
+                                        <input type="hidden" name="calendari_delete" value="<?php echo esc_attr($record['id']); ?>">
+                                        <button type="submit" class="calendari-icon-button calendari-icon-button-delete" aria-label="<?php echo esc_attr(sprintf(__('Elimina appello %s', 'calendari'), $record['aa_id'])); ?>" title="<?php esc_attr_e('Elimina', 'calendari'); ?>" onclick="return confirm('<?php echo esc_js(__('Eliminare questo record?', 'calendari')); ?>');">
+                                            <i class="ti ti-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

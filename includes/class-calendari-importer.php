@@ -3,6 +3,12 @@
 defined('ABSPATH') || exit;
 
 final class Calendari_Importer {
+    private const MAX_ERROR_DETAILS = 20;
+
+    private const XLSX_MAX_COLUMN_INDEX = 16383;
+
+    private const XLSX_MAX_ROW_NUMBER = 1048576;
+
     public const HEADERS = array(
         'AA_ID',
         'TIPO_CORSO',
@@ -24,97 +30,153 @@ final class Calendari_Importer {
 
     public function import_file(string $path): array|WP_Error {
         $extension = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
-
-        if ('csv' === $extension) {
-            $rows = $this->read_csv($path);
-        } elseif ('xlsx' === $extension) {
-            $rows = $this->read_xlsx($path);
-        } else {
+        if (!in_array($extension, array('csv', 'xlsx'), true)) {
             return new WP_Error('calendari_file_type', __('Sono supportati solo file CSV e XLSX.', 'calendari'));
         }
 
-        if (is_wp_error($rows)) {
-            return $rows;
+        $file_size = filesize($path);
+        $max_upload_size = (int) wp_max_upload_size();
+        if (false === $file_size || ($max_upload_size > 0 && $file_size > $max_upload_size)) {
+            return new WP_Error('calendari_import_size', __('Il file supera il limite di caricamento configurato per il sito.', 'calendari'));
         }
 
-        if (count($rows) < 2) {
-            return new WP_Error('calendari_empty_file', __('Il file deve contenere una riga di intestazione e almeno una riga dati.', 'calendari'));
-        }
+        $state = array(
+            'has_headers' => false,
+            'positions' => array(),
+            'rows' => 0,
+            'valid_rows' => 0,
+            'invalid_rows' => 0,
+            'errors' => array(),
+            'errors_truncated' => false,
+            'inserted' => 0,
+            'updated' => 0,
+        );
+        $transaction_started = false;
+        global $wpdb;
 
-        $headers = array_map(array($this, 'normalize_header'), array_shift($rows));
-        $required_headers = array_values(array_diff(self::HEADERS, array('CDS_IDS', 'GRUPPO', 'DATA_TERMINE_PW', 'SEDE', 'TIPO_PROVA')));
-        $allowed_headers = array_merge(self::HEADERS, array('MESE'));
-        if (count($headers) !== count(array_unique($headers)) || array_diff($required_headers, $headers) || array_diff($headers, $allowed_headers)) {
-            return new WP_Error(
-                'calendari_headers',
-                sprintf(
-                    /* translators: 1: required header list, 2: optional header list. */
-                    __('Intestazioni non valide. Colonne obbligatorie: %1$s. Colonne facoltative: %2$s.', 'calendari'),
-                    implode(', ', $required_headers),
-                    'CDS_IDS, GRUPPO, DATA_TERMINE_PW, TIPO_PROVA, SEDE'
-                )
-            );
-        }
+        $consume_row = function (array $row) use (&$state, &$transaction_started, $wpdb): ?WP_Error {
+            if (!$state['has_headers']) {
+                $headers = array_map(array($this, 'normalize_header'), array_map('strval', $row));
+                $required_headers = array_values(array_diff(self::HEADERS, array('CDS_IDS', 'GRUPPO', 'DATA_TERMINE_PW', 'SEDE', 'TIPO_PROVA')));
+                $recognized_headers = array_merge(self::HEADERS, array('MESE'));
+                $positions = array();
+                $duplicates = array();
 
-        $positions = array_flip($headers);
-        $valid_records = array();
-        $errors = array();
+                foreach ($headers as $index => $header) {
+                    if (!in_array($header, $recognized_headers, true)) {
+                        continue;
+                    }
+                    if (array_key_exists($header, $positions)) {
+                        $duplicates[] = $header;
+                        continue;
+                    }
+                    $positions[$header] = $index;
+                }
 
-        foreach ($rows as $index => $row) {
-            $row_number = $index + 2;
+                $missing_headers = array_values(array_diff($required_headers, array_keys($positions)));
+                if ($duplicates || $missing_headers) {
+                    $details = array();
+                    if ($missing_headers) {
+                        $details[] = sprintf(__('Mancano le colonne obbligatorie: %s.', 'calendari'), implode(', ', $missing_headers));
+                    }
+                    if ($duplicates) {
+                        $details[] = sprintf(__('Le intestazioni riconosciute sono duplicate: %s.', 'calendari'), implode(', ', array_unique($duplicates)));
+                    }
+                    return new WP_Error('calendari_headers', implode(' ', $details));
+                }
+
+                $state['positions'] = $positions;
+                $state['has_headers'] = true;
+                return null;
+            }
+
+            $state['rows']++;
             if ($this->is_empty_row($row)) {
-                continue;
+                return null;
             }
 
             $values = array();
             foreach (self::HEADERS as $header) {
-                $values[$header] = isset($positions[$header]) ? ($row[$positions[$header]] ?? '') : '';
+                $position = $state['positions'][$header] ?? null;
+                $values[$header] = null !== $position && array_key_exists($position, $row) ? $row[$position] : '';
             }
 
-            $validation = self::validate_values($values, $row_number);
+            $validation = self::validate_values($values, $state['rows'] + 1);
             if ($validation['errors']) {
-                $errors = array_merge($errors, $validation['errors']);
-                continue;
+                $state['invalid_rows']++;
+                foreach ($validation['errors'] as $error) {
+                    if (count($state['errors']) >= self::MAX_ERROR_DETAILS) {
+                        $state['errors_truncated'] = true;
+                        break;
+                    }
+                    $state['errors'][] = $error;
+                }
+                return null;
             }
 
-            $valid_records[] = $validation['record'];
-        }
+            if (!$transaction_started) {
+                if (false === $wpdb->query('START TRANSACTION')) {
+                    return new WP_Error('calendari_database', __('Impossibile avviare la transazione di importazione.', 'calendari'));
+                }
+                $transaction_started = true;
+            }
 
-        if (!$valid_records) {
-            return array(
-                'rows' => count($rows),
-                'inserted' => 0,
-                'updated' => 0,
-                'errors' => $errors ?: array(__('Non sono stati trovati record validi.', 'calendari')),
-            );
-        }
-
-        global $wpdb;
-        $wpdb->query('START TRANSACTION');
-        $inserted = 0;
-        $updated = 0;
-
-        foreach ($valid_records as $record) {
+            $record = $validation['record'];
             $result = $this->db->upsert($record);
             if (false === $result) {
                 $wpdb->query('ROLLBACK');
+                $transaction_started = false;
                 return new WP_Error('calendari_database', __('Impossibile salvare l’importazione. La transazione del database è stata annullata.', 'calendari'));
             }
 
             if (1 === (int) $result) {
-                $inserted++;
+                $state['inserted']++;
             } else {
-                $updated++;
+                $state['updated']++;
             }
+            $state['valid_rows']++;
+            return null;
+        };
+
+        try {
+            $read_result = 'csv' === $extension
+                ? $this->read_csv($path, $consume_row)
+                : $this->read_xlsx($path, $consume_row);
+        } catch (Throwable) {
+            if ($transaction_started) {
+                $wpdb->query('ROLLBACK');
+            }
+            return new WP_Error('calendari_import_failed', __('Impossibile elaborare il file caricato.', 'calendari'));
+        }
+        if (is_wp_error($read_result)) {
+            if ($transaction_started) {
+                $wpdb->query('ROLLBACK');
+            }
+            return $read_result;
+        }
+        if (!$state['has_headers']) {
+            return new WP_Error('calendari_empty_file', __('Il file deve contenere una riga di intestazione e almeno una riga dati.', 'calendari'));
+        }
+        if (0 === $state['rows']) {
+            return new WP_Error('calendari_empty_file', __('Il file deve contenere una riga di intestazione e almeno una riga dati.', 'calendari'));
+        }
+        if ($transaction_started && false === $wpdb->query('COMMIT')) {
+            $wpdb->query('ROLLBACK');
+            return new WP_Error('calendari_database', __('Impossibile completare l’importazione.', 'calendari'));
+        }
+        if (0 === $state['valid_rows'] && !$state['errors']) {
+            $state['errors'][] = __('Non sono stati trovati record validi.', 'calendari');
+        }
+        if ($state['errors_truncated']) {
+            $state['errors'][] = __('Sono mostrati solo i primi dettagli degli errori.', 'calendari');
         }
 
-        $wpdb->query('COMMIT');
-
         return array(
-            'rows' => count($rows),
-            'inserted' => $inserted,
-            'updated' => $updated,
-            'errors' => $errors,
+            'rows' => $state['rows'],
+            'inserted' => $state['inserted'],
+            'updated' => $state['updated'],
+            'invalid_rows' => $state['invalid_rows'],
+            'errors' => $state['errors'],
         );
     }
 
@@ -189,8 +251,13 @@ final class Calendari_Importer {
 
     public static function normalize_date(mixed $value): string {
         if (is_numeric($value) && (float) $value > 20000) {
+            $serial = (float) $value;
+            if (!is_finite($serial) || $serial > 2958465) {
+                return '';
+            }
             $base = new DateTimeImmutable('1899-12-30', new DateTimeZone('UTC'));
-            return $base->modify('+' . (int) $value . ' days')->format('Y-m-d');
+            $date = $base->modify('+' . (int) $serial . ' days');
+            return $date ? $date->format('Y-m-d') : '';
         }
 
         $value = trim((string) $value);
@@ -210,32 +277,39 @@ final class Calendari_Importer {
         return '';
     }
 
-    private function read_csv(string $path): array|WP_Error {
+    private function read_csv(string $path, callable $consume_row): bool|WP_Error {
         $handle = fopen($path, 'rb');
         if (!$handle) {
             return new WP_Error('calendari_read_csv', __('Impossibile aprire il file CSV.', 'calendari'));
         }
 
-        $first_line = fgets($handle);
-        if (false === $first_line) {
+        try {
+            $first_line = fgets($handle);
+            if (false === $first_line) {
+                return true;
+            }
+
+            $delimiter = $this->detect_delimiter($first_line);
+            rewind($handle);
+            while (false !== ($row = fgetcsv($handle, 0, $delimiter))) {
+                $result = $consume_row(array_map(array($this, 'normalize_text'), $row));
+                if (is_wp_error($result)) {
+                    return $result;
+                }
+            }
+        } finally {
             fclose($handle);
-            return array();
         }
 
-        $delimiter = $this->detect_delimiter($first_line);
-        rewind($handle);
-        $rows = array();
-        while (false !== ($row = fgetcsv($handle, 0, $delimiter))) {
-            $rows[] = array_map(array($this, 'normalize_text'), $row);
-        }
-        fclose($handle);
-
-        return $rows;
+        return true;
     }
 
-    private function read_xlsx(string $path): array|WP_Error {
+    private function read_xlsx(string $path, callable $consume_row): bool|WP_Error {
         if (!class_exists('ZipArchive')) {
             return new WP_Error('calendari_xlsx_zip', __('L’importazione XLSX richiede l’estensione PHP ZipArchive.', 'calendari'));
+        }
+        if (!class_exists('XMLReader')) {
+            return new WP_Error('calendari_xlsx_xmlreader', __('L’importazione XLSX richiede l’estensione PHP XMLReader.', 'calendari'));
         }
 
         $zip = new ZipArchive();
@@ -243,68 +317,237 @@ final class Calendari_Importer {
             return new WP_Error('calendari_xlsx_open', __('Impossibile aprire il file XLSX.', 'calendari'));
         }
 
-        $shared_strings = array();
-        $shared_xml = $zip->getFromName('xl/sharedStrings.xml');
-        if (false !== $shared_xml) {
-            $shared = simplexml_load_string($shared_xml);
-            if ($shared) {
-                $namespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-                foreach ($shared->children($namespace)->si as $item) {
-                    $texts = $item->xpath('.//*[local-name()="t"]');
-                    $shared_strings[] = implode('', array_map('strval', $texts ?: array()));
-                }
-            }
-        }
-
-        $sheet_xml = $zip->getFromName('xl/worksheets/sheet1.xml');
-        $zip->close();
-        if (false === $sheet_xml) {
+        $xml_limit = $this->xlsx_xml_size_limit();
+        $sheet_stats = $zip->statName('xl/worksheets/sheet1.xml');
+        $shared_stats = $zip->statName('xl/sharedStrings.xml');
+        if (false === $sheet_stats) {
+            $zip->close();
             return new WP_Error('calendari_xlsx_sheet', __('Impossibile leggere il primo foglio di lavoro.', 'calendari'));
         }
-
-        $sheet = simplexml_load_string($sheet_xml);
-        if (!$sheet) {
-            return new WP_Error('calendari_xlsx_xml', __('Il foglio XLSX non contiene XML valido.', 'calendari'));
+        if ($xml_limit < 1) {
+            $zip->close();
+            return new WP_Error('calendari_xlsx_memory_limit', __('Imposta un limite di memoria PHP o di caricamento per importare file XLSX.', 'calendari'));
         }
 
-        $namespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-        $rows = array();
-        foreach ($sheet->children($namespace)->sheetData->children($namespace)->row as $xml_row) {
-            $cells = array();
-            foreach ($xml_row->children($namespace)->c as $cell) {
-                $attributes = $cell->attributes();
-                $reference = (string) ($attributes['r'] ?? '');
-                preg_match('/^([A-Z]+)/', $reference, $matches);
-                $column = $this->column_index($matches[1] ?? 'A');
-                $type = (string) ($attributes['t'] ?? '');
-                $cell_children = $cell->children($namespace);
-                $value = '';
+        $shared_size = false === $shared_stats ? 0 : (int) ($shared_stats['size'] ?? 0);
+        $sheet_size = (int) ($sheet_stats['size'] ?? 0);
+        if ($sheet_size < 1 || $shared_size < 0 || ($shared_size + $sheet_size) > $xml_limit) {
+            $zip->close();
+            return new WP_Error('calendari_xlsx_size', __('Il contenuto XLSX supera la memoria disponibile per l’importazione.', 'calendari'));
+        }
 
-                if ('inlineStr' === $type) {
-                    $texts = $cell_children->is->xpath('.//*[local-name()="t"]');
-                    $value = implode('', array_map('strval', $texts ?: array()));
-                } else {
-                    $value = (string) ($cell_children->v ?? '');
-                    if ('s' === $type && '' !== $value) {
-                        $value = $shared_strings[(int) $value] ?? '';
+        $shared_xml = false === $shared_stats ? '' : $zip->getFromName('xl/sharedStrings.xml');
+        $sheet_xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        if (false === $sheet_xml || false === $shared_xml) {
+            return new WP_Error('calendari_xlsx_read', __('Impossibile leggere i dati del file XLSX.', 'calendari'));
+        }
+
+        if ($this->contains_unsafe_xml($sheet_xml) || $this->contains_unsafe_xml($shared_xml)) {
+            return new WP_Error('calendari_xlsx_unsafe_xml', __('Il file XLSX contiene dichiarazioni XML non consentite.', 'calendari'));
+        }
+
+        $shared_strings = $this->read_xlsx_shared_strings($shared_xml);
+        if (is_wp_error($shared_strings)) {
+            return $shared_strings;
+        }
+
+        return $this->read_xlsx_sheet($sheet_xml, $shared_strings, $consume_row);
+    }
+
+    private function read_xlsx_shared_strings(string $xml): array|WP_Error {
+        if ('' === $xml) {
+            return array();
+        }
+
+        $reader = new XMLReader();
+        $previous_errors_mode = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+        try {
+            if (!$reader->XML($xml, null, LIBXML_NONET | LIBXML_COMPACT)) {
+                return new WP_Error('calendari_xlsx_shared_strings', __('Il file XLSX contiene stringhe condivise non valide.', 'calendari'));
+            }
+
+            $strings = array();
+            while ($reader->read()) {
+                if (XMLReader::ELEMENT !== $reader->nodeType || 'si' !== $reader->localName) {
+                    continue;
+                }
+                $item_depth = $reader->depth;
+                $text = '';
+                if (!$reader->isEmptyElement) {
+                    while ($reader->read()) {
+                        if (XMLReader::ELEMENT === $reader->nodeType && 't' === $reader->localName) {
+                            $text .= $reader->readString();
+                        } elseif (XMLReader::END_ELEMENT === $reader->nodeType
+                            && 'si' === $reader->localName
+                            && $item_depth === $reader->depth
+                        ) {
+                            break;
+                        }
+                    }
+                }
+                $strings[] = $this->normalize_text($text);
+            }
+
+            if ($this->has_xlsx_xml_errors()) {
+                return new WP_Error('calendari_xlsx_shared_strings', __('Il file XLSX contiene stringhe condivise non valide.', 'calendari'));
+            }
+
+            return $strings;
+        } finally {
+            $reader->close();
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous_errors_mode);
+        }
+    }
+
+    private function read_xlsx_sheet(string $xml, array $shared_strings, callable $consume_row): bool|WP_Error {
+        $reader = new XMLReader();
+        $previous_errors_mode = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+        try {
+            if (!$reader->XML($xml, null, LIBXML_NONET | LIBXML_COMPACT)) {
+                return new WP_Error('calendari_xlsx_xml', __('Il foglio XLSX non contiene XML valido.', 'calendari'));
+            }
+
+            while ($reader->read()) {
+                if (XMLReader::ELEMENT !== $reader->nodeType || 'row' !== $reader->localName) {
+                    continue;
+                }
+
+                $row_depth = $reader->depth;
+                $cells = array();
+                if (!$reader->isEmptyElement) {
+                    while ($reader->read()) {
+                        if (XMLReader::END_ELEMENT === $reader->nodeType
+                            && 'row' === $reader->localName
+                            && $row_depth === $reader->depth
+                        ) {
+                            break;
+                        }
+                        if (XMLReader::ELEMENT !== $reader->nodeType || 'c' !== $reader->localName) {
+                            continue;
+                        }
+
+                        $column = $this->xlsx_column_index((string) $reader->getAttribute('r'));
+                        if (null === $column) {
+                            return new WP_Error('calendari_xlsx_cell_reference', __('Il foglio XLSX contiene un riferimento di cella non valido.', 'calendari'));
+                        }
+                        $type = (string) ($reader->getAttribute('t') ?? '');
+                        $value = $this->read_xlsx_cell_value($reader, $type, $shared_strings);
+                        if (is_wp_error($value)) {
+                            return $value;
+                        }
+                        $cells[$column] = $value;
                     }
                 }
 
-                $cells[$column] = $this->normalize_text($value);
+                ksort($cells);
+                $result = $consume_row($cells);
+                if (is_wp_error($result)) {
+                    return $result;
+                }
             }
 
-            if ($cells) {
-                ksort($cells);
-                $max = max(array_keys($cells));
-                $row = array_fill(0, $max + 1, '');
-                foreach ($cells as $column => $value) {
-                    $row[$column] = $value;
+            if ($this->has_xlsx_xml_errors()) {
+                return new WP_Error('calendari_xlsx_xml', __('Il foglio XLSX non contiene XML valido.', 'calendari'));
+            }
+
+            return true;
+        } finally {
+            $reader->close();
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous_errors_mode);
+        }
+    }
+
+    private function read_xlsx_cell_value(XMLReader $reader, string $type, array $shared_strings): string|WP_Error {
+        $cell_depth = $reader->depth;
+        $value = '';
+        if (!$reader->isEmptyElement) {
+            while ($reader->read()) {
+                if (XMLReader::ELEMENT === $reader->nodeType && in_array($reader->localName, array('v', 't'), true)) {
+                    $value .= $reader->readString();
+                } elseif (XMLReader::END_ELEMENT === $reader->nodeType
+                    && 'c' === $reader->localName
+                    && $cell_depth === $reader->depth
+                ) {
+                    break;
                 }
-                $rows[] = $row;
             }
         }
 
-        return $rows;
+        if ('s' === $type && '' !== $value) {
+            if (!ctype_digit($value) || !array_key_exists((int) $value, $shared_strings)) {
+                return new WP_Error('calendari_xlsx_shared_index', __('Il file XLSX contiene un indice di stringa non valido.', 'calendari'));
+            }
+            $value = $shared_strings[(int) $value];
+        }
+
+        return $this->normalize_text($value);
+    }
+
+    private function xlsx_column_index(string $reference): ?int {
+        if (!preg_match('/^([A-Z]{1,3})([1-9][0-9]*)$/i', $reference, $matches)
+            || (int) $matches[2] > self::XLSX_MAX_ROW_NUMBER
+        ) {
+            return null;
+        }
+
+        $letters = strtoupper($matches[1]);
+        $index = 0;
+        for ($i = 0; $i < strlen($letters); $i++) {
+            $index = ($index * 26) + ord($letters[$i]) - 64;
+        }
+        $index--;
+
+        return $index >= 0 && $index <= self::XLSX_MAX_COLUMN_INDEX ? $index : null;
+    }
+
+    private function xlsx_xml_size_limit(): int {
+        $upload_limit = (int) wp_max_upload_size();
+        $memory_limit = $this->ini_size_to_bytes((string) ini_get('memory_limit'));
+
+        if ($memory_limit > 0) {
+            $available_memory = max(0, $memory_limit - memory_get_usage(true));
+            return (int) floor($available_memory / 6);
+        }
+
+        return $upload_limit;
+    }
+
+    private function ini_size_to_bytes(string $value): int {
+        $value = trim($value);
+        if ('' === $value || '-1' === $value || !preg_match('/^(\d+(?:\.\d+)?)\s*([KMG])?B?$/i', $value, $matches)) {
+            return 0;
+        }
+
+        $size = (float) $matches[1];
+        $unit = strtoupper($matches[2] ?? '');
+        if ('G' === $unit) {
+            $size *= 1024 * 1024 * 1024;
+        } elseif ('M' === $unit) {
+            $size *= 1024 * 1024;
+        } elseif ('K' === $unit) {
+            $size *= 1024;
+        }
+
+        return min((int) $size, PHP_INT_MAX);
+    }
+
+    private function contains_unsafe_xml(string $xml): bool {
+        return 1 === preg_match('/<!\s*(?:DOCTYPE|ENTITY)\b/i', $xml);
+    }
+
+    private function has_xlsx_xml_errors(): bool {
+        foreach (libxml_get_errors() as $error) {
+            if (LIBXML_ERR_ERROR <= $error->level) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function detect_delimiter(string $line): string {
@@ -316,15 +559,6 @@ final class Calendari_Importer {
         arsort($counts);
 
         return (string) array_key_first($counts);
-    }
-
-    private function column_index(string $letters): int {
-        $index = 0;
-        for ($i = 0; $i < strlen($letters); $i++) {
-            $index = ($index * 26) + ord($letters[$i]) - 64;
-        }
-
-        return max(0, $index - 1);
     }
 
     private function normalize_header(string $value): string {
@@ -341,6 +575,12 @@ final class Calendari_Importer {
     }
 
     private function is_empty_row(array $row): bool {
-        return '' === trim(implode('', $row));
+        foreach ($row as $value) {
+            if ('' !== trim((string) $value)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

@@ -73,12 +73,6 @@ final class Calendari_Format {
         return $date ? (int) $date->format('n') : null;
     }
 
-    public static function month_name_from_date(string $date_value, bool $standalone = false): string {
-        $month = self::month_from_date($date_value);
-
-        return null === $month ? $date_value : self::month_name($month, $standalone);
-    }
-
     public static function month_name_with_year(string $date_value): string {
         $date = self::parse_date($date_value);
         if (!$date) {

@@ -130,12 +130,12 @@ final class Calendari_DB {
             }
         }
         if ($migration_succeeded) {
-            update_option('calendari_db_version', CALENDARI_VERSION);
+            update_option('calendari_db_version', CALENDARI_DB_SCHEMA_VERSION);
         }
     }
 
     public static function maybe_upgrade(): void {
-        if (CALENDARI_VERSION !== get_option('calendari_db_version')) {
+        if (CALENDARI_DB_SCHEMA_VERSION !== get_option('calendari_db_version')) {
             self::install();
         }
     }

@@ -1233,7 +1233,6 @@
                 });
             });
             hiddenInput.calendariSetColor = setSavedColor;
-            picker.calendariCloseColorPicker = closePicker;
             var initialColor = parseHex(hiddenInput.value);
             if (initialColor) {
                 var initialHsv = rgbToHsv(initialColor);

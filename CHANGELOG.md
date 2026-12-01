@@ -1,5 +1,34 @@
 # Changelog
 
+## v4.8.12 - 2026-12-01
+
+### Description
+Finish import and updater hardening, move state changes to POST, and remove stale code.
+
+### Type
+Patch
+
+### Notes
+- Stream CSV/XLSX rows, ignore unrecognized columns, reject unsafe XML, and bound workbook parsing by available memory without imposing an application column or row limit.
+- Validate GitHub release URLs and SHA-256 digests before automatic updates; separate schema versions from plugin versions.
+- Use nonce-protected POST actions, clean up uploaded files, remove unused code, and restore the sample CSV download.
+- Bound spreadsheet dates and avoid memory-heavy row concatenation.
+
+## v4.8.11 - 2026-11-30
+
+### Description
+Harden imports and plugin updates, move state changes to POST, and remove unused code.
+
+### Type
+Patch
+
+### Notes
+- Stream CSV/XLSX rows, ignore unrecognized columns, bound XML parsing by available resources, and reject malformed spreadsheet coordinates.
+- Validate GitHub update asset URLs and verify SHA-256 before WordPress installs a package.
+- Use a dedicated database schema version to avoid rerunning migrations on every plugin patch.
+- Replace state-changing GET actions with nonce-protected POST forms.
+- Remove unused helpers and styles and restore the missing CSV sample download.
+
 ## v4.8.10 - 2026-11-30
 
 ### Description
