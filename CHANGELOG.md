@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.10.0 - 2026-12-01
+
+### Description
+Reorganize the DATA page and add database export and clear actions.
+
+### Type
+Minor
+
+### Notes
+- Replace the Importazione tab with a compact DATA page containing Import/Export and a Danger Zone.
+- Export exam and graduation records as streamed CSV files.
+- Add nonce-protected, confirmed actions to clear each database without dropping its table.
+- Remove the import instruction paragraphs and keep only essential controls.
+
 ## v4.9.4 - 2026-12-01
 
 ### Description

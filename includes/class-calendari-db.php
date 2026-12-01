@@ -272,6 +272,10 @@ final class Calendari_DB {
         return $this->wpdb->delete($this->table, array('id' => $id), array('%d'));
     }
 
+    public function clear_all(): int|false {
+        return $this->wpdb->query("DELETE FROM {$this->table}");
+    }
+
     public function find(int $id): ?array {
         $sql = $this->wpdb->prepare("SELECT * FROM {$this->table} WHERE id = %d", $id);
         $record = $this->wpdb->get_row($sql, ARRAY_A);

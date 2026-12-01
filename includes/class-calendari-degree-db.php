@@ -110,6 +110,10 @@ final class Calendari_Degree_DB {
         return $this->wpdb->delete($this->table, array('id' => $id), array('%d'));
     }
 
+    public function clear_all(): int|false {
+        return $this->wpdb->query("DELETE FROM {$this->table}");
+    }
+
     public function set_hidden(int $id, bool $is_hidden): int|false {
         return $this->wpdb->update(
             $this->table,
