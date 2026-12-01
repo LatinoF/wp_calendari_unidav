@@ -1,5 +1,31 @@
 # Changelog
 
+## v4.8.14 - 2026-12-01
+
+### Description
+Restore activation after both single and bulk updates when WordPress changes the plugin path.
+
+### Type
+Patch
+
+### Notes
+- Track the per-plugin successful install result so bulk updates do not rely on the upgrader's last result.
+- Migrate activation from the pre-update path to the verified canonical plugin path.
+- Log failed reactivation after a successful install.
+
+## v4.8.13 - 2026-12-01
+
+### Description
+Restore the canonical plugin path after successful updates and report activation failures.
+
+### Type
+Patch
+
+### Notes
+- Resolve the installed plugin path from the completed WordPress upgrader result rather than assuming the pre-update path still exists.
+- Require the canonical `calendari/calendari.php` file and Calendari plugin header before restoring activation.
+- Log any failed recovery activation instead of silently leaving the plugin inactive.
+
 ## v4.8.12 - 2026-12-01
 
 ### Description

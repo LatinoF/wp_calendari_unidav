@@ -11,6 +11,8 @@ final class Calendari_Updater {
 
     private bool $was_network_active_before_upgrade = false;
 
+    private ?string $successful_update_target = null;
+
     public function __construct(string $repository, string $plugin_file) {
         $this->repository = $repository;
         $this->plugin_file = $plugin_file;
@@ -18,6 +20,7 @@ final class Calendari_Updater {
         add_filter('pre_set_site_transient_update_plugins', array($this, 'check_for_update'));
         add_filter('upgrader_pre_download', array($this, 'verify_update_package'), 10, 4);
         add_filter('upgrader_pre_install', array($this, 'remember_activation_before_upgrade'), 9, 2);
+        add_filter('upgrader_install_package_result', array($this, 'capture_successful_update_install'), 999, 2);
         add_action('upgrader_process_complete', array($this, 'restore_activation_after_upgrade'), 10, 2);
     }
 
@@ -32,29 +35,54 @@ final class Calendari_Updater {
             return $response;
         }
 
+        $this->successful_update_target = null;
         $this->was_network_active_before_upgrade = is_plugin_active_for_network($plugin_basename);
         $this->was_active_before_upgrade = $this->was_network_active_before_upgrade || is_plugin_active($plugin_basename);
 
         return $response;
     }
 
+    public function capture_successful_update_install(mixed $result, array $hook_extra): mixed {
+        $plugin_basename = plugin_basename($this->plugin_file);
+        if ($plugin_basename !== (string) ($hook_extra['plugin'] ?? '')) {
+            return $result;
+        }
+
+        $this->successful_update_target = null;
+        if (is_wp_error($result) || !is_array($result)
+            || 'calendari' !== (string) ($result['destination_name'] ?? '')
+            || !in_array('calendari.php', (array) ($result['source_files'] ?? array()), true)
+        ) {
+            return $result;
+        }
+
+        $installed_basename = 'calendari/calendari.php';
+        $installed_path = WP_PLUGIN_DIR . '/' . $installed_basename;
+        if (!is_file($installed_path)) {
+            return $result;
+        }
+
+        if (!function_exists('get_plugin_data')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        $installed_data = get_plugin_data($installed_path, false, false);
+        if ('Calendari' === ($installed_data['Name'] ?? '')) {
+            $this->successful_update_target = $installed_basename;
+        }
+
+        return $result;
+    }
+
     public function restore_activation_after_upgrade(mixed $upgrader, array $options): void {
         if (!$this->was_active_before_upgrade
             || 'update' !== ($options['action'] ?? '')
             || 'plugin' !== ($options['type'] ?? '')
+            || !is_object($upgrader)
         ) {
             return;
         }
 
         $plugin_basename = plugin_basename($this->plugin_file);
-        if (!is_object($upgrader)
-            || !isset($upgrader->result)
-            || is_wp_error($upgrader->result)
-            || !is_file(WP_PLUGIN_DIR . '/' . $plugin_basename)
-        ) {
-            return;
-        }
-
         $updated_plugins = array_filter(array(
             (string) ($options['plugin'] ?? ''),
             ...(array) ($options['plugins'] ?? array()),
@@ -63,18 +91,43 @@ final class Calendari_Updater {
             return;
         }
 
+        $installed_basename = $this->successful_update_target;
+        if ('calendari/calendari.php' !== $installed_basename
+            || !is_file(WP_PLUGIN_DIR . '/' . $installed_basename)
+        ) {
+            return;
+        }
+
         $network_wide = $this->was_network_active_before_upgrade;
         $this->was_active_before_upgrade = false;
         $this->was_network_active_before_upgrade = false;
+        $this->successful_update_target = null;
 
         if (is_plugin_active($plugin_basename) || is_plugin_active_for_network($plugin_basename)) {
+            deactivate_plugins($plugin_basename, true, null);
+        }
+
+        if (is_plugin_active($installed_basename) || is_plugin_active_for_network($installed_basename)) {
             return;
         }
 
         if (!function_exists('activate_plugin')) {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
-        activate_plugin($plugin_basename, '', $network_wide);
+        $activation_result = activate_plugin($installed_basename, '', $network_wide);
+        if (is_wp_error($activation_result)) {
+            $this->log_activation_recovery_error(
+                sprintf(
+                    'Could not reactivate %s after a successful upgrade: %s',
+                    $installed_basename,
+                    implode(' ', $activation_result->get_error_messages())
+                )
+            );
+        }
+    }
+
+    private function log_activation_recovery_error(string $message): void {
+        error_log('Calendari updater activation recovery failed: ' . $message);
     }
 
     private function synchronize_update_caches(): void {
