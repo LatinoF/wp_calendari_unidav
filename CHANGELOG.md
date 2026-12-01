@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.8.15 - 2026-12-01
+
+### Description
+Match the exam-type label to the table text color and emphasize it.
+
+### Type
+Patch
+
+### Notes
+- Use the shared table text color for the exam-type cell and render its label in bold.
+
 ## v4.8.14 - 2026-12-01
 
 ### Description
