@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.8.16 - 2026-12-01
+
+### Description
+Match the exam-type label font size to the month label.
+
+### Type
+Patch
+
+### Notes
+- Increase the exam-type cell font size from `.75rem` to `.95rem`, matching the month cell.
+
 ## v4.8.15 - 2026-12-01
 
 ### Description
