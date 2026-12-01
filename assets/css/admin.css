@@ -280,7 +280,6 @@
     display: grid;
     gap: .9rem;
     grid-template-columns: minmax(0, 1fr) auto;
-    min-height: 7rem;
     min-width: 0;
     padding: 1rem;
 }
@@ -495,6 +494,7 @@
     background: var(--calendari-admin-card);
     border: 1px solid var(--calendari-admin-line);
     border-radius: 8px;
+    cursor: pointer;
     height: var(--calendari-control-height);
     justify-content: stretch;
     min-height: var(--calendari-control-height);

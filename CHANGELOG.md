@@ -1,5 +1,27 @@
 # Changelog
 
+## v4.9.4 - 2026-12-01
+
+### Description
+Remove excess vertical space from Format setting cards.
+
+### Type
+Patch
+
+### Notes
+- Remove the fixed minimum height from Format setting cards while retaining their padding.
+
+## v4.9.3 - 2026-12-01
+
+### Description
+Show a pointer cursor on the Accent color control.
+
+### Type
+Patch
+
+### Notes
+- Add `cursor: pointer` to the Accent color trigger.
+
 ## v4.9.2 - 2026-12-01
 
 ### Description
