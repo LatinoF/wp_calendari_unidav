@@ -776,6 +776,10 @@ final class Calendari_Admin {
                 <?php wp_nonce_field('calendari_save_graphics', 'calendari_graphics_nonce'); ?>
                 <div class="calendari-settings-grid">
                     <div class="calendari-setting-control">
+                        <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
+                        <?php $this->render_graphics_reset_button('accent_color', 'Accent'); ?>
+                    </div>
+                    <div class="calendari-setting-control">
                         <label>
                             <span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span>
                             <input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>">
@@ -795,14 +799,10 @@ final class Calendari_Admin {
                     </div>
                     <div class="calendari-setting-control">
                         <label>
-                            <span><?php esc_html_e('TABLE TEXT SIZE (REM)', 'calendari'); ?></span>
+                            <span><?php esc_html_e('GRANDEZZA TESTO TABELLE', 'calendari'); ?></span>
                             <input type="number" name="table_font_size" min="0.75" max="1.5" step="0.05" value="<?php echo esc_attr(number_format($settings['table_font_size'], 2, '.', '')); ?>">
                         </label>
-                        <?php $this->render_graphics_reset_button('table_font_size', 'Table text size'); ?>
-                    </div>
-                    <div class="calendari-setting-control">
-                        <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
-                        <?php $this->render_graphics_reset_button('accent_color', 'Accent'); ?>
+                        <?php $this->render_graphics_reset_button('table_font_size', 'Grandezza testo tabelle'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <label>

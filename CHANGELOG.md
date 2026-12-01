@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.9.1 - 2026-12-01
+
+### Description
+Set the requested language and order for Format controls.
+
+### Type
+Patch
+
+### Notes
+- Keep Accent, Border Radius, and Font labels in English.
+- Label the new setting Grandezza testo tabelle and order the controls as requested.
+
 ## v4.9.0 - 2026-12-01
 
 ### Description
