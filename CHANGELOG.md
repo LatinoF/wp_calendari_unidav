@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.13.4 - 2026-12-02
+
+### Description
+Correct spacing within and below the segmented tab navigator.
+
+### Type
+Patch
+
+### Notes
+- Add separation between adjacent navigation items.
+- Align the space below the navigator with the existing card spacing.
+
 ## v4.13.3 - 2026-12-02
 
 ### Description
