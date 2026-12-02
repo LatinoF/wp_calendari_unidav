@@ -139,11 +139,23 @@
     margin-bottom: 0;
 }
 
+.calendari-data-page-card {
+    max-width: 100%;
+    min-width: 0;
+}
+
 .calendari-data-layout {
     align-items: stretch;
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.calendari-data-layout > * {
+    min-width: 0;
 }
 
 .calendari-data-layout > .calendari-card {
@@ -275,6 +287,7 @@
     gap: .55rem;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     min-width: 0;
+    width: 100%;
 }
 
 .calendari-admin .calendari-data-database .calendari-data-database-actions .calendari-data-action {
@@ -291,7 +304,13 @@
     padding: .4rem .55rem;
     text-align: center;
     text-decoration: none;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.calendari-data-database-actions .calendari-data-action span {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .calendari-admin .calendari-data-database .calendari-data-database-actions .calendari-data-action:hover,
@@ -386,6 +405,7 @@
     height: var(--calendari-control-height);
     justify-content: center;
     width: 100%;
+    white-space: normal;
 }
 
 .calendari-data-danger-actions .ti {
@@ -1086,13 +1106,28 @@
     color: #b42318;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
     .calendari-data-layout {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .calendari-admin .calendari-data-danger-zone {
         grid-column: auto;
+    }
+}
+
+@media (max-width: 720px) {
+    .calendari-data-database-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calendari-admin .calendari-data-database-actions .calendari-data-action {
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .calendari-data-danger-actions {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

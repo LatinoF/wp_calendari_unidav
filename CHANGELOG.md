@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.11.14 - 2026-12-02
+
+### Description
+Prevent horizontal overflow in the Data tab at narrow content widths.
+
+### Type
+Patch
+
+### Notes
+- Let export action labels wrap and collapse the paired database cards before their controls become cramped.
+- Constrain the Data page grid and child cards to the available width.
+
 ## v4.11.13 - 2026-12-02
 
 ### Description
