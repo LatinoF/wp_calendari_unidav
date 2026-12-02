@@ -62,7 +62,7 @@
     box-sizing: border-box;
     display: flex;
     gap: .4rem;
-    margin: 0 0 1.25rem;
+    margin: 0 0 .75rem;
     max-width: 100%;
     overflow-x: auto;
     padding: 4px;
@@ -93,6 +93,19 @@
     color: var(--calendari-admin-accent);
     font-size: 1.25rem;
     line-height: 1;
+}
+
+.calendari-admin .calendari-tabs a:focus,
+.calendari-admin .calendari-tabs a:focus-visible {
+    border-color: transparent;
+    box-shadow: none;
+    outline: 0;
+}
+
+.calendari-admin .calendari-tabs a.is-active:focus,
+.calendari-admin .calendari-tabs a.is-active:focus-visible {
+    border-color: var(--calendari-admin-accent);
+    color: var(--calendari-admin-contrast);
 }
 
 .calendari-tabs a:not(.is-active):hover {

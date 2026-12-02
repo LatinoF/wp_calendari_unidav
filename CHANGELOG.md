@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.13.5 - 2026-12-02
+
+### Description
+Remove the blue focus ring from the tab navigator and tighten its content spacing.
+
+### Type
+Patch
+
+### Notes
+- Suppress the browser/admin focus outline and shadow without changing tab dimensions.
+- Reduce the gap below the navigator to 0.75rem.
+
 ## v4.13.4 - 2026-12-02
 
 ### Description
