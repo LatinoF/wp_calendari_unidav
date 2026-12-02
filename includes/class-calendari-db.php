@@ -298,8 +298,18 @@ final class Calendari_DB {
         return $saved_record ?: null;
     }
 
-    public function distinct_aa_ids(): array {
-        return array_values(array_filter(array_map('strval', $this->wpdb->get_col("SELECT DISTINCT aa_id FROM {$this->table} WHERE aa_id <> '' ORDER BY aa_id DESC"))));
+    public function distinct_aa_ids(string $tipo_corso = ''): array {
+        $where = array("aa_id <> ''");
+        $params = array();
+        if ('' !== $tipo_corso) {
+            $this->append_course_type_condition($tipo_corso, $where, $params);
+        }
+        $sql = "SELECT DISTINCT aa_id FROM {$this->table} WHERE " . implode(' AND ', $where) . ' ORDER BY aa_id DESC';
+        if ($params) {
+            $sql = $this->wpdb->prepare($sql, ...$params);
+        }
+
+        return array_values(array_filter(array_map('strval', $this->wpdb->get_col($sql) ?: array())));
     }
 
     public function distinct_course_types(string $aa_id = ''): array {

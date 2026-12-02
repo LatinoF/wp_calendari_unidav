@@ -552,86 +552,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.calendari-format-settings-card {
-    container-name: calendari-format-settings;
-    container-type: inline-size;
-}
-
-.calendari-format-layout {
-    align-items: start;
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: minmax(0, 1.2fr) minmax(20rem, .8fr);
-}
-
-.calendari-format-controls {
-    display: grid;
-    gap: 1.1rem;
-    min-width: 0;
-}
-
-.calendari-admin .calendari-settings-form .calendari-format-preview-card {
-    align-content: start;
-    align-items: stretch;
-    display: grid;
-    gap: .75rem;
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
-}
-
-.calendari-format-preview-card > h3 {
-    color: var(--calendari-admin-deep);
-    font-size: .72rem;
-    font-weight: 800;
-    letter-spacing: .045em;
-    margin: 0;
-    text-transform: uppercase;
-}
-
-.calendari-format-preview-calendar {
-    background: var(--calendari-admin-card);
-    border: 1px solid var(--calendari-admin-line);
-    border-radius: 12px;
-    margin: 0;
-    padding: .9rem;
-}
-
-.calendari-format-preview-calendar .calendari-heading {
-    margin-bottom: .75rem;
-}
-
-.calendari-format-preview-calendar .calendari-heading h2 {
-    font-size: 1rem;
-}
-
-.calendari-format-preview-calendar .calendari-course-group-heading {
-    margin-bottom: .5rem;
-}
-
-.calendari-format-preview-calendar .calendari-table-wrap {
-    overflow: hidden;
-    width: 100%;
-}
-
-.calendari-format-preview-calendar .calendari-table {
-    min-width: 0;
-    table-layout: fixed;
-    width: 100%;
-}
-
-.calendari-format-preview-calendar .calendari-table thead th,
-.calendari-format-preview-calendar .calendari-table tbody td {
-    overflow-wrap: anywhere;
-    padding: .55rem .5rem;
-    white-space: normal;
-}
-
-@container calendari-format-settings (max-width: 62rem) {
-    .calendari-format-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
 .calendari-shortcode-builder-form {
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
@@ -763,11 +683,15 @@
 
 .calendari-settings-actions {
     display: flex;
-    justify-content: flex-end;
+    gap: .75rem;
+    justify-content: space-between;
     padding-top: 1rem;
 }
 
+.calendari-settings-preview,
 .calendari-settings-save {
+    align-items: center;
+    display: inline-flex;
     gap: .55rem;
     justify-content: center;
     min-width: 11rem;
@@ -778,6 +702,28 @@
 .calendari-settings-save .ti {
     font-size: 1.1rem;
     line-height: 1;
+}
+
+.calendari-settings-preview .ti {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.calendari-format-generated-preview {
+    border-top: 1px solid var(--calendari-admin-line);
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+}
+
+.calendari-format-generated-preview > h3 {
+    color: var(--calendari-admin-deep);
+    font-size: 1rem;
+    margin: 0 0 1rem;
+}
+
+.calendari-format-generated-preview > p {
+    color: var(--calendari-admin-muted);
+    margin: 0;
 }
 
 .calendari-admin .calendari-card .calendari-setting-control .calendari-setting-reset {
@@ -811,20 +757,6 @@
 .calendari-setting-reset .ti {
     font-size: 1.1rem;
     line-height: 1;
-}
-
-.calendari-settings-reset-status {
-    background: var(--calendari-admin-soft);
-    border: 1px solid var(--calendari-admin-line);
-    border-left: 4px solid var(--calendari-admin-accent);
-    border-radius: 8px;
-    color: var(--calendari-admin-deep);
-    margin: 0;
-    padding: .65rem .85rem;
-}
-
-.calendari-settings-reset-status[hidden] {
-    display: none;
 }
 
 .calendari-reset-dialog {
@@ -1776,11 +1708,14 @@
     }
 
     .calendari-settings-actions {
-        justify-content: stretch;
+        align-items: stretch;
     }
 
+    .calendari-settings-preview,
     .calendari-settings-save {
-        width: 100%;
+        flex: 1 1 0;
+        min-width: 0;
+        width: 50%;
     }
 
     .calendari-import-card form {

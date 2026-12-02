@@ -1,5 +1,30 @@
 # Changelog
 
+## v4.13.0 - 2026-12-02
+
+### Description
+Replace the static Format sample with an on-demand preview of the latest CDS calendar.
+
+### Type
+Minor
+
+### Notes
+- Restore the original Format settings layout and place Generate Preview opposite Save Settings.
+- Render the generated calendar below the settings, including all visible CDS records from the highest academic year containing CDS records.
+- Keep Reset success feedback in the shared top-right toast position.
+
+## v4.12.1 - 2026-12-02
+
+### Description
+Show Format Reset success messages as top-right toasts.
+
+### Type
+Patch
+
+### Notes
+- Replace the inline reset status with the shared dismissible toast style used elsewhere in the admin.
+- Keep reset errors visible inside the confirmation dialog.
+
 ## v4.12.0 - 2026-12-02
 
 ### Description
