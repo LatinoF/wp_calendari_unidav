@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.11.15 - 2026-12-02
+
+### Description
+Fix the Data tab horizontal overflow caused by the hidden file input.
+
+### Type
+Patch
+
+### Notes
+- Constrain the absolutely positioned file input so the Format control width rule cannot expand it to viewport width.
+- Keep the hidden input positioned inside its folder picker.
+
 ## v4.11.14 - 2026-12-02
 
 ### Description
