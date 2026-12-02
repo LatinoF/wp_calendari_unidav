@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.13.6 - 2026-12-02
+
+### Description
+Prevent tab widths from shifting when the active tab changes.
+
+### Type
+Patch
+
+### Notes
+- Keep the same font weight on active and inactive tabs so selection does not resize the navigation items.
+
 ## v4.13.5 - 2026-12-02
 
 ### Description

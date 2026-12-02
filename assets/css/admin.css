@@ -118,7 +118,6 @@
     background: var(--calendari-admin-accent);
     border-color: var(--calendari-admin-accent);
     color: var(--calendari-admin-contrast);
-    font-weight: 700;
 }
 
 .calendari-tabs a.is-active .ti {
