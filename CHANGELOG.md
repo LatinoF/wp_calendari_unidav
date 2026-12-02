@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.13.3 - 2026-12-02
+
+### Description
+Align segmented tab styling with the existing admin controls.
+
+### Type
+Patch
+
+### Notes
+- Match the established 8px control radius and existing soft hover treatment.
+- Remove the additional tab-specific focus ring.
+
 ## v4.13.2 - 2026-12-02
 
 ### Description
