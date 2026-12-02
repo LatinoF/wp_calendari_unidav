@@ -488,17 +488,32 @@ final class Calendari_Admin {
 
     private function render_tabs(string $active_tab): void {
         $tabs = array(
-            'shortcode' => __('Shortcode', 'calendari'),
-            'database_esami' => __('Database Appelli d\'Esame', 'calendari'),
-            'database_laurea' => __('Database Sessioni di Laurea', 'calendari'),
-            'grafica' => __('Formato', 'calendari'),
-            'importazione' => 'Data',
+            'shortcode' => array(
+                'label' => __('Shortcode', 'calendari'),
+                'icon' => 'ti-brackets',
+            ),
+            'database_esami' => array(
+                'label' => __('Database Appelli d\'Esame', 'calendari'),
+                'icon' => 'ti-calendar-event',
+            ),
+            'database_laurea' => array(
+                'label' => __('Database Sessioni di Laurea', 'calendari'),
+                'icon' => 'ti-school',
+            ),
+            'grafica' => array(
+                'label' => __('Formato', 'calendari'),
+                'icon' => 'ti-adjustments-horizontal',
+            ),
+            'importazione' => array(
+                'label' => 'Data',
+                'icon' => 'ti-database-import',
+            ),
         );
         echo '<nav class="calendari-tabs" aria-label="' . esc_attr__('Sezioni Calendari', 'calendari') . '">';
-        foreach ($tabs as $tab => $label) {
+        foreach ($tabs as $tab => $item) {
             $url = add_query_arg(array('page' => 'calendari', 'tab' => $tab), admin_url('admin.php'));
             $class = $tab === $active_tab ? ' class="is-active"' : '';
-            echo '<a' . $class . ' href="' . esc_url($url) . '"' . ($tab === $active_tab ? ' aria-current="page"' : '') . '>' . esc_html($label) . '</a>';
+            echo '<a' . $class . ' href="' . esc_url($url) . '"' . ($tab === $active_tab ? ' aria-current="page"' : '') . '><i class="ti ' . esc_attr($item['icon']) . '" aria-hidden="true"></i><span>' . esc_html($item['label']) . '</span></a>';
         }
         echo '</nav>';
     }

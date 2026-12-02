@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.13.2 - 2026-12-02
+
+### Description
+Restyle the admin navigation as a compact segmented tab bar.
+
+### Type
+Patch
+
+### Notes
+- Add Tabler icons and a clear active state while preserving the existing navigation links.
+- Allow horizontal scrolling on narrow screens without causing page-level overflow.
+
 ## v4.13.1 - 2026-12-02
 
 ### Description
