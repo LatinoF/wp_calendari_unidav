@@ -1471,10 +1471,13 @@ final class Calendari_Admin {
             <?php if ($notice) : ?>
                 <?php $this->render_notice($notice); ?>
             <?php endif; ?>
+            <div class="calendari-section-heading">
+                <h2><?php esc_html_e('Data', 'calendari'); ?></h2>
+            </div>
             <div class="calendari-data-layout">
                 <section class="calendari-setting-control calendari-data-database">
                     <div class="calendari-data-database-heading">
-                    <h2><?php esc_html_e('Database Appelli d’Esame', 'calendari'); ?></h2>
+                        <h2><?php esc_html_e('Database Appelli d’Esame', 'calendari'); ?></h2>
                     </div>
                     <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
                         <?php wp_nonce_field('calendari_import', 'calendari_nonce'); ?>
@@ -1499,7 +1502,7 @@ final class Calendari_Admin {
 
                 <section class="calendari-setting-control calendari-data-database">
                     <div class="calendari-data-database-heading">
-                    <h2><?php esc_html_e('Database Sessioni di Laurea', 'calendari'); ?></h2>
+                        <h2><?php esc_html_e('Database Sessioni di Laurea', 'calendari'); ?></h2>
                     </div>
                     <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
                         <?php wp_nonce_field('calendari_degree_import', 'calendari_degree_nonce'); ?>

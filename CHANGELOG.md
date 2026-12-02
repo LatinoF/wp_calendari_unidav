@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.11.9 - 2026-12-02
+
+### Description
+Match the Data page controls and Danger Zone to the requested Format styling.
+
+### Type
+Patch
+
+### Notes
+- Add a visible Data section title inside the page-level card containing all three cards.
+- Use compact Format-style headings and controls for both database cards.
+- Style Importa and the folder picker as light, outlined controls with a spaced upload icon.
+- Keep Danger Zone pale red with compact red accents and standard-size actions.
+
 ## v4.11.8 - 2026-12-02
 
 ### Description

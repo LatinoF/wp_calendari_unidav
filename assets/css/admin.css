@@ -205,10 +205,10 @@
 
 .calendari-file-picker-button {
     align-items: center;
-    background: var(--calendari-admin-accent);
-    border: 1px solid var(--calendari-admin-accent);
+    background: #fff;
+    border: 1px solid var(--calendari-admin-line);
     border-radius: 8px;
-    color: var(--calendari-admin-contrast);
+    color: var(--calendari-admin-deep);
     cursor: pointer;
     display: inline-flex !important;
     justify-content: center;
@@ -218,6 +218,9 @@
 }
 
 .calendari-data-database .calendari-file-picker-button {
+    background: #fff;
+    border-color: var(--calendari-admin-line);
+    color: var(--calendari-admin-deep);
     width: 2.5rem;
 }
 
@@ -288,11 +291,29 @@
 
 .calendari-admin .calendari-data-import-row .button-primary {
     align-items: center;
+    background: #fff;
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 8px;
+    box-shadow: none;
+    color: var(--calendari-admin-deep);
     display: inline-flex;
+    gap: .45rem;
     justify-content: center;
     min-height: var(--calendari-control-height);
     padding: 0 1rem;
     white-space: nowrap;
+}
+
+.calendari-admin .calendari-data-import-row .button-primary:hover,
+.calendari-admin .calendari-data-import-row .button-primary:focus-visible {
+    background: var(--calendari-admin-soft);
+    border-color: var(--calendari-admin-accent);
+    color: var(--calendari-admin-deep);
+}
+
+.calendari-data-import-row .button-primary .ti {
+    font-size: 1.05rem;
+    line-height: 1;
 }
 
 .calendari-admin .calendari-data-danger-zone {
@@ -315,11 +336,15 @@
 
 .calendari-data-danger-heading h2 {
     color: #b42318;
+    font-size: .9rem;
+    font-weight: 800;
+    letter-spacing: .045em;
     margin: 0;
+    text-transform: uppercase;
 }
 
 .calendari-data-danger-heading .ti {
-    font-size: 1.5rem;
+    font-size: 1.1rem;
     line-height: 1;
 }
 
@@ -336,11 +361,16 @@
     border-radius: 10px;
     color: #b42318;
     display: inline-flex;
-    font-size: .95rem;
-    gap: .6rem;
-    height: 3.25rem;
+    font-size: .82rem;
+    gap: .45rem;
+    height: var(--calendari-control-height);
     justify-content: center;
     width: 100%;
+}
+
+.calendari-data-danger-actions .ti {
+    font-size: 1rem;
+    line-height: 1;
 }
 
 .calendari-admin .calendari-data-page-card .calendari-data-danger-zone .calendari-data-danger-actions .calendari-danger-button:hover,
