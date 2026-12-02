@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.11.13 - 2026-12-02
+
+### Description
+Fix the graduation import form action dispatch.
+
+### Type
+Patch
+
+### Notes
+- Match the `calendari_degree_import` form field in the admin action handler so submitted graduation files reach the importer.
+
 ## v4.11.12 - 2026-12-02
 
 ### Description

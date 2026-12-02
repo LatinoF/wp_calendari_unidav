@@ -77,7 +77,7 @@ final class Calendari_Admin {
             $this->handle_import();
         }
 
-        if (!empty($_POST['calendari_import_degree'])) {
+        if (!empty($_POST['calendari_degree_import']) || !empty($_POST['calendari_import_degree'])) {
             $this->handle_degree_import();
         }
 
