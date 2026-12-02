@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.11.3 - 2026-12-02
+
+### Description
+Correct the DATA page hierarchy and align its paired cards.
+
+### Type
+Patch
+
+### Notes
+- Place Import and Export in equal-width, equal-height columns.
+- Move Danger Zone below them and arrange its actions as a consistent pair.
+
 ## v4.11.2 - 2026-12-01
 
 ### Description
