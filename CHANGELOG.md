@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.13.7 - 2026-12-02
+
+### Description
+Balance the tab-item spacing with the navigator's outer inset.
+
+### Type
+Patch
+
+### Notes
+- Set the gap between tab items to 4px, matching the navigator's 4px inner padding.
+
 ## v4.13.6 - 2026-12-02
 
 ### Description

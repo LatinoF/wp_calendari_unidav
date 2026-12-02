@@ -61,7 +61,7 @@
     border-radius: 8px;
     box-sizing: border-box;
     display: flex;
-    gap: .4rem;
+    gap: .25rem;
     margin: 0 0 .75rem;
     max-width: 100%;
     overflow-x: auto;
