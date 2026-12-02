@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.11.11 - 2026-12-02
+
+### Description
+Apply the exact requested Danger Zone color palette.
+
+### Type
+Patch
+
+### Notes
+- Set the section background, border, heading/icon, action buttons, and hover state to the supplied hex values.
+- Apply the same palette to the modal deletion button.
+
 ## v4.11.10 - 2026-12-02
 
 ### Description
