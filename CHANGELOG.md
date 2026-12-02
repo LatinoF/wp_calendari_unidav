@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.11.12 - 2026-12-02
+
+### Description
+Match Data deletion confirmations to the Format Reset dialog.
+
+### Type
+Patch
+
+### Notes
+- Reuse the Reset dialog's size, spacing, heading, and action layout with the required `CANCELLA` field.
+- Use the exact database-specific confirmation descriptions requested.
+
 ## v4.11.11 - 2026-12-02
 
 ### Description

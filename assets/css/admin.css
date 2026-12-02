@@ -400,38 +400,17 @@
     color: #B42332;
 }
 
-.calendari-danger-dialog {
-    background: var(--calendari-admin-card);
-    border: 1px solid var(--calendari-admin-line);
-    border-radius: 14px;
-    box-shadow: 0 24px 70px rgb(6 28 39 / 28%);
-    color: var(--calendari-admin-ink);
-    max-width: calc(100vw - 2rem);
-    padding: 1.25rem;
-    width: 26rem;
-}
-
-.calendari-danger-dialog::backdrop {
-    background: rgb(12 29 43 / 46%);
-    backdrop-filter: blur(3px);
-}
-
-.calendari-danger-dialog-form {
-    display: grid;
-    gap: .85rem;
-}
-
-.calendari-danger-dialog-form h2,
-.calendari-danger-dialog-form p {
+.calendari-reset-dialog form.calendari-reset-dialog-content {
     margin: 0;
 }
 
-.calendari-danger-dialog-form label {
+.calendari-danger-confirm-field {
     display: grid;
     gap: .35rem;
+    margin: .9rem 0 0;
 }
 
-.calendari-danger-dialog-form label span {
+.calendari-danger-confirm-field > span {
     color: var(--calendari-admin-deep);
     font-size: .72rem;
     font-weight: 800;
@@ -439,42 +418,31 @@
     text-transform: uppercase;
 }
 
-.calendari-danger-dialog-form input[type="text"] {
-    background: var(--calendari-admin-card);
+.calendari-admin .calendari-reset-dialog .calendari-danger-confirm-field input[type="text"] {
+    background: #fff;
     border: 1px solid var(--calendari-admin-line);
     border-radius: 8px;
     color: var(--calendari-admin-ink);
+    height: var(--calendari-control-height);
     min-height: var(--calendari-control-height);
     padding: .45rem .65rem;
+    width: 100%;
 }
 
-.calendari-danger-dialog-actions {
-    display: flex;
-    gap: .6rem;
-    justify-content: flex-end;
-}
-
-.calendari-danger-dialog-actions button {
-    align-items: center;
-    display: inline-flex;
-    justify-content: center;
-    min-height: var(--calendari-control-height);
-}
-
-.calendari-admin .calendari-data-page-card .calendari-danger-dialog [data-danger-submit] {
+.calendari-admin .calendari-reset-dialog form.calendari-reset-dialog-content .calendari-danger-confirm-button {
     background: #FFFFFF;
     border-color: #E6B8BE;
     color: #B42332;
 }
 
-.calendari-admin .calendari-data-page-card .calendari-danger-dialog [data-danger-submit]:hover,
-.calendari-admin .calendari-data-page-card .calendari-danger-dialog [data-danger-submit]:focus-visible {
+.calendari-admin .calendari-reset-dialog form.calendari-reset-dialog-content .calendari-danger-confirm-button:hover,
+.calendari-admin .calendari-reset-dialog form.calendari-reset-dialog-content .calendari-danger-confirm-button:focus-visible {
     background: #FCE8EA;
     border-color: #E6B8BE;
     color: #B42332;
 }
 
-.calendari-danger-dialog [data-danger-submit]:disabled {
+.calendari-reset-dialog form.calendari-reset-dialog-content .calendari-danger-confirm-button:disabled {
     cursor: not-allowed;
     opacity: .55;
 }

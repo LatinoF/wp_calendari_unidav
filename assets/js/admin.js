@@ -68,14 +68,14 @@
         document.querySelectorAll('[data-open-data-danger]').forEach(function (button) {
             button.addEventListener('click', function () {
                 var action = button.getAttribute('data-danger-action') || '';
-                var target = button.getAttribute('data-danger-label') || '';
+                var description = button.getAttribute('data-danger-description') || '';
                 if (!dangerForm || !dangerInput || !dangerSubmit) {
                     return;
                 }
 
                 resetDangerDialog();
                 if (dangerDescription) {
-                    dangerDescription.textContent = 'Stai per cancellare ' + target + '. Digita CANCELLA per procedere.';
+                    dangerDescription.textContent = description;
                 }
                 if (dangerNonce) {
                     dangerNonce.value = button.getAttribute('data-danger-nonce') || '';

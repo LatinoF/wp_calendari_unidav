@@ -1531,30 +1531,30 @@ final class Calendari_Admin {
                         <h2><?php esc_html_e('Danger Zone', 'calendari'); ?></h2>
                     </div>
                     <div class="calendari-data-danger-actions">
-                        <button type="button" class="button calendari-danger-button" data-open-data-danger data-danger-action="exams" data-danger-label="<?php echo esc_attr__('database esami', 'calendari'); ?>" data-danger-nonce="<?php echo esc_attr(wp_create_nonce('calendari_clear_exams')); ?>">
+                        <button type="button" class="button calendari-danger-button" data-open-data-danger data-danger-action="exams" data-danger-description="<?php echo esc_attr__('Confermare l’eliminazione del database degli appelli d’esame', 'calendari'); ?>" data-danger-nonce="<?php echo esc_attr(wp_create_nonce('calendari_clear_exams')); ?>">
                             <i class="ti ti-trash" aria-hidden="true"></i><span><?php esc_html_e('Cancella database esami', 'calendari'); ?></span>
                         </button>
-                        <button type="button" class="button calendari-danger-button" data-open-data-danger data-danger-action="degree" data-danger-label="<?php echo esc_attr__('database laurea', 'calendari'); ?>" data-danger-nonce="<?php echo esc_attr(wp_create_nonce('calendari_clear_degree')); ?>">
+                        <button type="button" class="button calendari-danger-button" data-open-data-danger data-danger-action="degree" data-danger-description="<?php echo esc_attr__('Confermare l’eliminazione del database delle Sessioni di Laurea', 'calendari'); ?>" data-danger-nonce="<?php echo esc_attr(wp_create_nonce('calendari_clear_degree')); ?>">
                             <i class="ti ti-trash" aria-hidden="true"></i><span><?php esc_html_e('Cancella database laurea', 'calendari'); ?></span>
                         </button>
                     </div>
                 </section>
             </div>
         </section>
-        <dialog class="calendari-danger-dialog" data-data-danger-dialog aria-labelledby="calendari-danger-dialog-title">
-            <form method="post" class="calendari-danger-dialog-form" data-danger-form>
-                <h2 id="calendari-danger-dialog-title"><?php esc_html_e('Conferma eliminazione', 'calendari'); ?></h2>
-                <p data-danger-description><?php esc_html_e('L’operazione non può essere annullata.', 'calendari'); ?></p>
-                <label>
+        <dialog class="calendari-reset-dialog" data-data-danger-dialog aria-labelledby="calendari-danger-dialog-title">
+            <form method="post" class="calendari-reset-dialog-content" data-danger-form>
+                <h3 id="calendari-danger-dialog-title"><?php esc_html_e('Conferma eliminazione', 'calendari'); ?></h3>
+                <p data-reset-description data-danger-description><?php esc_html_e('Confermare l’eliminazione del database selezionato', 'calendari'); ?></p>
+                <label class="calendari-danger-confirm-field">
                     <span><?php esc_html_e('Digita CANCELLA per procedere', 'calendari'); ?></span>
                     <input type="text" name="confirmation_text" data-danger-confirm pattern="CANCELLA" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
                 </label>
                 <input type="hidden" name="_wpnonce" value="" data-danger-nonce>
                 <input type="hidden" name="calendari_clear_exams" value="" data-danger-exams-action>
                 <input type="hidden" name="calendari_clear_degree" value="" data-danger-degree-action>
-                <div class="calendari-danger-dialog-actions">
-                    <button type="button" class="button" data-danger-cancel><?php esc_html_e('Annulla', 'calendari'); ?></button>
-                    <button type="submit" class="button calendari-danger-button" data-danger-submit disabled><?php esc_html_e('Cancella', 'calendari'); ?></button>
+                <div class="calendari-reset-dialog-actions">
+                    <button type="button" class="button" data-danger-cancel><i class="ti ti-x" aria-hidden="true"></i><span><?php esc_html_e('Annulla', 'calendari'); ?></span></button>
+                    <button type="submit" class="button calendari-danger-confirm-button" data-danger-submit disabled><i class="ti ti-trash" aria-hidden="true"></i><span><?php esc_html_e('Cancella', 'calendari'); ?></span></button>
                 </div>
             </form>
         </dialog>
