@@ -361,12 +361,12 @@ final class Calendari_Shortcode {
                                     <?php endif; ?>
                                 <?php endif; ?>
                                 <?php if (0 === $booking_record_index) : ?>
-                                    <td class="calendari-booking-cell" rowspan="<?php echo esc_attr(count($booking_group)); ?>"><?php if (!empty($record['booking_dates_tbd'])) : ?><?php esc_html_e('DA DEFINIRE', 'calendari'); ?><?php else : ?><?php echo esc_html__('dal', 'calendari'); ?> <?php echo esc_html(Calendari_Format::format_date($record['data_apertura_prenotazioni'])); ?><br><?php echo esc_html__('al', 'calendari'); ?> <?php echo esc_html(Calendari_Format::format_date($record['data_chiusura_prenotazioni'])); ?><?php endif; ?></td>
+                                    <td class="calendari-booking-cell" rowspan="<?php echo esc_attr(count($booking_group)); ?>"><?php if (!empty($record['booking_dates_tbd'])) : ?><?php esc_html_e('DA DEFINIRE', 'calendari'); ?><?php else : ?><?php echo esc_html__('dal', 'calendari'); ?> <span data-format-date data-iso-date="<?php echo esc_attr($record['data_apertura_prenotazioni']); ?>"><?php echo esc_html(Calendari_Format::format_date($record['data_apertura_prenotazioni'])); ?></span><br><?php echo esc_html__('al', 'calendari'); ?> <span data-format-date data-iso-date="<?php echo esc_attr($record['data_chiusura_prenotazioni']); ?>"><?php echo esc_html(Calendari_Format::format_date($record['data_chiusura_prenotazioni'])); ?></span><?php endif; ?></td>
                                 <?php endif; ?>
                                 <?php if ($show_pw_deadline) : ?>
-                                    <td class="calendari-pw-deadline"><?php echo !empty($record['data_termine_pw']) ? esc_html(Calendari_Format::format_date($record['data_termine_pw'])) : '—'; ?></td>
+                                    <td class="calendari-pw-deadline"><?php if (!empty($record['data_termine_pw'])) : ?><span data-format-date data-iso-date="<?php echo esc_attr($record['data_termine_pw']); ?>"><?php echo esc_html(Calendari_Format::format_date($record['data_termine_pw'])); ?></span><?php else : ?>—<?php endif; ?></td>
                                 <?php endif; ?>
-                                <td class="calendari-exam-date"><strong><?php echo esc_html(Calendari_Format::format_date($record['data_esami'])); ?></strong></td>
+                                <td class="calendari-exam-date"><strong data-format-date data-iso-date="<?php echo esc_attr($record['data_esami']); ?>"><?php echo esc_html(Calendari_Format::format_date($record['data_esami'])); ?></strong></td>
                                 <td class="calendari-venue"><?php echo $record['sede'] ? wp_kses($this->format_venue($record['sede']), array('br' => array())) : '—'; ?></td>
                             </tr>
                             <?php $group_record_index++; ?>

@@ -710,19 +710,25 @@
 }
 
 .calendari-format-generated-preview {
-    border-top: 1px solid var(--calendari-admin-line);
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
+    margin-top: 1.25rem;
 }
 
-.calendari-format-generated-preview > h3 {
-    color: var(--calendari-admin-deep);
-    font-size: 1rem;
-    margin: 0 0 1rem;
-}
-
-.calendari-format-generated-preview > p {
-    color: var(--calendari-admin-muted);
+.calendari-format-generated-preview .calendari-calendar {
+    --calendari-accent: var(--format-preview-accent, #037aa4);
+    --calendari-header: var(--format-preview-header, var(--calendari-accent));
+    --calendari-accent-deep: var(--format-preview-deep, #025572);
+    --calendari-accent-soft: var(--format-preview-soft, #eaf5f8);
+    --calendari-row-soft: var(--format-preview-row, #e9f4f7);
+    --calendari-surface: var(--format-preview-surface, #f1f8fa);
+    --calendari-card: var(--format-preview-card, #fbfdfe);
+    --calendari-ink: var(--format-preview-ink, #052b3a);
+    --calendari-muted: var(--format-preview-muted, #6f858e);
+    --calendari-line: var(--format-preview-line, #dcebf0);
+    --calendari-border: var(--format-preview-border, #3692b1);
+    --calendari-contrast: var(--format-preview-contrast, #f7fbfc);
+    --calendari-table-radius: var(--format-preview-radius, 10px);
+    --calendari-table-font-size: var(--format-preview-font-size, .95rem);
+    --calendari-font-family: var(--format-preview-font-family, "Nunito", system-ui, sans-serif);
     margin: 0;
 }
 

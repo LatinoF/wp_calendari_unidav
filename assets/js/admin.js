@@ -1197,6 +1197,7 @@
             function renderColor() {
                 var color = hsvToHex();
                 modalPreview.style.setProperty('--calendari-picked-color', color);
+                document.dispatchEvent(new CustomEvent('calendari:color-preview', { detail: { color: color } }));
                 hexInput.value = color.toUpperCase();
                 hexInput.removeAttribute('aria-invalid');
                 spectrum.style.setProperty('--calendari-picker-hue', 'hsl(' + hue + ' 100% 50%)');
@@ -1367,6 +1368,156 @@
     }
 
     initializeGraphicsSettings();
+
+    function initializeGeneratedPreview() {
+        var form = document.querySelector('.calendari-settings-form');
+        var preview = document.querySelector('[data-format-preview]');
+        if (!form || !preview) {
+            return;
+        }
+
+        var accentInput = form.querySelector('[name="accent_color"]');
+        var radiusInput = form.querySelector('[name="border_radius"]');
+        var fontInput = form.querySelector('[name="font_family"]');
+        var sizeInput = form.querySelector('[name="table_font_size"]');
+        var dateFormatInput = form.querySelector('[name="date_format"]');
+        var draftAccentColor = '';
+        var monthNames = [
+            'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
+            'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'
+        ];
+        var fontFamilies = {
+            inherit: 'inherit',
+            Nunito: '"Nunito", system-ui, sans-serif',
+            'system-ui': 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+            Arial: 'Arial, Helvetica, sans-serif',
+            Helvetica: 'Helvetica, Arial, sans-serif',
+            Verdana: 'Verdana, sans-serif',
+            Tahoma: 'Tahoma, sans-serif',
+            'Trebuchet MS': '"Trebuchet MS", sans-serif',
+            Georgia: 'Georgia, serif',
+            'Times New Roman': '"Times New Roman", Times, serif',
+            'Courier New': '"Courier New", Courier, monospace'
+        };
+
+        function mixColor(hex, target, amount) {
+            var source = [
+                parseInt(hex.slice(1, 3), 16),
+                parseInt(hex.slice(3, 5), 16),
+                parseInt(hex.slice(5, 7), 16)
+            ];
+            return '#' + source.map(function (channel, index) {
+                return Math.round(channel + ((target[index] - channel) * amount)).toString(16).padStart(2, '0');
+            }).join('');
+        }
+
+        function derivePreviewColors(value) {
+            var hex = /^#[0-9a-f]{6}$/i.test(value || '') ? value.toLowerCase() : '#037aa4';
+            var red = parseInt(hex.slice(1, 3), 16);
+            var green = parseInt(hex.slice(3, 5), 16);
+            var blue = parseInt(hex.slice(5, 7), 16);
+            var luminance = ((red * 299) + (green * 587) + (blue * 114)) / 255000;
+            var gray = Math.round(((red * 299) + (green * 587) + (blue * 114)) / 1000);
+
+            return {
+                accent: hex,
+                header: hex,
+                deep: mixColor(hex, [0, 0, 0], .3),
+                soft: mixColor(hex, [255, 255, 255], .86),
+                row: mixColor(hex, [255, 255, 255], .9),
+                surface: mixColor(hex, [255, 255, 255], .95),
+                card: mixColor(hex, [255, 255, 255], .985),
+                ink: mixColor(hex, [0, 0, 0], .82),
+                muted: mixColor(hex, [gray, gray, gray], .55),
+                line: mixColor(hex, [255, 255, 255], .82),
+                border: mixColor(hex, [255, 255, 255], .2),
+                contrast: luminance > .55
+                    ? mixColor(hex, [0, 0, 0], .88)
+                    : mixColor(hex, [255, 255, 255], .96)
+            };
+        }
+
+        function formatPreviewDate(isoDate, format) {
+            var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
+            if (!parts) {
+                return isoDate || '';
+            }
+
+            var year = parts[1];
+            var month = parts[2];
+            var day = parts[3];
+            if ('long_italian' === format) {
+                return String(Number(day)) + ' ' + monthNames[Number(month) - 1] + ' ' + year;
+            }
+            if ('d-m-Y' === format) {
+                return day + '-' + month + '-' + year;
+            }
+            if ('Y-m-d' === format) {
+                return year + '-' + month + '-' + day;
+            }
+            if ('m/d/Y' === format) {
+                return month + '/' + day + '/' + year;
+            }
+
+            return day + '/' + month + '/' + year;
+        }
+
+        function updatePreview() {
+            var color = draftAccentColor || (accentInput ? accentInput.value : '');
+            var colors = derivePreviewColors(color);
+            var radius = radiusInput && '' !== radiusInput.value && Number.isFinite(Number(radiusInput.value))
+                ? Math.max(0, Math.min(40, Number(radiusInput.value)))
+                : 10;
+            var fontSize = sizeInput && '' !== sizeInput.value && Number.isFinite(Number(sizeInput.value))
+                ? Math.max(.75, Math.min(1.5, Number(sizeInput.value)))
+                : .95;
+            var fontFamily = fontInput ? (fontFamilies[fontInput.value] || fontFamilies.Nunito) : fontFamilies.Nunito;
+
+            preview.querySelectorAll('.calendari-calendar').forEach(function (calendar) {
+                calendar.style.setProperty('--calendari-accent', colors.accent);
+                calendar.style.setProperty('--calendari-header', colors.header);
+                calendar.style.setProperty('--calendari-accent-deep', colors.deep);
+                calendar.style.setProperty('--calendari-accent-soft', colors.soft);
+                calendar.style.setProperty('--calendari-row-soft', colors.row);
+                calendar.style.setProperty('--calendari-surface', colors.surface);
+                calendar.style.setProperty('--calendari-card', colors.card);
+                calendar.style.setProperty('--calendari-ink', colors.ink);
+                calendar.style.setProperty('--calendari-muted', colors.muted);
+                calendar.style.setProperty('--calendari-line', colors.line);
+                calendar.style.setProperty('--calendari-border', colors.border);
+                calendar.style.setProperty('--calendari-contrast', colors.contrast);
+                calendar.style.setProperty('--calendari-table-radius', radius + 'px');
+                calendar.style.setProperty('--calendari-table-font-size', fontSize + 'rem');
+                calendar.style.setProperty('--calendari-font-family', fontFamily);
+            });
+
+            if (dateFormatInput) {
+                preview.querySelectorAll('[data-format-date]').forEach(function (date) {
+                    date.textContent = formatPreviewDate(date.getAttribute('data-iso-date'), dateFormatInput.value);
+                });
+            }
+        }
+
+        form.addEventListener('input', function (event) {
+            if (event.target === accentInput) {
+                draftAccentColor = '';
+            }
+            updatePreview();
+        });
+        form.addEventListener('change', function (event) {
+            if (event.target === accentInput) {
+                draftAccentColor = '';
+            }
+            updatePreview();
+        });
+        document.addEventListener('calendari:color-preview', function (event) {
+            draftAccentColor = event.detail && event.detail.color ? event.detail.color : '';
+            updatePreview();
+        });
+        updatePreview();
+    }
+
+    initializeGeneratedPreview();
 
     function submitAjaxFilters(form, page, append) {
         var settings = window.CalendariAdmin || {};

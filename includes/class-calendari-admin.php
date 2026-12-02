@@ -855,9 +855,6 @@ final class Calendari_Admin {
             <?php if ($notice) : ?>
                 <?php $this->render_notice($notice); ?>
             <?php endif; ?>
-            <?php if ($preview_requested) : ?>
-                <?php $this->render_graphics_preview(); ?>
-            <?php endif; ?>
             <dialog class="calendari-reset-dialog" data-reset-dialog aria-labelledby="calendari-reset-dialog-title">
                 <div class="calendari-reset-dialog-content">
                     <h3 id="calendari-reset-dialog-title">Conferma Reset</h3>
@@ -870,15 +867,53 @@ final class Calendari_Admin {
                 </div>
             </dialog>
         </div>
+        <?php if ($preview_requested) : ?>
+            <?php $this->render_graphics_preview(); ?>
+        <?php endif; ?>
         <?php
     }
 
     private function render_graphics_preview(): void {
         $academic_years = $this->db->distinct_aa_ids('CDS');
         $latest_academic_year = $academic_years[0] ?? '';
+        $settings = $this->get_graphics_settings();
+        $colors = Calendari_Colors::derive($settings['accent_color']);
+        $font_families = array(
+            'inherit' => 'inherit',
+            'Nunito' => '"Nunito", system-ui, sans-serif',
+            'system-ui' => 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+            'Arial' => 'Arial, Helvetica, sans-serif',
+            'Helvetica' => 'Helvetica, Arial, sans-serif',
+            'Verdana' => 'Verdana, sans-serif',
+            'Tahoma' => 'Tahoma, sans-serif',
+            'Trebuchet MS' => '"Trebuchet MS", sans-serif',
+            'Georgia' => 'Georgia, serif',
+            'Times New Roman' => '"Times New Roman", Times, serif',
+            'Courier New' => '"Courier New", Courier, monospace',
+        );
+        $preview_style = sprintf(
+            '--format-preview-accent:%s;--format-preview-header:%s;--format-preview-deep:%s;--format-preview-soft:%s;--format-preview-row:%s;--format-preview-surface:%s;--format-preview-card:%s;--format-preview-ink:%s;--format-preview-muted:%s;--format-preview-line:%s;--format-preview-border:%s;--format-preview-contrast:%s;--format-preview-radius:%dpx;--format-preview-font-size:%srem;--format-preview-font-family:%s;',
+            $colors['accent'],
+            $colors['header'],
+            $colors['deep'],
+            $colors['soft'],
+            $colors['row'],
+            $colors['surface'],
+            $colors['card'],
+            $colors['ink'],
+            $colors['muted'],
+            $colors['line'],
+            $colors['border'],
+            $colors['contrast'],
+            max(0, min(40, absint($settings['border_radius']))),
+            number_format($this->sanitize_table_font_size($settings['table_font_size']), 2, '.', ''),
+            $font_families[$settings['font_family']] ?? $font_families['Nunito']
+        );
         ?>
-        <section class="calendari-format-generated-preview" aria-labelledby="calendari-format-generated-preview-title" aria-live="polite">
-            <h3 id="calendari-format-generated-preview-title"><?php esc_html_e('Anteprima calendario', 'calendari'); ?></h3>
+        <section class="calendari-card calendari-format-generated-preview" data-format-preview style="<?php echo esc_attr($preview_style); ?>" aria-labelledby="calendari-format-generated-preview-title" aria-live="polite">
+            <div class="calendari-section-heading">
+                <h2 id="calendari-format-generated-preview-title"><?php esc_html_e('Anteprima calendario', 'calendari'); ?></h2>
+            </div>
             <?php if ('' === $latest_academic_year) : ?>
                 <p><?php esc_html_e('Non sono presenti record CdS da visualizzare.', 'calendari'); ?></p>
             <?php else : ?>

@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.13.1 - 2026-12-02
+
+### Description
+Separate the generated calendar preview and update it live as Format settings change.
+
+### Type
+Patch
+
+### Notes
+- Display the generated calendar in its own card, separate from the Format controls.
+- Update accent colors, border radius, font, table font size, and date formatting without regenerating or saving.
+- Reflect draft accent-color picker changes in the preview.
+
 ## v4.13.0 - 2026-12-02
 
 ### Description
