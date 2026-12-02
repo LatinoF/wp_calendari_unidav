@@ -141,13 +141,13 @@
 
 .calendari-data-layout {
     display: grid;
-    gap: .9rem;
+    gap: 1rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .calendari-data-column {
     display: grid;
-    gap: .8rem;
+    gap: 1rem;
     min-width: 0;
 }
 
@@ -161,13 +161,15 @@
 
 .calendari-data-tool {
     align-content: space-between;
-    border-top: 1px solid var(--calendari-admin-line);
+    background: var(--calendari-admin-surface);
+    border: 0;
+    border-radius: 12px;
     display: grid;
-    gap: .6rem;
+    gap: .75rem;
     grid-template-rows: auto 1fr;
     height: 100%;
     min-width: 0;
-    padding-top: .75rem;
+    padding: 1rem;
 }
 
 .calendari-data-tool h3 {
@@ -253,7 +255,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: .45rem;
+    gap: .55rem;
     min-width: 0;
     margin-top: auto;
 }

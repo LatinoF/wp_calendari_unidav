@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.11.4 - 2026-12-02
+
+### Description
+Unify DATA page tool panels with the existing admin card style.
+
+### Type
+Patch
+
+### Notes
+- Replace horizontal separators with consistent, softly filled tool panels.
+- Align panel spacing, padding, and controls across Import and Export.
+
 ## v4.11.3 - 2026-12-02
 
 ### Description
