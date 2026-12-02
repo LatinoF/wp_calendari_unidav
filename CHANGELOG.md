@@ -1,5 +1,31 @@
 # Changelog
 
+## v4.11.6 - 2026-12-02
+
+### Description
+Finalize the requested Data page cards, controls, and deletion confirmation.
+
+### Type
+Patch
+
+### Notes
+- Use one Format-style card per database with a folder icon, filename field, import action, model download, and CSV/XLSX exports.
+- Keep all Data controls in Italian except Database and Danger Zone.
+- Require the exact confirmation text `CANCELLA` before deleting records.
+
+## v4.11.5 - 2026-12-02
+
+### Description
+Rebuild the Data page around one consistent card per database.
+
+### Type
+Patch
+
+### Notes
+- Set the tab label to Data and group Importa, Scarica modello, and Esporta controls in each database card.
+- Add an icon-only folder picker, a read-only filename field, and aligned CSV/XLSX actions.
+- Match the Format card treatment and require the exact text `CANCELLA` for destructive actions.
+
 ## v4.11.4 - 2026-12-02
 
 ### Description

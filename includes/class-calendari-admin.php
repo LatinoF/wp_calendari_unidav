@@ -485,7 +485,7 @@ final class Calendari_Admin {
             'database_esami' => __('Database Appelli d\'Esame', 'calendari'),
             'database_laurea' => __('Database Sessioni di Laurea', 'calendari'),
             'grafica' => __('Formato', 'calendari'),
-            'importazione' => 'DATA',
+            'importazione' => 'Data',
         );
         echo '<nav class="calendari-tabs" aria-label="' . esc_attr__('Sezioni Calendari', 'calendari') . '">';
         foreach ($tabs as $tab => $label) {
@@ -1083,8 +1083,8 @@ final class Calendari_Admin {
 
     private function handle_clear_exams(): void {
         check_admin_referer('calendari_clear_exams', '_wpnonce');
-        if ('CONFERMO' !== sanitize_text_field(wp_unslash($_POST['confirmation_text'] ?? ''))) {
-            $this->redirect_with_notice(array('messages' => array(__('Scrivi CONFERMO per cancellare il database esami.', 'calendari'))), array('tab' => 'importazione'));
+        if ('CANCELLA' !== sanitize_text_field(wp_unslash($_POST['confirmation_text'] ?? ''))) {
+            $this->redirect_with_notice(array('messages' => array(__('Scrivi CANCELLA per cancellare il database esami.', 'calendari'))), array('tab' => 'importazione'));
         }
         $deleted = $this->db->clear_all();
         if (false === $deleted) {
@@ -1099,8 +1099,8 @@ final class Calendari_Admin {
 
     private function handle_clear_degree(): void {
         check_admin_referer('calendari_clear_degree', '_wpnonce');
-        if ('CONFERMO' !== sanitize_text_field(wp_unslash($_POST['confirmation_text'] ?? ''))) {
-            $this->redirect_with_notice(array('messages' => array(__('Scrivi CONFERMO per cancellare il database laurea.', 'calendari'))), array('tab' => 'importazione'));
+        if ('CANCELLA' !== sanitize_text_field(wp_unslash($_POST['confirmation_text'] ?? ''))) {
+            $this->redirect_with_notice(array('messages' => array(__('Scrivi CANCELLA per cancellare il database laurea.', 'calendari'))), array('tab' => 'importazione'));
         }
         $deleted = $this->degree_db->clear_all();
         if (false === $deleted) {
@@ -1467,74 +1467,63 @@ final class Calendari_Admin {
             'degree_xlsx' => wp_nonce_url(add_query_arg('action', 'calendari_export_degree_xlsx', admin_url('admin-post.php')), 'calendari_export_degree_xlsx'),
         );
         ?>
+        <?php if ($notice) : ?>
+            <?php $this->render_notice($notice); ?>
+        <?php endif; ?>
         <div class="calendari-data-layout">
-            <section class="calendari-card calendari-data-column">
+            <section class="calendari-setting-control calendari-data-database">
                 <div class="calendari-section-heading">
-                    <h2><?php esc_html_e('Import', 'calendari'); ?></h2>
+                    <h2><?php esc_html_e('Database Appelli d’Esame', 'calendari'); ?></h2>
                 </div>
-                <?php if ($notice) : ?>
-                    <?php $this->render_notice($notice); ?>
-                <?php endif; ?>
-                <div class="calendari-data-tool">
-                    <h3><?php esc_html_e('Appelli d’esame', 'calendari'); ?></h3>
-                    <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
-                        <?php wp_nonce_field('calendari_import', 'calendari_nonce'); ?>
+                <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
+                    <?php wp_nonce_field('calendari_import', 'calendari_nonce'); ?>
+                    <div class="calendari-data-import-row">
                         <div class="calendari-file-picker" data-file-picker>
                             <input class="calendari-file-picker-input" type="file" id="calendari_exam_file" name="calendari_file" accept=".csv,.xlsx" required>
-                            <label class="calendari-file-picker-button" for="calendari_exam_file">
-                                <i class="ti ti-upload" aria-hidden="true"></i>
-                                <span><?php esc_html_e('Scegli file', 'calendari'); ?></span>
+                            <label class="calendari-file-picker-button" for="calendari_exam_file" aria-label="<?php echo esc_attr__('Sfoglia i file degli appelli d’esame', 'calendari'); ?>">
+                                <i class="ti ti-folder-open" aria-hidden="true"></i>
+                                <span class="screen-reader-text"><?php esc_html_e('Sfoglia file', 'calendari'); ?></span>
                             </label>
-                            <span class="calendari-file-picker-name" data-file-picker-name aria-live="polite"><?php esc_html_e('Nessun file selezionato', 'calendari'); ?></span>
+                            <input class="calendari-file-picker-name" type="text" value="<?php echo esc_attr__('Nessun file selezionato', 'calendari'); ?>" data-file-picker-name aria-label="<?php echo esc_attr__('File selezionato', 'calendari'); ?>" readonly>
                         </div>
-                        <div class="calendari-data-tool-actions">
-                            <a class="button button-secondary" href="<?php echo esc_url(CALENDARI_URL . 'examples/calendar-sample.csv'); ?>" download><i class="ti ti-file-download" aria-hidden="true"></i><span><?php esc_html_e('Modello appelli CSV', 'calendari'); ?></span></a>
-                            <button type="submit" name="calendari_import" class="button button-primary"><i class="ti ti-upload" aria-hidden="true"></i><span><?php esc_html_e('Importa', 'calendari'); ?></span></button>
-                        </div>
-                    </form>
+                        <button type="submit" name="calendari_import" class="button button-primary"><?php esc_html_e('Importa', 'calendari'); ?></button>
+                    </div>
+                </form>
+                <div class="calendari-data-database-actions">
+                    <a class="button calendari-data-action" href="<?php echo esc_url(CALENDARI_URL . 'examples/calendar-sample.csv'); ?>" download><i class="ti ti-file-download" aria-hidden="true"></i><span><?php esc_html_e('Scarica modello', 'calendari'); ?></span></a>
+                    <a class="button calendari-data-action" href="<?php echo esc_url($export_urls['exams_csv']); ?>"><i class="ti ti-file-type-csv" aria-hidden="true"></i><span><?php esc_html_e('Esporta CSV', 'calendari'); ?></span></a>
+                    <a class="button calendari-data-action" href="<?php echo esc_url($export_urls['exams_xlsx']); ?>"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><span><?php esc_html_e('Esporta XLSX', 'calendari'); ?></span></a>
                 </div>
-                <div class="calendari-data-tool">
-                    <h3><?php esc_html_e('Sessioni di laurea', 'calendari'); ?></h3>
-                    <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
-                        <?php wp_nonce_field('calendari_degree_import', 'calendari_degree_nonce'); ?>
+            </section>
+
+            <section class="calendari-setting-control calendari-data-database">
+                <div class="calendari-section-heading">
+                    <h2><?php esc_html_e('Database Sessioni di Laurea', 'calendari'); ?></h2>
+                </div>
+                <form method="post" enctype="multipart/form-data" class="calendari-data-import-form">
+                    <?php wp_nonce_field('calendari_degree_import', 'calendari_degree_nonce'); ?>
+                    <div class="calendari-data-import-row">
                         <div class="calendari-file-picker" data-file-picker>
                             <input class="calendari-file-picker-input" type="file" id="calendari_degree_file" name="calendari_degree_file" accept=".csv,.xlsx" required>
-                            <label class="calendari-file-picker-button" for="calendari_degree_file">
-                                <i class="ti ti-upload" aria-hidden="true"></i>
-                                <span><?php esc_html_e('Scegli file', 'calendari'); ?></span>
+                            <label class="calendari-file-picker-button" for="calendari_degree_file" aria-label="<?php echo esc_attr__('Sfoglia i file delle sessioni di laurea', 'calendari'); ?>">
+                                <i class="ti ti-folder-open" aria-hidden="true"></i>
+                                <span class="screen-reader-text"><?php esc_html_e('Sfoglia file', 'calendari'); ?></span>
                             </label>
-                            <span class="calendari-file-picker-name" data-file-picker-name aria-live="polite"><?php esc_html_e('Nessun file selezionato', 'calendari'); ?></span>
+                            <input class="calendari-file-picker-name" type="text" value="<?php echo esc_attr__('Nessun file selezionato', 'calendari'); ?>" data-file-picker-name aria-label="<?php echo esc_attr__('File selezionato', 'calendari'); ?>" readonly>
                         </div>
-                        <div class="calendari-data-tool-actions">
-                            <a class="button button-secondary" href="<?php echo esc_url(CALENDARI_URL . 'examples/degree-sample.csv'); ?>" download><i class="ti ti-file-download" aria-hidden="true"></i><span><?php esc_html_e('Modello laurea CSV', 'calendari'); ?></span></a>
-                            <button type="submit" name="calendari_degree_import" value="1" class="button button-primary"><i class="ti ti-upload" aria-hidden="true"></i><span><?php esc_html_e('Importa', 'calendari'); ?></span></button>
-                        </div>
-                    </form>
+                        <button type="submit" name="calendari_degree_import" value="1" class="button button-primary"><?php esc_html_e('Importa', 'calendari'); ?></button>
+                    </div>
+                </form>
+                <div class="calendari-data-database-actions">
+                    <a class="button calendari-data-action" href="<?php echo esc_url(CALENDARI_URL . 'examples/degree-sample.csv'); ?>" download><i class="ti ti-file-download" aria-hidden="true"></i><span><?php esc_html_e('Scarica modello', 'calendari'); ?></span></a>
+                    <a class="button calendari-data-action" href="<?php echo esc_url($export_urls['degree_csv']); ?>"><i class="ti ti-file-type-csv" aria-hidden="true"></i><span><?php esc_html_e('Esporta CSV', 'calendari'); ?></span></a>
+                    <a class="button calendari-data-action" href="<?php echo esc_url($export_urls['degree_xlsx']); ?>"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><span><?php esc_html_e('Esporta XLSX', 'calendari'); ?></span></a>
                 </div>
             </section>
 
-            <section class="calendari-card calendari-data-column">
-                <div class="calendari-section-heading">
-                    <h2><?php esc_html_e('Export', 'calendari'); ?></h2>
-                </div>
-                <div class="calendari-data-tool">
-                    <h3><?php esc_html_e('Appelli d’esame', 'calendari'); ?></h3>
-                    <div class="calendari-data-tool-actions">
-                        <a class="button" href="<?php echo esc_url($export_urls['exams_csv']); ?>"><i class="ti ti-file-type-csv" aria-hidden="true"></i><span>CSV</span></a>
-                        <a class="button" href="<?php echo esc_url($export_urls['exams_xlsx']); ?>"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><span>XLSX</span></a>
-                    </div>
-                </div>
-                <div class="calendari-data-tool">
-                    <h3><?php esc_html_e('Sessioni di laurea', 'calendari'); ?></h3>
-                    <div class="calendari-data-tool-actions">
-                        <a class="button" href="<?php echo esc_url($export_urls['degree_csv']); ?>"><i class="ti ti-file-type-csv" aria-hidden="true"></i><span>CSV</span></a>
-                        <a class="button" href="<?php echo esc_url($export_urls['degree_xlsx']); ?>"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><span>XLSX</span></a>
-                    </div>
-                </div>
-            </section>
-
-            <section class="calendari-card calendari-data-column calendari-data-danger-zone">
-                <div class="calendari-section-heading">
+            <section class="calendari-card calendari-data-danger-zone">
+                <div class="calendari-data-danger-heading">
+                    <i class="ti ti-alert-triangle" aria-hidden="true"></i>
                     <h2><?php esc_html_e('Danger Zone', 'calendari'); ?></h2>
                 </div>
                 <div class="calendari-data-danger-actions">
@@ -1552,15 +1541,15 @@ final class Calendari_Admin {
                 <h2 id="calendari-danger-dialog-title"><?php esc_html_e('Conferma eliminazione', 'calendari'); ?></h2>
                 <p data-danger-description><?php esc_html_e('L’operazione non può essere annullata.', 'calendari'); ?></p>
                 <label>
-                    <span><?php esc_html_e('Digita CONFERMO per procedere', 'calendari'); ?></span>
-                    <input type="text" name="confirmation_text" data-danger-confirm pattern="CONFERMO" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                    <span><?php esc_html_e('Digita CANCELLA per procedere', 'calendari'); ?></span>
+                    <input type="text" name="confirmation_text" data-danger-confirm pattern="CANCELLA" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
                 </label>
                 <input type="hidden" name="_wpnonce" value="" data-danger-nonce>
                 <input type="hidden" name="calendari_clear_exams" value="" data-danger-exams-action>
                 <input type="hidden" name="calendari_clear_degree" value="" data-danger-degree-action>
                 <div class="calendari-danger-dialog-actions">
                     <button type="button" class="button" data-danger-cancel><?php esc_html_e('Annulla', 'calendari'); ?></button>
-                    <button type="submit" class="button calendari-danger-button" data-danger-submit disabled><?php esc_html_e('Conferma', 'calendari'); ?></button>
+                    <button type="submit" class="button calendari-danger-button" data-danger-submit disabled><?php esc_html_e('Cancella', 'calendari'); ?></button>
                 </div>
             </form>
         </dialog>

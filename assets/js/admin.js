@@ -28,7 +28,12 @@
 
         input.addEventListener('change', function () {
             var file = input.files && input.files[0];
-            fileName.textContent = file ? file.name : 'Nessun file selezionato';
+            var selectedName = file ? file.name : 'Nessun file selezionato';
+            if ('value' in fileName) {
+                fileName.value = selectedName;
+            } else {
+                fileName.textContent = selectedName;
+            }
         });
     });
 
@@ -70,7 +75,7 @@
 
                 resetDangerDialog();
                 if (dangerDescription) {
-                    dangerDescription.textContent = 'Stai per cancellare ' + target + '. Digita CONFERMO per procedere.';
+                    dangerDescription.textContent = 'Stai per cancellare ' + target + '. Digita CANCELLA per procedere.';
                 }
                 if (dangerNonce) {
                     dangerNonce.value = button.getAttribute('data-danger-nonce') || '';
@@ -93,13 +98,13 @@
 
         if (dangerInput && dangerSubmit) {
             dangerInput.addEventListener('input', function () {
-                dangerSubmit.disabled = 'CONFERMO' !== dangerInput.value;
+                dangerSubmit.disabled = 'CANCELLA' !== dangerInput.value;
             });
         }
 
         if (dangerForm && dangerInput) {
             dangerForm.addEventListener('submit', function (event) {
-                if ('CONFERMO' !== dangerInput.value) {
+                if ('CANCELLA' !== dangerInput.value) {
                     event.preventDefault();
                 }
             });
