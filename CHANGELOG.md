@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.11.10 - 2026-12-02
+
+### Description
+Match Data card spacing, text, file field, and button states to the Format controls.
+
+### Type
+Patch
+
+### Notes
+- Remove excess vertical distribution inside database cards and match the Format control spacing.
+- Force the filename field to a white rounded control with the correct text color.
+- Add visible hover/focus feedback to the folder picker and maintain separated icon/text spacing on Importa.
+
 ## v4.11.9 - 2026-12-02
 
 ### Description

@@ -152,16 +152,16 @@
 }
 
 .calendari-data-layout > .calendari-data-database {
-    align-content: space-between;
+    align-content: start;
     align-items: stretch;
     display: grid;
     gap: .9rem;
-    grid-template-rows: auto minmax(5rem, 1fr) auto;
+    grid-template-rows: auto auto auto;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
 }
 
-.calendari-data-database-heading h2 {
+.calendari-admin .calendari-data-database .calendari-data-database-heading h2 {
     color: var(--calendari-admin-deep);
     font-size: .72rem;
     font-weight: 800;
@@ -221,7 +221,16 @@
     background: #fff;
     border-color: var(--calendari-admin-line);
     color: var(--calendari-admin-deep);
+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease;
     width: 2.5rem;
+}
+
+.calendari-admin .calendari-data-database .calendari-file-picker-button:hover,
+.calendari-admin .calendari-data-database .calendari-file-picker-button:focus-visible {
+    background: var(--calendari-admin-soft);
+    border-color: var(--calendari-admin-accent);
+    box-shadow: 0 2px 8px rgb(6 28 39 / 12%);
+    color: var(--calendari-admin-deep);
 }
 
 .calendari-file-picker-button .ti {
@@ -245,6 +254,15 @@
 
 .calendari-file-picker-name:read-only {
     cursor: default;
+}
+
+.calendari-admin .calendari-data-database input.calendari-file-picker-name:read-only {
+    appearance: none;
+    background: #fff;
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 8px;
+    box-shadow: none;
+    color: var(--calendari-admin-ink);
 }
 
 .calendari-file-picker-input:focus-visible + .calendari-file-picker-button {
@@ -301,6 +319,7 @@
     justify-content: center;
     min-height: var(--calendari-control-height);
     padding: 0 1rem;
+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease;
     white-space: nowrap;
 }
 
@@ -308,6 +327,7 @@
 .calendari-admin .calendari-data-import-row .button-primary:focus-visible {
     background: var(--calendari-admin-soft);
     border-color: var(--calendari-admin-accent);
+    box-shadow: 0 2px 8px rgb(6 28 39 / 12%);
     color: var(--calendari-admin-deep);
 }
 
