@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.12.0 - 2026-12-02
+
+### Description
+Add a live style preview to the Formato settings page.
+
+### Type
+Minor
+
+### Notes
+- Preview accent color, border radius, font, table font size, and date format as settings change.
+- Reuse the front-end calendar stylesheet so the preview reflects the real calendar appearance.
+- Keep the preview responsive beside the controls on wide screens and below them on narrow screens.
+
 ## v4.11.15 - 2026-12-02
 
 ### Description

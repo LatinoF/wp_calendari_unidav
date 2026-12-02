@@ -1181,6 +1181,10 @@
             function renderColor() {
                 var color = hsvToHex();
                 modalPreview.style.setProperty('--calendari-picked-color', color);
+                var liveFormatPreview = document.querySelector('[data-format-preview]');
+                if (liveFormatPreview) {
+                    liveFormatPreview.style.setProperty('--calendari-accent', color);
+                }
                 hexInput.value = color.toUpperCase();
                 hexInput.removeAttribute('aria-invalid');
                 spectrum.style.setProperty('--calendari-picker-hue', 'hsl(' + hue + ' 100% 50%)');
@@ -1351,6 +1355,92 @@
     }
 
     initializeGraphicsSettings();
+
+    function initializeFormatPreview() {
+        var form = document.querySelector('.calendari-settings-form');
+        var preview = document.querySelector('[data-format-preview]');
+        if (!form || !preview) {
+            return;
+        }
+
+        var accentInput = form.querySelector('[name="accent_color"]');
+        var radiusInput = form.querySelector('[name="border_radius"]');
+        var fontInput = form.querySelector('[name="font_family"]');
+        var sizeInput = form.querySelector('[name="table_font_size"]');
+        var dateFormatInput = form.querySelector('[name="date_format"]');
+        var monthNames = [
+            'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
+            'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'
+        ];
+        var fontFamilies = {
+            inherit: 'inherit',
+            Nunito: '"Nunito", system-ui, -apple-system, sans-serif',
+            'system-ui': 'system-ui, -apple-system, sans-serif',
+            Arial: 'Arial, sans-serif',
+            Helvetica: 'Helvetica, Arial, sans-serif',
+            Verdana: 'Verdana, sans-serif',
+            Tahoma: 'Tahoma, sans-serif',
+            'Trebuchet MS': '"Trebuchet MS", sans-serif',
+            Georgia: 'Georgia, serif',
+            'Times New Roman': '"Times New Roman", serif',
+            'Courier New': '"Courier New", monospace'
+        };
+
+        function formatPreviewDate(isoDate, format) {
+            var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
+            if (!parts) {
+                return isoDate || '';
+            }
+
+            var year = parts[1];
+            var month = parts[2];
+            var day = parts[3];
+            if ('long_italian' === format) {
+                return String(Number(day)) + ' ' + monthNames[Number(month) - 1] + ' ' + year;
+            }
+            if ('d-m-Y' === format) {
+                return day + '-' + month + '-' + year;
+            }
+            if ('Y-m-d' === format) {
+                return year + '-' + month + '-' + day;
+            }
+            if ('m/d/Y' === format) {
+                return month + '/' + day + '/' + year;
+            }
+
+            return day + '/' + month + '/' + year;
+        }
+
+        function updatePreview() {
+            if (accentInput && /^#[0-9a-f]{6}$/i.test(accentInput.value)) {
+                preview.style.setProperty('--calendari-accent', accentInput.value);
+            }
+
+            if (radiusInput && '' !== radiusInput.value && Number.isFinite(Number(radiusInput.value))) {
+                preview.style.setProperty('--calendari-table-radius', Math.max(0, Math.min(40, Number(radiusInput.value))) + 'px');
+            }
+
+            if (sizeInput && '' !== sizeInput.value && Number.isFinite(Number(sizeInput.value))) {
+                preview.style.setProperty('--calendari-table-font-size', Math.max(.75, Math.min(1.5, Number(sizeInput.value))) + 'rem');
+            }
+
+            if (fontInput) {
+                preview.style.setProperty('--calendari-font-family', fontFamilies[fontInput.value] || 'inherit');
+            }
+
+            if (dateFormatInput) {
+                preview.querySelectorAll('[data-preview-date]').forEach(function (dateCell) {
+                    dateCell.textContent = formatPreviewDate(dateCell.getAttribute('data-iso-date'), dateFormatInput.value);
+                });
+            }
+        }
+
+        form.addEventListener('input', updatePreview);
+        form.addEventListener('change', updatePreview);
+        updatePreview();
+    }
+
+    initializeFormatPreview();
 
     function submitAjaxFilters(form, page, append) {
         var settings = window.CalendariAdmin || {};

@@ -39,7 +39,12 @@ final class Calendari_Admin {
     public function enqueue_assets(string $hook): void {
         if ('toplevel_page_calendari' === $hook) {
             wp_enqueue_style('calendari-tabler-icons', 'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.49.0/dist/tabler-icons.min.css', array(), '3.49.0');
-            wp_enqueue_style('calendari-admin', CALENDARI_URL . 'assets/css/admin.css', array('calendari-tabler-icons'), CALENDARI_VERSION);
+            $admin_style_dependencies = array('calendari-tabler-icons');
+            if ('grafica' === sanitize_key(wp_unslash($_GET['tab'] ?? ''))) {
+                wp_enqueue_style('calendari-format-preview', CALENDARI_URL . 'assets/css/calendari.css', array(), CALENDARI_VERSION);
+                $admin_style_dependencies[] = 'calendari-format-preview';
+            }
+            wp_enqueue_style('calendari-admin', CALENDARI_URL . 'assets/css/admin.css', $admin_style_dependencies, CALENDARI_VERSION);
             wp_enqueue_style('calendari-admin-font', 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap', array(), null);
             wp_enqueue_script('calendari-admin', CALENDARI_URL . 'assets/js/admin.js', array(), CALENDARI_VERSION, true);
             wp_localize_script('calendari-admin', 'CalendariAdmin', array(
@@ -783,64 +788,119 @@ final class Calendari_Admin {
         if (!array_key_exists($settings['font_family'], $font_options)) {
             $settings['font_family'] = $this->get_graphics_defaults()['font_family'];
         }
+        $settings['date_format'] = Calendari_Format::sanitize_date_format($settings['date_format'] ?? '') ?: $this->get_graphics_defaults()['date_format'];
+        $preview_accent = sanitize_hex_color((string) ($settings['accent_color'] ?? '')) ?: $this->get_graphics_defaults()['accent_color'];
+        $preview_border_radius = max(0, min(40, absint($settings['border_radius'] ?? 10)));
+        $preview_font_family = 'inherit' === $settings['font_family']
+            ? 'inherit'
+            : '"' . str_replace('"', '', $settings['font_family']) . '"';
+        $preview_date_one = Calendari_Format::format_date('2026-12-15');
+        $preview_date_two = Calendari_Format::format_date('2027-01-20');
         ?>
-        <div class="calendari-card">
+        <div class="calendari-card calendari-format-settings-card">
             <div class="calendari-section-heading">
                 <h2><?php esc_html_e('Formato', 'calendari'); ?></h2>
             </div>
             <form method="post" class="calendari-settings-form">
                 <?php wp_nonce_field('calendari_save_graphics', 'calendari_graphics_nonce'); ?>
-                <div class="calendari-settings-grid">
-                    <div class="calendari-setting-control">
-                        <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
-                        <?php $this->render_graphics_reset_button('accent_color', 'Accent'); ?>
+                <div class="calendari-format-layout">
+                    <div class="calendari-format-controls">
+                        <div class="calendari-settings-grid">
+                            <div class="calendari-setting-control">
+                                <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
+                                <?php $this->render_graphics_reset_button('accent_color', 'Accent'); ?>
+                            </div>
+                            <div class="calendari-setting-control">
+                                <label>
+                                    <span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span>
+                                    <input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>">
+                                </label>
+                                <?php $this->render_graphics_reset_button('border_radius', 'Border Radius'); ?>
+                            </div>
+                            <div class="calendari-setting-control">
+                                <label>
+                                    <span><?php esc_html_e('FONT', 'calendari'); ?></span>
+                                    <select name="font_family">
+                                        <?php foreach ($font_options as $font_value => $font_label) : ?>
+                                            <option value="<?php echo esc_attr($font_value); ?>" <?php selected($settings['font_family'], $font_value); ?>><?php echo esc_html($font_label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </label>
+                                <?php $this->render_graphics_reset_button('font_family', 'Font'); ?>
+                            </div>
+                            <div class="calendari-setting-control">
+                                <label>
+                                    <span><?php esc_html_e('GRANDEZZA FONT TABELLE (REM)', 'calendari'); ?></span>
+                                    <input type="number" name="table_font_size" min="0.75" max="1.5" step="0.05" value="<?php echo esc_attr(number_format($settings['table_font_size'], 2, '.', '')); ?>">
+                                </label>
+                                <?php $this->render_graphics_reset_button('table_font_size', 'Grandezza font tabelle (REM)'); ?>
+                            </div>
+                            <div class="calendari-setting-control">
+                                <label>
+                                    <span><?php esc_html_e('Formato data', 'calendari'); ?></span>
+                                    <select name="date_format">
+                                        <?php foreach (Calendari_Format::date_formats() as $format => $label) : ?>
+                                            <option value="<?php echo esc_attr($format); ?>" <?php selected($settings['date_format'], $format); ?>><?php echo esc_html($label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </label>
+                                <?php $this->render_graphics_reset_button('date_format', 'il formato data'); ?>
+                            </div>
+                        </div>
+                        <div class="calendari-settings-actions">
+                            <button type="submit" name="calendari_save_graphics" class="button button-primary calendari-settings-save">
+                                <i class="ti ti-device-floppy" aria-hidden="true"></i>
+                                <span><?php esc_html_e('Salva impostazioni', 'calendari'); ?></span>
+                            </button>
+                        </div>
+                        <?php if ($notice) : ?>
+                            <?php $this->render_notice($notice); ?>
+                        <?php endif; ?>
                     </div>
-                    <div class="calendari-setting-control">
-                        <label>
-                            <span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span>
-                            <input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>">
-                        </label>
-                        <?php $this->render_graphics_reset_button('border_radius', 'Border Radius'); ?>
-                    </div>
-                    <div class="calendari-setting-control">
-                        <label>
-                            <span><?php esc_html_e('FONT', 'calendari'); ?></span>
-                            <select name="font_family">
-                                <?php foreach ($font_options as $font_value => $font_label) : ?>
-                                    <option value="<?php echo esc_attr($font_value); ?>" <?php selected($settings['font_family'], $font_value); ?>><?php echo esc_html($font_label); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-                        <?php $this->render_graphics_reset_button('font_family', 'Font'); ?>
-                    </div>
-                    <div class="calendari-setting-control">
-                        <label>
-                            <span><?php esc_html_e('GRANDEZZA FONT TABELLE (REM)', 'calendari'); ?></span>
-                            <input type="number" name="table_font_size" min="0.75" max="1.5" step="0.05" value="<?php echo esc_attr(number_format($settings['table_font_size'], 2, '.', '')); ?>">
-                        </label>
-                        <?php $this->render_graphics_reset_button('table_font_size', 'Grandezza font tabelle (REM)'); ?>
-                    </div>
-                    <div class="calendari-setting-control">
-                        <label>
-                            <span><?php esc_html_e('Formato data', 'calendari'); ?></span>
-                            <select name="date_format">
-                                <?php foreach (Calendari_Format::date_formats() as $format => $label) : ?>
-                                    <option value="<?php echo esc_attr($format); ?>" <?php selected($settings['date_format'], $format); ?>><?php echo esc_html($label); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-                        <?php $this->render_graphics_reset_button('date_format', 'il formato data'); ?>
-                    </div>
+                    <section class="calendari-setting-control calendari-format-preview-card" aria-labelledby="calendari-format-preview-title">
+                        <h3 id="calendari-format-preview-title"><?php esc_html_e('Anteprima in tempo reale', 'calendari'); ?></h3>
+                        <section
+                            class="calendari-calendar calendari-format-preview-calendar"
+                            data-format-preview
+                            style="--calendari-accent: <?php echo esc_attr($preview_accent); ?>; --calendari-table-radius: <?php echo esc_attr((string) $preview_border_radius); ?>px; --calendari-table-font-size: <?php echo esc_attr(number_format($settings['table_font_size'], 2, '.', '')); ?>rem; --calendari-font-family: <?php echo esc_attr($preview_font_family); ?>;"
+                        >
+                            <div class="calendari-heading">
+                                <h2><?php esc_html_e('Calendario esami A.A. 2026/2027', 'calendari'); ?></h2>
+                            </div>
+                            <div class="calendari-appeal calendari-course-group">
+                                <div class="calendari-course-group-heading">
+                                    <h3><?php esc_html_e('Sessione invernale', 'calendari'); ?></h3>
+                                    <div class="calendari-cds-list" aria-label="<?php echo esc_attr__('Codici dei corsi di esempio', 'calendari'); ?>">
+                                        <span class="calendari-cds-pill">INF-01</span>
+                                    </div>
+                                </div>
+                                <div class="calendari-table-wrap">
+                                    <table class="calendari-table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col"><?php esc_html_e('Data esame', 'calendari'); ?></th>
+                                                <th scope="col"><?php esc_html_e('Tipo prova', 'calendari'); ?></th>
+                                                <th scope="col"><?php esc_html_e('Sede', 'calendari'); ?></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="calendari-row-alt">
+                                                <td class="calendari-exam-date"><strong data-preview-date data-iso-date="2026-12-15"><?php echo esc_html($preview_date_one); ?></strong></td>
+                                                <td><?php esc_html_e('Scritta', 'calendari'); ?></td>
+                                                <td>Milano</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="calendari-exam-date"><strong data-preview-date data-iso-date="2027-01-20"><?php echo esc_html($preview_date_two); ?></strong></td>
+                                                <td><?php esc_html_e('Orale', 'calendari'); ?></td>
+                                                <td>Varese</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                    </section>
                 </div>
-                <div class="calendari-settings-actions">
-                    <button type="submit" name="calendari_save_graphics" class="button button-primary calendari-settings-save">
-                        <i class="ti ti-device-floppy" aria-hidden="true"></i>
-                        <span><?php esc_html_e('Salva impostazioni', 'calendari'); ?></span>
-                    </button>
-                </div>
-                <?php if ($notice) : ?>
-                    <?php $this->render_notice($notice); ?>
-                <?php endif; ?>
             </form>
             <p class="calendari-settings-reset-status" data-settings-reset-status role="status" aria-live="polite" hidden></p>
             <dialog class="calendari-reset-dialog" data-reset-dialog aria-labelledby="calendari-reset-dialog-title">
