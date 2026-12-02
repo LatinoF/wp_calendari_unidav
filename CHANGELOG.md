@@ -1,5 +1,30 @@
 # Changelog
 
+## v4.11.8 - 2026-12-02
+
+### Description
+Keep Danger Zone buttons red against the global admin button styles.
+
+### Type
+Patch
+
+### Notes
+- Increase Danger Zone selector specificity so its buttons remain red instead of inheriting the global blue button style.
+- Apply the same red treatment to the modal deletion button.
+
+## v4.11.7 - 2026-12-02
+
+### Description
+Wrap all Data tab sections in one page card and apply the requested Danger Zone treatment.
+
+### Type
+Patch
+
+### Notes
+- Put the two Format-style database cards and the Danger Zone card inside one main Data page card.
+- Use a pale-red Danger Zone background with red borders, heading, icons, and actions.
+- Retain the icon-only folder picker, filename field, Italian action labels, and exact `CANCELLA` confirmation.
+
 ## v4.11.6 - 2026-12-02
 
 ### Description

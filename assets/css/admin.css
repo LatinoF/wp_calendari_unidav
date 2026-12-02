@@ -161,6 +161,15 @@
     min-width: 0;
 }
 
+.calendari-data-database-heading h2 {
+    color: var(--calendari-admin-deep);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .045em;
+    margin: 0;
+    text-transform: uppercase;
+}
+
 .calendari-data-import-form {
     align-content: center;
     display: grid;
@@ -287,8 +296,12 @@
 }
 
 .calendari-admin .calendari-data-danger-zone {
-    border-color: #efb7b3;
+    background: #fff1f0;
+    border: 1px solid #efb7b3;
+    border-radius: 12px;
+    display: grid;
     grid-column: 1 / -1;
+    gap: 1rem;
     padding: 1.25rem;
 }
 
@@ -316,7 +329,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.calendari-admin .calendari-data-danger-actions .calendari-danger-button {
+.calendari-admin .calendari-data-page-card .calendari-data-danger-zone .calendari-data-danger-actions .calendari-danger-button {
     align-items: center;
     background: #fff7f6;
     border: 1px solid #efb7b3;
@@ -330,8 +343,8 @@
     width: 100%;
 }
 
-.calendari-admin .calendari-data-danger-actions .calendari-danger-button:hover,
-.calendari-admin .calendari-data-danger-actions .calendari-danger-button:focus-visible {
+.calendari-admin .calendari-data-page-card .calendari-data-danger-zone .calendari-data-danger-actions .calendari-danger-button:hover,
+.calendari-admin .calendari-data-page-card .calendari-data-danger-zone .calendari-data-danger-actions .calendari-danger-button:focus-visible {
     background: #fff1f0;
     border-color: #b42318;
     color: #8f1b13;
@@ -396,6 +409,19 @@
     display: inline-flex;
     justify-content: center;
     min-height: var(--calendari-control-height);
+}
+
+.calendari-admin .calendari-data-page-card .calendari-danger-dialog [data-danger-submit] {
+    background: #b42318;
+    border-color: #b42318;
+    color: #fff;
+}
+
+.calendari-admin .calendari-data-page-card .calendari-danger-dialog [data-danger-submit]:hover,
+.calendari-admin .calendari-data-page-card .calendari-danger-dialog [data-danger-submit]:focus-visible {
+    background: #8f1b13;
+    border-color: #8f1b13;
+    color: #fff;
 }
 
 .calendari-danger-dialog [data-danger-submit]:disabled {
