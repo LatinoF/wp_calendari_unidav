@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.14.1 - 2026-12-03
+
+### Description
+Correct extraordinary exam notes to be stored per exam in the database.
+
+### Type
+Patch
+
+### Notes
+- Add an editable database note for each `STRAORDINARIO` or `STRAORDINARIO CLIL` exam.
+- Number non-empty notes in table order, with superscript references and a note list below the table.
+- Replace the standard course/year title with `Appelli straordinari`.
+
 ## v4.14.0 - 2026-12-03
 
 ### Description

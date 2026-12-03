@@ -1861,7 +1861,6 @@
         var academicYear = shortcodeBuilder.querySelector('[name="builder_aa_id"]');
         var courseType = shortcodeBuilder.querySelector('[name="builder_tipo_corso"]');
         var examAppealType = shortcodeBuilder.querySelector('[name="builder_tipo_appello"]');
-        var extraordinaryNote = shortcodeBuilder.querySelector('[name="builder_nota_straordinario"]');
         var calendarView = shortcodeBuilder.querySelector('[name="builder_view"]');
         var examTypeFilter = shortcodeBuilder.querySelector('[name="builder_filtro_tipo_prova"]');
         var previewMode = shortcodeBuilder.querySelector('[name="preview"]');
@@ -2004,8 +2003,6 @@
             var hasType = 'esami' === selectedType || 'laurea' === selectedType;
             var isExamCalendar = 'esami' === selectedType;
             var isCdsCourse = isExamCalendar && courseType && 'cds' === courseType.value.toLowerCase();
-            var isExtraordinaryAppello = isExamCalendar && examAppealType
-                && ['straordinario', 'straordinario_clil'].indexOf(examAppealType.value) !== -1;
 
             if (academicYear) {
                 academicYear.disabled = !hasType;
@@ -2026,13 +2023,6 @@
                 var appealTypeLabel = examAppealType.closest('label');
                 if (appealTypeLabel) {
                     appealTypeLabel.classList.toggle('is-disabled', examAppealType.disabled);
-                }
-            }
-            if (extraordinaryNote) {
-                extraordinaryNote.disabled = !isExtraordinaryAppello;
-                var extraordinaryNoteLabel = extraordinaryNote.closest('label');
-                if (extraordinaryNoteLabel) {
-                    extraordinaryNoteLabel.classList.toggle('is-disabled', extraordinaryNote.disabled);
                 }
             }
             examFields.forEach(function (field) {
@@ -2382,6 +2372,7 @@
             course: examSessionModal.querySelector('[name="tipo_corso"]'),
             courseIds: examSessionModal.querySelector('[name="cds_ids"]'),
             group: examSessionModal.querySelector('[name="gruppo"]'),
+            extraordinaryNote: examSessionModal.querySelector('[name="nota_straordinario"]'),
             bookingOpen: examSessionModal.querySelector('[name="data_apertura_prenotazioni"]'),
             bookingClose: examSessionModal.querySelector('[name="data_chiusura_prenotazioni"]'),
             examDate: examSessionModal.querySelector('[name="data_esami"]'),
@@ -2390,6 +2381,9 @@
             venue: examSessionModal.querySelector('[name="sede"]'),
         };
         var examTypeLabel = examSessionFields.examType.closest('[data-exam-type-field]');
+        var extraordinaryNoteLabel = examSessionFields.extraordinaryNote
+            ? examSessionFields.extraordinaryNote.closest('[data-extraordinary-note-field]')
+            : null;
         var autoAssignedClilGroup = false;
         var autoHiddenBookingDates = false;
         var bookingVisibilityBeforeAuto = '0';
@@ -2407,6 +2401,18 @@
             } else if (!hasPwDeadline && autoAssignedClilGroup && 'CLIL' === groupName.toUpperCase()) {
                 examSessionFields.group.value = '';
                 autoAssignedClilGroup = false;
+            }
+        }
+
+        function syncExtraordinaryNoteField() {
+            if (!examSessionFields.extraordinaryNote || !extraordinaryNoteLabel) {
+                return;
+            }
+            var groupName = examSessionFields.group.value.trim().toUpperCase();
+            var isExtraordinaryGroup = 'STRAORDINARIO' === groupName || 'STRAORDINARIO CLIL' === groupName;
+            extraordinaryNoteLabel.hidden = !isExtraordinaryGroup;
+            if (!isExtraordinaryGroup) {
+                examSessionFields.extraordinaryNote.value = '';
             }
         }
 
@@ -2448,6 +2454,7 @@
                 examSessionFields.course.value = legacyCourseTypes[courseCode] || courseCode;
                 examSessionFields.courseIds.value = record.courseIds;
                 examSessionFields.group.value = record.group;
+                examSessionFields.extraordinaryNote.value = record.extraordinaryNote || '';
                 examSessionFields.bookingOpen.value = record.bookingOpen;
                 examSessionFields.bookingClose.value = record.bookingClose;
                 examSessionFields.examDate.value = record.examDate;
@@ -2456,6 +2463,7 @@
                 examSessionFields.venue.value = record.venue;
             }
             applyClilGroupDefault();
+            syncExtraordinaryNoteField();
             if (examSessionBookingVisibility) {
                 var savedBookingVisibility = record && '1' === record.bookingDatesTbd ? '1' : '0';
                 var hasSavedBookingDates = examSessionFields.bookingOpen.value.trim() && examSessionFields.bookingClose.value.trim();
@@ -2493,6 +2501,7 @@
                 course: button.getAttribute('data-course'),
                 courseIds: button.getAttribute('data-course-ids') || '',
                 group: button.getAttribute('data-group') || '',
+                extraordinaryNote: button.getAttribute('data-extraordinary-note') || '',
                 bookingOpen: button.getAttribute('data-booking-open'),
                 bookingClose: button.getAttribute('data-booking-close'),
                 examDate: button.getAttribute('data-exam-date'),
@@ -2535,6 +2544,7 @@
         examSessionFields.group.addEventListener('input', function () {
             autoAssignedClilGroup = false;
             applyClilGroupDefault();
+            syncExtraordinaryNoteField();
         });
 
         examSessionModal.querySelectorAll('[data-exam-modal-cancel]').forEach(function (button) {

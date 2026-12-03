@@ -581,10 +581,6 @@
     min-width: 0;
 }
 
-.calendari-builder-extraordinary-note-field {
-    grid-column: span 2;
-}
-
 .calendari-builder-card {
     container-name: calendari-builder;
     container-type: inline-size;
@@ -607,9 +603,6 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .calendari-builder-extraordinary-note-field {
-        grid-column: span 1;
-    }
 }
 
 .calendari-group-form > h3 {
@@ -1930,6 +1923,10 @@
     gap: .4rem;
 }
 
+.calendari-degree-modal-fields [data-extraordinary-note-field][hidden] {
+    display: none;
+}
+
 .calendari-degree-modal-fields label span {
     color: var(--calendari-admin-deep);
     font-size: .7rem;
@@ -1938,7 +1935,8 @@
 }
 
 .calendari-admin .calendari-degree-modal-fields input,
-.calendari-admin .calendari-degree-modal-fields select {
+.calendari-admin .calendari-degree-modal-fields select,
+.calendari-admin .calendari-degree-modal-fields textarea {
     background: #fff;
     border: 1px solid var(--calendari-admin-line);
     border-radius: 10px;
@@ -1949,8 +1947,15 @@
     width: 100%;
 }
 
+.calendari-admin .calendari-degree-modal-fields textarea {
+    height: auto;
+    min-height: 6rem;
+    resize: vertical;
+}
+
 .calendari-admin .calendari-degree-modal-fields input:focus,
-.calendari-admin .calendari-degree-modal-fields select:focus {
+.calendari-admin .calendari-degree-modal-fields select:focus,
+.calendari-admin .calendari-degree-modal-fields textarea:focus {
     border-color: var(--calendari-admin-accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--calendari-admin-accent) 18%, transparent);
     outline: 0;

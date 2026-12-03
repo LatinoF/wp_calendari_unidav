@@ -98,6 +98,32 @@
     margin-top: .55rem;
 }
 
+.calendari-group-note ol {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.calendari-group-note li + li {
+    margin-top: .45rem;
+}
+
+.calendari-group-note li p {
+    color: inherit;
+    margin: 0;
+}
+
+.calendari-note-reference {
+    font-size: .72em;
+    line-height: 0;
+    margin-left: .1em;
+    vertical-align: super;
+}
+
+.calendari-note-reference a {
+    color: var(--calendari-accent-deep);
+    text-decoration: none;
+}
+
 .calendari-appeal-head {
     align-items: center;
     display: flex;
