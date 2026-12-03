@@ -1860,6 +1860,8 @@
         var calendarType = shortcodeBuilder.querySelector('[name="builder_tipologia"]');
         var academicYear = shortcodeBuilder.querySelector('[name="builder_aa_id"]');
         var courseType = shortcodeBuilder.querySelector('[name="builder_tipo_corso"]');
+        var examAppealType = shortcodeBuilder.querySelector('[name="builder_tipo_appello"]');
+        var extraordinaryNote = shortcodeBuilder.querySelector('[name="builder_nota_straordinario"]');
         var calendarView = shortcodeBuilder.querySelector('[name="builder_view"]');
         var examTypeFilter = shortcodeBuilder.querySelector('[name="builder_filtro_tipo_prova"]');
         var previewMode = shortcodeBuilder.querySelector('[name="preview"]');
@@ -2002,6 +2004,8 @@
             var hasType = 'esami' === selectedType || 'laurea' === selectedType;
             var isExamCalendar = 'esami' === selectedType;
             var isCdsCourse = isExamCalendar && courseType && 'cds' === courseType.value.toLowerCase();
+            var isExtraordinaryAppello = isExamCalendar && examAppealType
+                && ['straordinario', 'straordinario_clil'].indexOf(examAppealType.value) !== -1;
 
             if (academicYear) {
                 academicYear.disabled = !hasType;
@@ -2015,6 +2019,20 @@
                 var courseTypeLabel = courseType.closest('label');
                 if (courseTypeLabel) {
                     courseTypeLabel.classList.toggle('is-disabled', courseType.disabled);
+                }
+            }
+            if (examAppealType) {
+                examAppealType.disabled = !isExamCalendar;
+                var appealTypeLabel = examAppealType.closest('label');
+                if (appealTypeLabel) {
+                    appealTypeLabel.classList.toggle('is-disabled', examAppealType.disabled);
+                }
+            }
+            if (extraordinaryNote) {
+                extraordinaryNote.disabled = !isExtraordinaryAppello;
+                var extraordinaryNoteLabel = extraordinaryNote.closest('label');
+                if (extraordinaryNoteLabel) {
+                    extraordinaryNoteLabel.classList.toggle('is-disabled', extraordinaryNote.disabled);
                 }
             }
             examFields.forEach(function (field) {

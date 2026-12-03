@@ -528,6 +528,12 @@ final class Calendari_Admin {
         $mostra_tipo_prova = in_array($mostra_tipo_prova, array('mostra', 'nascondi'), true) ? $mostra_tipo_prova : 'nascondi';
         $filtro_tipo_prova = sanitize_key($_GET['builder_filtro_tipo_prova'] ?? 'tutti');
         $filtro_tipo_prova = in_array($filtro_tipo_prova, array('tutti', 'orali', 'scritte'), true) ? $filtro_tipo_prova : 'tutti';
+        $requested_tipo_appello = sanitize_key(wp_unslash($_GET['builder_tipo_appello'] ?? 'ordinario'));
+        $tipo_appello = in_array($requested_tipo_appello, array('ordinario', 'straordinario', 'straordinario_clil'), true)
+            ? $requested_tipo_appello
+            : 'ordinario';
+        $raw_extraordinary_note = wp_unslash($_GET['builder_nota_straordinario'] ?? '');
+        $nota_straordinario = sanitize_textarea_field(is_scalar($raw_extraordinary_note) ? (string) $raw_extraordinary_note : '');
         $view = sanitize_key($_GET['builder_view'] ?? 'table');
         $aa_options = 'laurea' === $tipologia
             ? $this->degree_db->distinct_aa_ids()
@@ -544,8 +550,11 @@ final class Calendari_Admin {
         }
         if ('esami' !== $tipologia) {
             $tipo_corso = '';
+            $tipo_appello = 'ordinario';
+            $nota_straordinario = '';
         }
         $is_cds_course = 'esami' === $tipologia && 'cds' === $tipo_corso;
+        $is_extraordinary_appello = 'esami' === $tipologia && in_array($tipo_appello, array('straordinario', 'straordinario_clil'), true);
         if (!$is_cds_course) {
             $mostra_tipo_prova = 'nascondi';
             $filtro_tipo_prova = 'tutti';
@@ -558,7 +567,12 @@ final class Calendari_Admin {
             $shortcode = '[calendari tipologia="laurea" aa_id="' . $aa_id . '" view="' . $view . '"]';
         } elseif ('esami' === $tipologia && '' !== $aa_id && '' !== $tipo_corso) {
             $course_label = Calendari_Format::course_type_label($tipo_corso);
-            $shortcode = '[calendari aa_id="' . $aa_id . '" tipo_corso="' . $course_label . '" mostra_tipo_prova="' . $mostra_tipo_prova . '" filtro_tipo_prova="' . $filtro_tipo_prova . '" view="' . $view . '"]';
+            $shortcode = '[calendari aa_id="' . $aa_id . '" tipo_corso="' . $course_label . '" mostra_tipo_prova="' . $mostra_tipo_prova . '" filtro_tipo_prova="' . $filtro_tipo_prova . '" tipo_appello="' . $tipo_appello . '" view="' . $view . '"';
+            if ($is_extraordinary_appello && '' !== $nota_straordinario) {
+                $encoded_note = str_replace(array('&', '"'), array('&amp;', '&amp;quot;'), $nota_straordinario);
+                $shortcode .= ' nota_straordinario="' . $encoded_note . '"';
+            }
+            $shortcode .= ']';
         }
         $preview_requested = '1' === (string) ($_GET['preview'] ?? '');
         $missing_tipologia = $preview_requested && '' === $tipologia;
@@ -594,6 +608,11 @@ final class Calendari_Admin {
                 </select></label>
                 <label class="<?php echo '' === $tipologia ? 'is-disabled' : ''; ?>"><span><?php esc_html_e('Anno accademico', 'calendari'); ?></span><select id="calendari-builder-academic-year" name="builder_aa_id" <?php disabled('' === $tipologia); ?>><option value=""><?php esc_html_e('Seleziona un anno accademico', 'calendari'); ?></option><?php foreach ($aa_options as $option) : ?><option value="<?php echo esc_attr($option); ?>" <?php selected($aa_id, $option); ?>><?php echo esc_html(Calendari_Format::academic_year_label($option)); ?></option><?php endforeach; ?></select></label>
                 <label class="<?php echo 'esami' === $tipologia ? '' : 'is-disabled'; ?>"><span><?php esc_html_e('Tipo corso', 'calendari'); ?></span><select id="calendari-builder-course-type" name="builder_tipo_corso" <?php disabled('esami' !== $tipologia); ?>><option value=""><?php esc_html_e('Seleziona un tipo corso', 'calendari'); ?></option><?php foreach ($course_options as $option) : ?><option value="<?php echo esc_attr(strtolower($option['value'])); ?>" <?php selected($tipo_corso, strtolower($option['value'])); ?>><?php echo esc_html($option['label']); ?></option><?php endforeach; ?></select></label>
+                <label class="<?php echo 'esami' === $tipologia ? '' : 'is-disabled'; ?>"><span><?php esc_html_e('Tipo appello', 'calendari'); ?></span><select id="calendari-builder-appeal-type" name="builder_tipo_appello" <?php disabled('esami' !== $tipologia); ?>>
+                    <option value="ordinario" <?php selected($tipo_appello, 'ordinario'); ?>><?php esc_html_e('Ordinario', 'calendari'); ?></option>
+                    <option value="straordinario" <?php selected($tipo_appello, 'straordinario'); ?>><?php esc_html_e('Straordinario', 'calendari'); ?></option>
+                    <option value="straordinario_clil" <?php selected($tipo_appello, 'straordinario_clil'); ?>><?php esc_html_e('Straordinario CLIL', 'calendari'); ?></option>
+                </select></label>
                 <label class="<?php echo $is_cds_course ? '' : 'is-disabled'; ?>"><span><?php esc_html_e('Mostra colonna tipo prova', 'calendari'); ?></span><select name="builder_mostra_tipo_prova" <?php disabled(!$is_cds_course); ?>>
                     <option value="nascondi" <?php selected($mostra_tipo_prova, 'nascondi'); ?>><?php esc_html_e('Nascosta', 'calendari'); ?></option>
                     <option value="mostra" <?php selected($mostra_tipo_prova, 'mostra'); ?>><?php esc_html_e('Mostra', 'calendari'); ?></option>
@@ -609,6 +628,7 @@ final class Calendari_Admin {
                     <option value="both" <?php selected($view, 'both'); ?>><?php esc_html_e('Tabella e griglia', 'calendari'); ?></option>
                     <option value="tabs" <?php selected($view, 'tabs'); ?> <?php disabled(!$tabbed_view_enabled); ?>><?php esc_html_e('Vista a schede', 'calendari'); ?></option>
                 </select></label>
+                <label class="calendari-builder-extraordinary-note-field <?php echo $is_extraordinary_appello ? '' : 'is-disabled'; ?>"><span><?php esc_html_e('Note straordinario (facoltative)', 'calendari'); ?></span><input type="text" name="builder_nota_straordinario" value="<?php echo esc_attr($nota_straordinario); ?>" <?php disabled(!$is_extraordinary_appello); ?>></label>
                 <button type="submit" class="button button-primary" <?php disabled('' === $tipologia); ?>><?php esc_html_e('Genera anteprima', 'calendari'); ?></button>
                 <span class="screen-reader-text" data-builder-status role="status" aria-live="polite"></span>
                 <?php if ($validation_message) : ?>

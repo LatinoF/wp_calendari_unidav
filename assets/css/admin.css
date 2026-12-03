@@ -581,6 +581,10 @@
     min-width: 0;
 }
 
+.calendari-builder-extraordinary-note-field {
+    grid-column: span 2;
+}
+
 .calendari-builder-card {
     container-name: calendari-builder;
     container-type: inline-size;
@@ -601,6 +605,10 @@
 @container calendari-builder (max-width: 30rem) {
     .calendari-shortcode-builder-form {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calendari-builder-extraordinary-note-field {
+        grid-column: span 1;
     }
 }
 

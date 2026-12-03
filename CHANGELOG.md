@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.14.0 - 2026-12-03
+
+### Description
+Add shortcode-only support for extraordinary exam calendars.
+
+### Type
+Minor
+
+### Notes
+- Add ordinary, extraordinary, and extraordinary CLIL options to the shortcode builder, mapped to the `STRAORDINARIO` and `STRAORDINARIO CLIL` database groups.
+- Keep extraordinary records out of ordinary shortcode calendars by default.
+- Add an optional shortcode-managed note rendered after each extraordinary exam table; notes are not stored in the database.
+
 ## v4.13.7 - 2026-12-02
 
 ### Description

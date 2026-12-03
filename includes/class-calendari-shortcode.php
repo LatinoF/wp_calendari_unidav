@@ -26,6 +26,8 @@ final class Calendari_Shortcode {
                 'gruppo' => '',
                 'mostra_tipo_prova' => 'nascondi',
                 'filtro_tipo_prova' => 'tutti',
+                'tipo_appello' => 'ordinario',
+                'nota_straordinario' => '',
                 'view' => 'table',
             ),
             $attributes,
@@ -35,6 +37,12 @@ final class Calendari_Shortcode {
         $tipologia = strtolower(sanitize_key($attributes['tipologia']));
         $aa_id = Calendari_Format::normalize_academic_year_id(sanitize_text_field($attributes['aa_id']));
         $gruppo = sanitize_text_field($attributes['gruppo']);
+        $tipo_appello = sanitize_key($attributes['tipo_appello']);
+        if (!in_array($tipo_appello, array('ordinario', 'straordinario', 'straordinario_clil'), true)) {
+            $tipo_appello = 'ordinario';
+        }
+        $raw_extraordinary_note = is_scalar($attributes['nota_straordinario']) ? (string) $attributes['nota_straordinario'] : '';
+        $extraordinary_note = sanitize_textarea_field(wp_specialchars_decode($raw_extraordinary_note, ENT_QUOTES));
         $view = strtolower(sanitize_text_field($attributes['view']));
 
         if (!in_array($tipologia, array('esami', 'laurea'), true)) {
@@ -54,6 +62,13 @@ final class Calendari_Shortcode {
         if (!$is_cds_course) {
             $filtro_tipo_prova = 'tutti';
         }
+        if ('straordinario' === $tipo_appello) {
+            $gruppo = 'STRAORDINARIO';
+        } elseif ('straordinario_clil' === $tipo_appello) {
+            $gruppo = 'STRAORDINARIO CLIL';
+        } elseif ('laurea' === $tipologia) {
+            $extraordinary_note = '';
+        }
         $allowed_views = $is_cds_course ? array('table', 'grid', 'both', 'tabs') : array('table', 'grid', 'both');
         $view = in_array($view, $allowed_views, true) ? $view : 'table';
         $tipo_prova_filter = match ($filtro_tipo_prova) {
@@ -66,6 +81,11 @@ final class Calendari_Shortcode {
         }
 
         $records = $this->db->find_calendar($aa_id, $tipo_corso, $tipo_prova_filter, $gruppo);
+        if ('ordinario' === $tipo_appello && '' === $gruppo) {
+            $records = array_values(array_filter($records, static function (array $record): bool {
+                return !in_array(strtoupper(trim((string) ($record['gruppo'] ?? ''))), array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true);
+            }));
+        }
         if (!$records) {
             return '<p class="calendari-message">' . esc_html__('Nessun record di calendario corrisponde ai filtri selezionati.', 'calendari') . '</p>';
         }
@@ -87,7 +107,7 @@ final class Calendari_Shortcode {
                 </h2>
             </div>
             <?php foreach ($calendar_groups as $group_key => $group_records) : ?>
-                <?php $this->render_exam_group($group_records, '__ungrouped' === $group_key ? '' : $group_key, $show_tipo_prova, $view, $tipo_corso); ?>
+                <?php $this->render_exam_group($group_records, '__ungrouped' === $group_key ? '' : $group_key, $show_tipo_prova, $view, $tipo_corso, $extraordinary_note); ?>
             <?php endforeach; ?>
         </section>
         <?php
@@ -126,18 +146,21 @@ final class Calendari_Shortcode {
         return (string) ob_get_clean();
     }
 
-    private function render_exam_group(array $records, string $group_name, bool $show_tipo_prova, string $view, string $tipo_corso): void {
+    private function render_exam_group(array $records, string $group_name, bool $show_tipo_prova, string $view, string $tipo_corso, string $extraordinary_note = ''): void {
         $group_dom_id = wp_unique_id('calendari-group-');
         $show_codes = $this->should_show_cds_pills($tipo_corso);
         $course_codes = $show_codes ? $this->unique_cds_ids($records) : array();
+        $is_extraordinary_group = in_array(strtoupper(trim($group_name)), array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true);
         $has_pw_deadline = (bool) array_filter($records, static function (array $record): bool {
             return !empty($record['data_termine_pw']);
         });
         $group_note = '';
-        foreach ($records as $record) {
-            if (!empty($record['nota_pubblica_snapshot'])) {
-                $group_note = (string) $record['nota_pubblica_snapshot'];
-                break;
+        if (!$is_extraordinary_group) {
+            foreach ($records as $record) {
+                if (!empty($record['nota_pubblica_snapshot'])) {
+                    $group_note = (string) $record['nota_pubblica_snapshot'];
+                    break;
+                }
             }
         }
         ?>
@@ -167,13 +190,22 @@ final class Calendari_Shortcode {
                     </div>
                     <div class="calendari-view-tabpanel" id="<?php echo esc_attr($tabbed_view_id . '-written-panel'); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr($tabbed_view_id . '-written-tab'); ?>" tabindex="0">
                         <?php $this->render_table($written_records, $show_tipo_prova, $has_pw_deadline); ?>
+                        <?php if ($is_extraordinary_group) : ?>
+                            <?php $this->render_extraordinary_note($extraordinary_note); ?>
+                        <?php endif; ?>
                     </div>
                     <div class="calendari-view-tabpanel" id="<?php echo esc_attr($tabbed_view_id . '-oral-panel'); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr($tabbed_view_id . '-oral-tab'); ?>" tabindex="0" hidden>
                         <?php $this->render_table($oral_records, $show_tipo_prova, $has_pw_deadline); ?>
+                        <?php if ($is_extraordinary_group) : ?>
+                            <?php $this->render_extraordinary_note($extraordinary_note); ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php elseif (in_array($view, array('table', 'both'), true)) : ?>
                 <?php $this->render_table($records, $show_tipo_prova, $has_pw_deadline); ?>
+                <?php if ($is_extraordinary_group) : ?>
+                    <?php $this->render_extraordinary_note($extraordinary_note); ?>
+                <?php endif; ?>
             <?php endif; ?>
             <?php if (in_array($view, array('grid', 'both'), true)) : ?>
                 <?php $this->render_grid($records, $show_tipo_prova); ?>
@@ -182,6 +214,17 @@ final class Calendari_Shortcode {
                 <aside class="calendari-group-note"><p><?php echo wp_kses_post(wpautop(esc_html($group_note))); ?></p></aside>
             <?php endif; ?>
         </div>
+        <?php
+    }
+
+    private function render_extraordinary_note(string $note): void {
+        if ('' === trim($note)) {
+            return;
+        }
+        ?>
+        <aside class="calendari-group-note calendari-extraordinary-note">
+            <?php echo wpautop(esc_html($note)); ?>
+        </aside>
         <?php
     }
 
