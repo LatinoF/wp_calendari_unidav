@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.14.6 - 2026-12-04
+
+### Description
+Add an eye icon to the shortcode builder's Generate Preview button.
+
+### Type
+Patch
+
+### Notes
+- Match the Format preview action's icon-and-label treatment.
+
 ## v4.14.5 - 2026-12-04
 
 ### Description

@@ -634,7 +634,10 @@ final class Calendari_Admin {
                     <option value="ordinario" <?php selected($tipo_appello, 'ordinario'); ?>><?php esc_html_e('Ordinario', 'calendari'); ?></option>
                     <option value="straordinario" <?php selected($tipo_appello, 'straordinario'); ?>><?php esc_html_e('Straordinario', 'calendari'); ?></option>
                 </select></label>
-                <button type="submit" class="button button-primary" <?php disabled('' === $tipologia); ?>><?php esc_html_e('Genera anteprima', 'calendari'); ?></button>
+                <button type="submit" class="button button-primary calendari-builder-preview-button" <?php disabled('' === $tipologia); ?>>
+                    <i class="ti ti-eye" aria-hidden="true"></i>
+                    <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
+                </button>
                 <span class="screen-reader-text" data-builder-status role="status" aria-live="polite"></span>
                 <?php if ($validation_message) : ?>
                     <div id="calendari-builder-validation" class="calendari-builder-validation calendari-status-notice is-error" role="alert" aria-live="assertive"><p><?php echo esc_html($validation_message); ?></p></div>
