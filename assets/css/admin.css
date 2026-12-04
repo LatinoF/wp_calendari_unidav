@@ -1383,7 +1383,7 @@
 }
 
 .calendari-filter-trigger {
-    background: var(--calendari-admin-card) !important;
+    background: var(--calendari-admin-surface) !important;
     border: 1px solid var(--calendari-admin-line) !important;
     border-radius: 8px !important;
     color: var(--calendari-admin-ink) !important;

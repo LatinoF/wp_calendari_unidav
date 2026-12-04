@@ -1796,11 +1796,11 @@ final class Calendari_Admin {
                 <input type="hidden" name="page" value="calendari">
                 <input type="hidden" name="tab" value="database_esami">
                 <?php $this->render_searchable_filter('aa_id', 'Anno accademico', '', 'Tutti gli Anni Accademici', $aa_options, $filters['aa_id']); ?>
+                <?php $this->render_searchable_filter('mese', 'Mese', '', 'Tutti i mesi', $month_options, $filters['mese']); ?>
                 <?php $this->render_searchable_filter('tipo_corso', 'Tipo corso', '', 'Tutti i tipi di corso', $course_options, $filters['tipo_corso']); ?>
                 <?php $this->render_searchable_filter('gruppo', 'Gruppo', '', 'Tutti i gruppi', $group_options, $filters['gruppo']); ?>
                 <?php $this->render_searchable_filter('tipo_prova', 'Tipo prova', '', 'Tutti i tipi di prova', $exam_type_options, $filters['tipo_prova']); ?>
                 <?php $this->render_searchable_filter('tipo_appello', 'Tipo appello', '', 'Tutti i tipi di appello', $appeal_type_options, $filters['tipo_appello']); ?>
-                <?php $this->render_searchable_filter('mese', 'Mese', '', 'Tutti i mesi', $month_options, $filters['mese']); ?>
                 <button type="button" class="button calendari-icon-button calendari-filter-submit" data-clear-filters aria-label="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" title="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" <?php disabled(!$has_filters); ?>>
                     <i class="ti ti-filter-x" aria-hidden="true"></i>
                 </button>

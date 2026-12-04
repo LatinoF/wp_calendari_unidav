@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.5 - 2026-12-04
+
+### Description
+Reorder database filters and match their background to the Format controls.
+
+### Type
+Patch
+
+### Notes
+- Place Mese immediately after Anno accademico.
+- Use the Format control surface color for database filter triggers.
+
 ## v4.14.4 - 2026-12-04
 
 ### Description
