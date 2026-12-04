@@ -144,7 +144,12 @@ final class Calendari_DB {
     }
 
     public static function maybe_upgrade(): void {
-        if (CALENDARI_DB_SCHEMA_VERSION !== get_option('calendari_db_version')) {
+        global $wpdb;
+        $table = $wpdb->prefix . 'calendari_records';
+        $table_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table;
+        $columns = $table_exists ? $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0) : array();
+        $missing_columns = array_diff(array('tipo_appello', 'nota_straordinario'), $columns);
+        if (CALENDARI_DB_SCHEMA_VERSION !== get_option('calendari_db_version') || !$table_exists || $missing_columns) {
             self::install();
         }
     }

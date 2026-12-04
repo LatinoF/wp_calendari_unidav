@@ -150,9 +150,20 @@ final class Calendari_Importer {
             $record = $validation['record'];
             $result = $this->db->upsert($record);
             if (false === $result) {
+                $database_error = trim(wp_strip_all_tags((string) $wpdb->last_error));
+                if (preg_match('/SQLSTATE\[[^\r\n]+/u', $database_error, $database_error_match)) {
+                    $database_error = trim($database_error_match[0]);
+                }
+                if (strlen($database_error) > 240) {
+                    $database_error = substr($database_error, -240);
+                }
                 $wpdb->query('ROLLBACK');
                 $transaction_started = false;
-                return new WP_Error('calendari_database', __('Impossibile salvare l’importazione. La transazione del database è stata annullata.', 'calendari'));
+                $message = __('Impossibile salvare l’importazione. La transazione del database è stata annullata.', 'calendari');
+                if ('' !== $database_error) {
+                    $message .= ' ' . sprintf(__('Dettaglio database: %s', 'calendari'), sanitize_text_field($database_error));
+                }
+                return new WP_Error('calendari_database', $message);
             }
 
             if (1 === (int) $result) {

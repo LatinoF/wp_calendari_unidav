@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.9 - 2026-12-04
+
+### Description
+Harden database schema checks and expose the underlying exam-import database error.
+
+### Type
+Patch
+
+### Notes
+- Re-run schema installation if required exam columns are missing, even when the stored schema version appears current.
+- Include a sanitized database error detail when an import upsert fails.
+
 ## v4.14.8 - 2026-12-04
 
 ### Description
