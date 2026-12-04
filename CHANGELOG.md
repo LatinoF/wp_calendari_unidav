@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.3 - 2026-12-04
+
+### Description
+Group the appello type and extraordinary note fields together and expose appello type in the exam database.
+
+### Type
+Patch
+
+### Notes
+- Place Tipo appello and its note field next to each other before Sede in the exam editor.
+- Add a Tipo appello column between Tipo prova and Sede in the database table.
+
 ## v4.14.2 - 2026-12-04
 
 ### Description

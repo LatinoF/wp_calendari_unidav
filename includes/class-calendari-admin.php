@@ -1835,12 +1835,12 @@ final class Calendari_Admin {
                             <option value="Orale"><?php esc_html_e('ORALE', 'calendari'); ?></option>
                             <option value="Scritta"><?php esc_html_e('SCRITTA', 'calendari'); ?></option>
                         </select></label>
-                        <label for="calendari-exam-modal-venue"><span>SEDE</span><input type="text" id="calendari-exam-modal-venue" name="sede"></label>
                         <label for="calendari-exam-modal-appeal-type"><span><?php esc_html_e('TIPO APPELLO', 'calendari'); ?></span><select id="calendari-exam-modal-appeal-type" name="tipo_appello">
                             <option value="Ordinario"><?php esc_html_e('ORDINARIO', 'calendari'); ?></option>
                             <option value="Straordinario"><?php esc_html_e('STRAORDINARIO', 'calendari'); ?></option>
                         </select></label>
                         <label for="calendari-exam-modal-extraordinary-note" data-extraordinary-note-field hidden><span><?php esc_html_e('NOTA APPELLO STRAORDINARIO', 'calendari'); ?></span><input type="text" id="calendari-exam-modal-extraordinary-note" name="nota_straordinario"></label>
+                        <label for="calendari-exam-modal-venue"><span>SEDE</span><input type="text" id="calendari-exam-modal-venue" name="sede"></label>
                     </div>
                     <footer class="calendari-degree-modal-actions">
                         <button type="button" class="button calendari-degree-cancel-button" data-exam-modal-cancel><i class="ti ti-x" aria-hidden="true"></i><span><?php esc_html_e('Annulla', 'calendari'); ?></span></button>
@@ -1860,8 +1860,8 @@ final class Calendari_Admin {
         ?>
         <div class="calendari-admin-table-wrap">
             <table class="calendari-admin-table">
-                <colgroup><col><col><col class="calendari-course-codes-column"><col><col><col><col><col><col><col class="calendari-actions-column"></colgroup>
-                <thead><tr><th>AA_ID</th><th><?php esc_html_e('Tipo corso', 'calendari'); ?></th><th>CDS_IDS</th><th><?php esc_html_e('Gruppo', 'calendari'); ?></th><th><?php esc_html_e('Mese', 'calendari'); ?></th><th><?php esc_html_e('Data esame', 'calendari'); ?></th><th><?php esc_html_e('Termine consegna PW', 'calendari'); ?></th><th><?php esc_html_e('Tipo prova', 'calendari'); ?></th><th><?php esc_html_e('Sede', 'calendari'); ?></th><th class="calendari-actions-column"><?php esc_html_e('Azioni', 'calendari'); ?></th></tr></thead>
+                <colgroup><col><col><col class="calendari-course-codes-column"><col><col><col><col><col><col><col><col class="calendari-actions-column"></colgroup>
+                <thead><tr><th>AA_ID</th><th><?php esc_html_e('Tipo corso', 'calendari'); ?></th><th>CDS_IDS</th><th><?php esc_html_e('Gruppo', 'calendari'); ?></th><th><?php esc_html_e('Mese', 'calendari'); ?></th><th><?php esc_html_e('Data esame', 'calendari'); ?></th><th><?php esc_html_e('Termine consegna PW', 'calendari'); ?></th><th><?php esc_html_e('Tipo prova', 'calendari'); ?></th><th><?php esc_html_e('Tipo appello', 'calendari'); ?></th><th><?php esc_html_e('Sede', 'calendari'); ?></th><th class="calendari-actions-column"><?php esc_html_e('Azioni', 'calendari'); ?></th></tr></thead>
                 <tbody>
                     <?php foreach ($records as $record) : ?>
                         <?php $is_hidden = !empty($record['is_hidden']); ?>
@@ -1881,6 +1881,7 @@ final class Calendari_Admin {
                             <td><?php echo esc_html(Calendari_Format::format_date($record['data_esami'])); ?></td>
                             <td><?php echo !empty($record['data_termine_pw']) ? esc_html(Calendari_Format::format_date($record['data_termine_pw'])) : '—'; ?></td>
                             <td><?php echo esc_html($record['tipo_prova'] ?? ''); ?></td>
+                            <td><?php echo esc_html($record['tipo_appello'] ?? 'Ordinario'); ?></td>
                             <td><?php echo $record['sede'] ? wp_kses($this->format_venue($record['sede']), array('br' => array())) : '—'; ?></td>
                             <td class="calendari-actions-column">
                                 <div class="calendari-degree-actions">
