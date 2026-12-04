@@ -316,7 +316,22 @@ final class Calendari_Importer {
             return '';
         }
 
-        foreach (array('!d/m/Y', '!Y-m-d', '!d-m-Y') as $format) {
+        foreach (array(
+            '!d/m/Y',
+            '!Y-m-d',
+            '!d-m-Y',
+            '!Y/m/d',
+            '!d.m.Y',
+            '!d/m/Y H:i',
+            '!d/m/Y H:i:s',
+            '!Y-m-d H:i',
+            '!Y-m-d H:i:s',
+            '!Y-m-d\\TH:i:s',
+            '!Y-m-d\\TH:i:sP',
+            '!Y-m-d\\TH:i:s\\Z',
+            '!Y-m-d\\TH:i:s.v\\Z',
+            '!Y-m-d\\TH:i:s.u\\Z',
+        ) as $format) {
             $date = DateTimeImmutable::createFromFormat($format, $value);
             $last_errors = DateTimeImmutable::getLastErrors();
             $has_errors = is_array($last_errors) && ($last_errors['warning_count'] || $last_errors['error_count']);

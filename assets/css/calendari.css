@@ -214,13 +214,14 @@
     width: 100%;
 }
 
-.calendari-table {
+.calendari-calendar .calendari-table-wrap .calendari-table {
     background: var(--calendari-card);
     border: 0;
     border-collapse: separate;
     border-radius: 0;
     border-spacing: 0;
     font-size: var(--calendari-table-font-size, .95rem);
+    margin: 0 !important;
     min-width: 100%;
     overflow: visible;
     width: max-content;
@@ -238,7 +239,7 @@
     white-space: nowrap;
 }
 
-.calendari-table tbody td {
+.calendari-calendar .calendari-table tbody td {
     background: var(--calendari-card) !important;
     border-bottom: 0;
     color: var(--calendari-ink);
@@ -246,6 +247,7 @@
     font-size: var(--calendari-table-font-size, .95rem) !important;
     padding: .7rem 1rem;
     text-align: left;
+    vertical-align: middle !important;
     white-space: nowrap;
 }
 

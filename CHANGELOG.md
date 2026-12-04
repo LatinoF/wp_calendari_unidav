@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.14.11 - 2026-12-04
+
+### Description
+Correct shortcode table spacing/alignment and degree-import date parsing.
+
+### Type
+Patch
+
+### Notes
+- Override external table margins that created excess space below the last row.
+- Vertically center shortcode table cells against third-party theme styles.
+- Accept common year-first, dotted, and date-time formats for degree-session imports.
+
 ## v4.14.10 - 2026-12-04
 
 ### Description
