@@ -282,7 +282,7 @@ final class Calendari_Importer {
         if ('orale' === $value) {
             return 'Orale';
         }
-        if ('scritta' === $value) {
+        if (in_array($value, array('scritta', 'scritto'), true)) {
             return 'Scritta';
         }
 

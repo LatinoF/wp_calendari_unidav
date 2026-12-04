@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.8 - 2026-12-04
+
+### Description
+Fix exam import upserts and accept the `Scritto` type label.
+
+### Type
+Patch
+
+### Notes
+- Bind the current date in the upsert comparison instead of relying on the database-specific `CURRENT_DATE` expression.
+- Normalize `Scritto` to `Scritta`, allowing the supplied exam file to validate all rows.
+
 ## v4.14.7 - 2026-12-04
 
 ### Description

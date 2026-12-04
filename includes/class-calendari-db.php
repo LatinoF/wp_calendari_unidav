@@ -182,6 +182,7 @@ final class Calendari_DB {
         $has_extraordinary_note = array_key_exists('nota_straordinario', $record);
         $booking_dates_tbd = !Calendari_Format::has_booking_dates($record) || !empty($record['booking_dates_tbd']) ? 1 : 0;
         $cds_ids = self::normalize_course_ids((string) ($record['cds_ids'] ?? ''));
+        $today = current_time('Y-m-d');
         $now = current_time('mysql', true);
         $identity = array(
             (string) $aa_id,
@@ -198,9 +199,9 @@ final class Calendari_DB {
                 (aa_id, tipo_corso, cds_ids, gruppo_id, gruppo, mese, data_apertura_prenotazioni, data_chiusura_prenotazioni, data_esami, data_termine_pw, tipo_prova, tipo_appello, sede, nota_straordinario, booking_dates_tbd, event_key, created_at, updated_at)
              VALUES (%s, %s, %s, NULL, NULLIF(%s, ''), %d, NULLIF(%s, ''), NULLIF(%s, ''), %s, NULLIF(%s, ''), %s, %s, %s, NULLIF(%s, ''), %d, %s, %s, %s)
              ON DUPLICATE KEY UPDATE
-                cds_ids = IF(data_esami < CURRENT_DATE, cds_ids, VALUES(cds_ids)),
+                cds_ids = IF(data_esami < %s, cds_ids, VALUES(cds_ids)),
                 gruppo_id = NULL,
-                gruppo = IF(data_esami < CURRENT_DATE, gruppo, VALUES(gruppo)),
+                gruppo = IF(data_esami < %s, gruppo, VALUES(gruppo)),
                 mese = VALUES(mese),
                 data_apertura_prenotazioni = VALUES(data_apertura_prenotazioni),
                 data_chiusura_prenotazioni = VALUES(data_chiusura_prenotazioni),
@@ -229,6 +230,8 @@ final class Calendari_DB {
             $event_key,
             $now,
             $now,
+            $today,
+            $today,
             $has_tipo_appello ? 1 : 0,
             $has_extraordinary_note ? 1 : 0
         );
