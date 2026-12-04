@@ -34,6 +34,7 @@ final class Calendari_DB {
             data_esami date NOT NULL,
             data_termine_pw date NULL,
             tipo_prova varchar(20) NOT NULL DEFAULT '',
+            tipo_appello varchar(20) NOT NULL DEFAULT 'Ordinario',
             sede varchar(191) NOT NULL DEFAULT '',
             nota_pubblica_snapshot text NULL,
             nota_straordinario text NULL,
@@ -49,9 +50,16 @@ final class Calendari_DB {
         ) {$charset_collate};";
 
         dbDelta($sql);
+        $migration_succeeded = true;
         $wpdb->query("UPDATE {$table} SET data_apertura_prenotazioni = NULL WHERE data_apertura_prenotazioni = '0000-00-00'");
         $wpdb->query("UPDATE {$table} SET data_chiusura_prenotazioni = NULL WHERE data_chiusura_prenotazioni = '0000-00-00'");
         $wpdb->query("UPDATE {$table} SET booking_dates_tbd = 1 WHERE data_apertura_prenotazioni IS NULL OR data_chiusura_prenotazioni IS NULL");
+        if (false === $wpdb->query("UPDATE {$table} SET gruppo = NULL, gruppo_id = NULL, tipo_appello = 'Straordinario' WHERE UPPER(TRIM(COALESCE(gruppo, ''))) = 'STRAORDINARIO'")) {
+            $migration_succeeded = false;
+        }
+        if (false === $wpdb->query("UPDATE {$table} SET gruppo = 'CLIL', gruppo_id = NULL, tipo_appello = 'Straordinario' WHERE UPPER(TRIM(COALESCE(gruppo, ''))) = 'STRAORDINARIO CLIL'")) {
+            $migration_succeeded = false;
+        }
         $record_courses = $wpdb->prefix . 'calendari_record_courses';
         if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($record_courses))) === $record_courses) {
             $wpdb->query(
@@ -69,7 +77,6 @@ final class Calendari_DB {
         if (in_array('cds_id', $record_columns, true)) {
             $wpdb->query("UPDATE {$table} SET cds_ids = cds_id WHERE cds_ids = '' AND cds_id IS NOT NULL");
         }
-        $migration_succeeded = true;
         $legacy_tables = array(
             $wpdb->prefix . 'calendari_course_groups',
             $wpdb->prefix . 'calendari_course_group_members',
@@ -94,7 +101,7 @@ final class Calendari_DB {
             }
         }
         $records = $wpdb->get_results(
-            "SELECT id, aa_id, tipo_corso, gruppo, data_esami, tipo_prova, sede FROM {$table}",
+            "SELECT id, aa_id, tipo_corso, gruppo, data_esami, tipo_prova, tipo_appello, sede FROM {$table}",
             ARRAY_A
         );
         foreach ($records ?: array() as $record) {
@@ -116,6 +123,7 @@ final class Calendari_DB {
                 $year_id,
                 (string) $record['tipo_corso'],
                 (string) ($record['gruppo'] ?? ''),
+                (string) ($record['tipo_appello'] ?? 'Ordinario'),
                 (string) $record['data_esami'],
                 (string) $record['tipo_prova'],
                 (string) $record['sede'],
@@ -154,10 +162,24 @@ final class Calendari_DB {
         if ('' === $gruppo && '' !== trim((string) ($record['data_termine_pw'] ?? ''))) {
             $gruppo = 'CLIL';
         }
+        $legacy_extraordinary_group = strtoupper($gruppo);
+        if ('STRAORDINARIO' === $legacy_extraordinary_group) {
+            $gruppo = '';
+        } elseif ('STRAORDINARIO CLIL' === $legacy_extraordinary_group) {
+            $gruppo = 'CLIL';
+        }
+        $tipo_appello_value = sanitize_key((string) ($record['tipo_appello'] ?? 'ordinario'));
+        $tipo_appello = in_array($tipo_appello_value, array('straordinario', 'extraordinary'), true)
+            || in_array($legacy_extraordinary_group, array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true)
+            ? 'Straordinario'
+            : 'Ordinario';
+        $has_tipo_appello = array_key_exists('tipo_appello', $record)
+            || in_array($legacy_extraordinary_group, array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true);
         $nota_straordinario = sanitize_textarea_field((string) ($record['nota_straordinario'] ?? ''));
-        if (!in_array(strtoupper($gruppo), array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true)) {
+        if ('Straordinario' !== $tipo_appello) {
             $nota_straordinario = '';
         }
+        $has_extraordinary_note = array_key_exists('nota_straordinario', $record);
         $booking_dates_tbd = !Calendari_Format::has_booking_dates($record) || !empty($record['booking_dates_tbd']) ? 1 : 0;
         $cds_ids = self::normalize_course_ids((string) ($record['cds_ids'] ?? ''));
         $now = current_time('mysql', true);
@@ -165,6 +187,7 @@ final class Calendari_DB {
             (string) $aa_id,
             $tipo_corso,
             $gruppo,
+            $tipo_appello,
             $exam_date,
             (string) ($record['tipo_prova'] ?? ''),
             (string) ($record['sede'] ?? ''),
@@ -172,8 +195,8 @@ final class Calendari_DB {
         $event_key = hash('sha256', wp_json_encode($identity));
         $sql = $this->wpdb->prepare(
             "INSERT INTO {$this->table}
-                (aa_id, tipo_corso, cds_ids, gruppo_id, gruppo, mese, data_apertura_prenotazioni, data_chiusura_prenotazioni, data_esami, data_termine_pw, tipo_prova, sede, nota_straordinario, booking_dates_tbd, event_key, created_at, updated_at)
-             VALUES (%s, %s, %s, NULL, NULLIF(%s, ''), %d, NULLIF(%s, ''), NULLIF(%s, ''), %s, NULLIF(%s, ''), %s, %s, NULLIF(%s, ''), %d, %s, %s, %s)
+                (aa_id, tipo_corso, cds_ids, gruppo_id, gruppo, mese, data_apertura_prenotazioni, data_chiusura_prenotazioni, data_esami, data_termine_pw, tipo_prova, tipo_appello, sede, nota_straordinario, booking_dates_tbd, event_key, created_at, updated_at)
+             VALUES (%s, %s, %s, NULL, NULLIF(%s, ''), %d, NULLIF(%s, ''), NULLIF(%s, ''), %s, NULLIF(%s, ''), %s, %s, %s, NULLIF(%s, ''), %d, %s, %s, %s)
              ON DUPLICATE KEY UPDATE
                 cds_ids = IF(data_esami < CURRENT_DATE, cds_ids, VALUES(cds_ids)),
                 gruppo_id = NULL,
@@ -182,10 +205,11 @@ final class Calendari_DB {
                 data_apertura_prenotazioni = VALUES(data_apertura_prenotazioni),
                 data_chiusura_prenotazioni = VALUES(data_chiusura_prenotazioni),
                 data_esami = VALUES(data_esami),
-                 data_termine_pw = VALUES(data_termine_pw),
-                 tipo_prova = VALUES(tipo_prova),
-                 sede = VALUES(sede),
-                 nota_straordinario = IF(VALUES(nota_straordinario) IS NULL, nota_straordinario, VALUES(nota_straordinario)),
+                  data_termine_pw = VALUES(data_termine_pw),
+                  tipo_prova = VALUES(tipo_prova),
+                  tipo_appello = IF(%d = 1, VALUES(tipo_appello), tipo_appello),
+                  sede = VALUES(sede),
+                  nota_straordinario = IF(%d = 1, VALUES(nota_straordinario), nota_straordinario),
                   booking_dates_tbd = VALUES(booking_dates_tbd),
                   updated_at = VALUES(updated_at)",
             $aa_id,
@@ -198,12 +222,15 @@ final class Calendari_DB {
             $exam_date,
             (string) ($record['data_termine_pw'] ?? ''),
             (string) ($record['tipo_prova'] ?? ''),
+            $tipo_appello,
             (string) ($record['sede'] ?? ''),
             $nota_straordinario,
             $booking_dates_tbd,
             $event_key,
             $now,
-            $now
+            $now,
+            $has_tipo_appello ? 1 : 0,
+            $has_extraordinary_note ? 1 : 0
         );
 
         $result = $this->wpdb->query($sql);
@@ -226,8 +253,19 @@ final class Calendari_DB {
         if ('' === $gruppo && '' !== trim((string) ($record['data_termine_pw'] ?? ''))) {
             $gruppo = 'CLIL';
         }
+        $legacy_extraordinary_group = strtoupper($gruppo);
+        if ('STRAORDINARIO' === $legacy_extraordinary_group) {
+            $gruppo = '';
+        } elseif ('STRAORDINARIO CLIL' === $legacy_extraordinary_group) {
+            $gruppo = 'CLIL';
+        }
+        $tipo_appello_value = sanitize_key((string) ($record['tipo_appello'] ?? 'ordinario'));
+        $tipo_appello = in_array($tipo_appello_value, array('straordinario', 'extraordinary'), true)
+            || in_array($legacy_extraordinary_group, array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true)
+            ? 'Straordinario'
+            : 'Ordinario';
         $nota_straordinario = sanitize_textarea_field((string) ($record['nota_straordinario'] ?? ''));
-        if (!in_array(strtoupper($gruppo), array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true)) {
+        if ('Straordinario' !== $tipo_appello) {
             $nota_straordinario = '';
         }
         $booking_open = trim((string) ($record['data_apertura_prenotazioni'] ?? ''));
@@ -238,6 +276,7 @@ final class Calendari_DB {
             (string) $aa_id,
             $tipo_corso,
             $gruppo,
+            $tipo_appello,
             (string) $record['data_esami'],
             (string) ($record['tipo_prova'] ?? ''),
             (string) ($record['sede'] ?? ''),
@@ -258,6 +297,7 @@ final class Calendari_DB {
                 'data_esami' => $record['data_esami'],
                 'data_termine_pw' => $record['data_termine_pw'] ?: null,
                 'tipo_prova' => (string) ($record['tipo_prova'] ?? ''),
+                'tipo_appello' => $tipo_appello,
                 'sede' => (string) ($record['sede'] ?? ''),
                 'nota_straordinario' => $nota_straordinario,
                 'booking_dates_tbd' => $booking_dates_tbd,
@@ -265,7 +305,7 @@ final class Calendari_DB {
                 'updated_at' => current_time('mysql', true),
             ),
             array('id' => $id),
-            array('%s', '%s', '%s', '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s'),
+            array('%s', '%s', '%s', '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s'),
             array('%d')
         );
         if (false === $updated) {
@@ -295,10 +335,22 @@ final class Calendari_DB {
     }
 
     public function find_by_identity(array $record): ?array {
+        $group_name = trim((string) ($record['gruppo'] ?? ''));
+        $legacy_group = strtoupper($group_name);
+        $tipo_appello = 'straordinario' === strtolower(sanitize_text_field((string) ($record['tipo_appello'] ?? '')))
+            || in_array($legacy_group, array('STRAORDINARIO', 'STRAORDINARIO CLIL'), true)
+            ? 'Straordinario'
+            : 'Ordinario';
+        if ('STRAORDINARIO' === $legacy_group) {
+            $group_name = '';
+        } elseif ('STRAORDINARIO CLIL' === $legacy_group) {
+            $group_name = 'CLIL';
+        }
         $identity = array(
             Calendari_Format::normalize_academic_year_id((string) ($record['aa_id'] ?? '')),
             Calendari_Format::normalize_course_type((string) ($record['tipo_corso'] ?? '')),
-            trim((string) ($record['gruppo'] ?? '')),
+            $group_name,
+            $tipo_appello,
             (string) ($record['data_esami'] ?? ''),
             (string) ($record['tipo_prova'] ?? ''),
             (string) ($record['sede'] ?? ''),
@@ -360,11 +412,15 @@ final class Calendari_DB {
         return array_values(array_filter(array_map('strval', $this->wpdb->get_col("SELECT DISTINCT SUBSTRING(data_esami, 1, 7) FROM {$this->table} WHERE data_esami <> '0000-00-00' ORDER BY SUBSTRING(data_esami, 1, 7) ASC") ?: array())));
     }
 
-    public function find_calendar(string $aa_id, string $tipo_corso, string $tipo_prova = '', string $gruppo = ''): array {
+    public function find_calendar(string $aa_id, string $tipo_corso, string $tipo_prova = '', string $gruppo = '', string $tipo_appello = ''): array {
         $aa_id = Calendari_Format::normalize_academic_year_id($aa_id);
         $where = array('e.aa_id = %s', 'e.is_hidden = 0');
         $params = array($aa_id);
         $this->append_course_type_condition($tipo_corso, $where, $params, 'e.tipo_corso');
+        if ('' !== $tipo_appello) {
+            $where[] = 'e.tipo_appello = %s';
+            $params[] = 'straordinario' === strtolower(trim($tipo_appello)) ? 'Straordinario' : 'Ordinario';
+        }
         if ('' !== $tipo_prova) {
             $where[] = 'e.tipo_prova = %s';
             $params[] = $tipo_prova;

@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.14.2 - 2026-12-04
+
+### Description
+Correct the extraordinary exam flow so appello type and CLIL group are independent.
+
+### Type
+Patch
+
+### Notes
+- Store `Ordinario` or `Straordinario` per exam, migrate legacy group values, and retain `CLIL` as a separate group.
+- Filter extraordinary shortcodes by appello type, rendering separate non-CLIL and CLIL tables only when records exist.
+- Edit a per-exam note in the database modal; show sequential superscript references and a numbered list after each table.
+- Use the `Appelli straordinari` heading for extraordinary calendars.
+- Include appello type and notes in database import/export.
+
 ## v4.14.1 - 2026-12-03
 
 ### Description

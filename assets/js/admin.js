@@ -2372,6 +2372,7 @@
             course: examSessionModal.querySelector('[name="tipo_corso"]'),
             courseIds: examSessionModal.querySelector('[name="cds_ids"]'),
             group: examSessionModal.querySelector('[name="gruppo"]'),
+            appealType: examSessionModal.querySelector('[name="tipo_appello"]'),
             extraordinaryNote: examSessionModal.querySelector('[name="nota_straordinario"]'),
             bookingOpen: examSessionModal.querySelector('[name="data_apertura_prenotazioni"]'),
             bookingClose: examSessionModal.querySelector('[name="data_chiusura_prenotazioni"]'),
@@ -2405,13 +2406,12 @@
         }
 
         function syncExtraordinaryNoteField() {
-            if (!examSessionFields.extraordinaryNote || !extraordinaryNoteLabel) {
+            if (!examSessionFields.appealType || !examSessionFields.extraordinaryNote || !extraordinaryNoteLabel) {
                 return;
             }
-            var groupName = examSessionFields.group.value.trim().toUpperCase();
-            var isExtraordinaryGroup = 'STRAORDINARIO' === groupName || 'STRAORDINARIO CLIL' === groupName;
-            extraordinaryNoteLabel.hidden = !isExtraordinaryGroup;
-            if (!isExtraordinaryGroup) {
+            var isExtraordinaryAppeal = 'straordinario' === examSessionFields.appealType.value.trim().toLowerCase();
+            extraordinaryNoteLabel.hidden = !isExtraordinaryAppeal;
+            if (!isExtraordinaryAppeal) {
                 examSessionFields.extraordinaryNote.value = '';
             }
         }
@@ -2454,6 +2454,9 @@
                 examSessionFields.course.value = legacyCourseTypes[courseCode] || courseCode;
                 examSessionFields.courseIds.value = record.courseIds;
                 examSessionFields.group.value = record.group;
+                examSessionFields.appealType.value = 'Straordinario' === (record.appealType || '').trim()
+                    ? 'Straordinario'
+                    : 'Ordinario';
                 examSessionFields.extraordinaryNote.value = record.extraordinaryNote || '';
                 examSessionFields.bookingOpen.value = record.bookingOpen;
                 examSessionFields.bookingClose.value = record.bookingClose;
@@ -2501,6 +2504,7 @@
                 course: button.getAttribute('data-course'),
                 courseIds: button.getAttribute('data-course-ids') || '',
                 group: button.getAttribute('data-group') || '',
+                appealType: button.getAttribute('data-appeal-type') || 'Ordinario',
                 extraordinaryNote: button.getAttribute('data-extraordinary-note') || '',
                 bookingOpen: button.getAttribute('data-booking-open'),
                 bookingClose: button.getAttribute('data-booking-close'),
@@ -2541,6 +2545,7 @@
         }
 
         examSessionFields.pwDeadline.addEventListener('change', applyClilGroupDefault);
+        examSessionFields.appealType.addEventListener('change', syncExtraordinaryNoteField);
         examSessionFields.group.addEventListener('input', function () {
             autoAssignedClilGroup = false;
             applyClilGroupDefault();

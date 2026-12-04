@@ -1935,8 +1935,7 @@
 }
 
 .calendari-admin .calendari-degree-modal-fields input,
-.calendari-admin .calendari-degree-modal-fields select,
-.calendari-admin .calendari-degree-modal-fields textarea {
+.calendari-admin .calendari-degree-modal-fields select {
     background: #fff;
     border: 1px solid var(--calendari-admin-line);
     border-radius: 10px;
@@ -1947,15 +1946,8 @@
     width: 100%;
 }
 
-.calendari-admin .calendari-degree-modal-fields textarea {
-    height: auto;
-    min-height: 6rem;
-    resize: vertical;
-}
-
 .calendari-admin .calendari-degree-modal-fields input:focus,
-.calendari-admin .calendari-degree-modal-fields select:focus,
-.calendari-admin .calendari-degree-modal-fields textarea:focus {
+.calendari-admin .calendari-degree-modal-fields select:focus {
     border-color: var(--calendari-admin-accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--calendari-admin-accent) 18%, transparent);
     outline: 0;

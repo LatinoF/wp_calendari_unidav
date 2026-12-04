@@ -20,6 +20,8 @@ final class Calendari_Importer {
         'DATA_TERMINE_PW',
         'TIPO_PROVA',
         'SEDE',
+        'TIPO_APPELLO',
+        'NOTA_STRAORDINARIO',
     );
 
     private Calendari_DB $db;
@@ -78,7 +80,7 @@ final class Calendari_Importer {
         $consume_row = function (array $row) use (&$state, &$transaction_started, $wpdb): ?WP_Error {
             if (!$state['has_headers']) {
                 $headers = array_map(array($this, 'normalize_header'), array_map('strval', $row));
-                $required_headers = array_values(array_diff(self::HEADERS, array('CDS_IDS', 'GRUPPO', 'DATA_TERMINE_PW', 'SEDE', 'TIPO_PROVA')));
+                $required_headers = array_values(array_diff(self::HEADERS, array('CDS_IDS', 'GRUPPO', 'DATA_TERMINE_PW', 'SEDE', 'TIPO_PROVA', 'TIPO_APPELLO', 'NOTA_STRAORDINARIO')));
                 $recognized_headers = array_merge(self::HEADERS, array('MESE'));
                 $positions = array();
                 $duplicates = array();
@@ -119,6 +121,9 @@ final class Calendari_Importer {
             $values = array();
             foreach (self::HEADERS as $header) {
                 $position = $state['positions'][$header] ?? null;
+                if (null === $position && in_array($header, array('TIPO_APPELLO', 'NOTA_STRAORDINARIO'), true)) {
+                    continue;
+                }
                 $values[$header] = null !== $position && array_key_exists($position, $row) ? $row[$position] : '';
             }
 
@@ -216,6 +221,20 @@ final class Calendari_Importer {
             'tipo_prova' => self::normalize_tipo_prova($values['TIPO_PROVA'] ?? ''),
             'sede' => sanitize_text_field((string) ($values['SEDE'] ?? '')),
         );
+        if (array_key_exists('TIPO_APPELLO', $values)) {
+            $tipo_appello = sanitize_key((string) $values['TIPO_APPELLO']);
+            if ('' === $tipo_appello) {
+                $tipo_appello = 'ordinario';
+            }
+            if (!in_array($tipo_appello, array('ordinario', 'straordinario'), true)) {
+                $errors[] = $prefix . __('TIPO_APPELLO deve essere Ordinario o Straordinario.', 'calendari');
+            } else {
+                $record['tipo_appello'] = 'straordinario' === $tipo_appello ? 'Straordinario' : 'Ordinario';
+            }
+        }
+        if (array_key_exists('NOTA_STRAORDINARIO', $values)) {
+            $record['nota_straordinario'] = sanitize_textarea_field((string) $values['NOTA_STRAORDINARIO']);
+        }
         $record['booking_dates_tbd'] = Calendari_Format::has_booking_dates($record) ? 0 : 1;
         if ('' !== $record['data_termine_pw'] && '' === trim($record['gruppo'])) {
             $record['gruppo'] = 'CLIL';
