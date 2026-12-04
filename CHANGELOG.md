@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.10 - 2026-12-04
+
+### Description
+Repair booking-date column nullability that can prevent CSV imports.
+
+### Type
+Patch
+
+### Notes
+- Detect and convert legacy non-nullable booking-date columns before importing records.
+- Keep reporting the underlying database error if an import upsert still fails.
+
 ## v4.14.9 - 2026-12-04
 
 ### Description

@@ -51,6 +51,25 @@ final class Calendari_DB {
 
         dbDelta($sql);
         $migration_succeeded = true;
+        $column_details = $wpdb->get_results("SHOW COLUMNS FROM {$table}", ARRAY_A) ?: array();
+        $column_nullability = array();
+        foreach ($column_details as $column) {
+            $field = strtolower((string) ($column['Field'] ?? $column['field'] ?? ''));
+            if ('' !== $field) {
+                $column_nullability[$field] = strtoupper((string) ($column['Null'] ?? $column['null'] ?? ''));
+            }
+        }
+        foreach (array('data_apertura_prenotazioni', 'data_chiusura_prenotazioni', 'data_termine_pw') as $date_column) {
+            if (!array_key_exists($date_column, $column_nullability)) {
+                $migration_succeeded = false;
+                continue;
+            }
+            if ('YES' !== $column_nullability[$date_column]
+                && false === $wpdb->query("ALTER TABLE {$table} MODIFY {$date_column} date NULL")
+            ) {
+                $migration_succeeded = false;
+            }
+        }
         $wpdb->query("UPDATE {$table} SET data_apertura_prenotazioni = NULL WHERE data_apertura_prenotazioni = '0000-00-00'");
         $wpdb->query("UPDATE {$table} SET data_chiusura_prenotazioni = NULL WHERE data_chiusura_prenotazioni = '0000-00-00'");
         $wpdb->query("UPDATE {$table} SET booking_dates_tbd = 1 WHERE data_apertura_prenotazioni IS NULL OR data_chiusura_prenotazioni IS NULL");
@@ -147,9 +166,32 @@ final class Calendari_DB {
         global $wpdb;
         $table = $wpdb->prefix . 'calendari_records';
         $table_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table;
-        $columns = $table_exists ? $wpdb->get_col("SHOW COLUMNS FROM {$table}", 0) : array();
-        $missing_columns = array_diff(array('tipo_appello', 'nota_straordinario'), $columns);
-        if (CALENDARI_DB_SCHEMA_VERSION !== get_option('calendari_db_version') || !$table_exists || $missing_columns) {
+        $column_details = $table_exists ? ($wpdb->get_results("SHOW COLUMNS FROM {$table}", ARRAY_A) ?: array()) : array();
+        $column_names = array();
+        $column_nullability = array();
+        foreach ($column_details as $column) {
+            $field = strtolower((string) ($column['Field'] ?? $column['field'] ?? ''));
+            if ('' === $field) {
+                continue;
+            }
+            $column_names[] = $field;
+            $column_nullability[$field] = strtoupper((string) ($column['Null'] ?? $column['null'] ?? ''));
+        }
+        $required_columns = array(
+            'tipo_appello',
+            'nota_straordinario',
+            'data_apertura_prenotazioni',
+            'data_chiusura_prenotazioni',
+            'data_termine_pw',
+        );
+        $missing_columns = array_diff($required_columns, $column_names);
+        $non_nullable_booking_dates = array_filter(
+            array('data_apertura_prenotazioni', 'data_chiusura_prenotazioni', 'data_termine_pw'),
+            static function (string $column) use ($column_nullability): bool {
+                return isset($column_nullability[$column]) && 'YES' !== $column_nullability[$column];
+            }
+        );
+        if (CALENDARI_DB_SCHEMA_VERSION !== get_option('calendari_db_version') || !$table_exists || $missing_columns || $non_nullable_booking_dates) {
             self::install();
         }
     }
