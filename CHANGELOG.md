@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.4 - 2026-12-04
+
+### Description
+Add a database filter for appello type.
+
+### Type
+Patch
+
+### Notes
+- Place the Tipo appello filter after Tipo prova.
+- Apply the filter to database queries, result counts, and editor-save filter restoration.
+
 ## v4.14.3 - 2026-12-04
 
 ### Description

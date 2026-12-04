@@ -181,6 +181,7 @@ final class Calendari_Admin {
                 'tipo_corso' => Calendari_Format::normalize_course_type($this->ajax_filter_value('tipo_corso')),
                 'gruppo' => $this->ajax_filter_value('gruppo'),
                 'tipo_prova' => $this->ajax_filter_value('tipo_prova'),
+                'tipo_appello' => $this->ajax_filter_value('tipo_appello'),
                 'mese' => Calendari_Format::normalize_month_year($this->ajax_filter_value('mese')),
             );
             $aa_values = $this->db->distinct_aa_ids();
@@ -201,6 +202,9 @@ final class Calendari_Admin {
             }, $this->db->distinct_exam_types());
             if ('' !== $filters['tipo_prova'] && !in_array($filters['tipo_prova'], $exam_type_values, true)) {
                 $filters['tipo_prova'] = '';
+            }
+            if (!in_array($filters['tipo_appello'], array('', 'Ordinario', 'Straordinario'), true)) {
+                $filters['tipo_appello'] = '';
             }
             $month_values = $this->db->distinct_months();
             if ($filters['mese'] && !in_array($filters['mese'], $month_values, true)) {
@@ -375,6 +379,11 @@ final class Calendari_Admin {
             }
         } elseif ('' !== ($filters['tipo_prova'] ?? '')
             && (string) ($record['tipo_prova'] ?? '') !== (string) $filters['tipo_prova']
+        ) {
+            return false;
+        }
+        if ('' !== ($filters['tipo_appello'] ?? '')
+            && (string) ($record['tipo_appello'] ?? 'Ordinario') !== (string) $filters['tipo_appello']
         ) {
             return false;
         }
@@ -1710,6 +1719,7 @@ final class Calendari_Admin {
             'tipo_corso' => Calendari_Format::normalize_course_type(sanitize_text_field($_GET['tipo_corso'] ?? '')),
             'gruppo' => sanitize_text_field($_GET['gruppo'] ?? ''),
             'tipo_prova' => sanitize_text_field($_GET['tipo_prova'] ?? ''),
+            'tipo_appello' => sanitize_text_field($_GET['tipo_appello'] ?? ''),
             'mese' => Calendari_Format::normalize_month_year(sanitize_text_field($_GET['mese'] ?? '')),
         );
         $aa_values = $this->db->distinct_aa_ids();
@@ -1738,6 +1748,13 @@ final class Calendari_Admin {
         if ('' !== $filters['tipo_prova'] && !in_array($filters['tipo_prova'], $exam_type_values, true)) {
             $filters['tipo_prova'] = '';
         }
+        $appeal_type_options = array(
+            array('value' => 'Ordinario', 'label' => __('Ordinario', 'calendari')),
+            array('value' => 'Straordinario', 'label' => __('Straordinario', 'calendari')),
+        );
+        if (!in_array($filters['tipo_appello'], array('', 'Ordinario', 'Straordinario'), true)) {
+            $filters['tipo_appello'] = '';
+        }
 
         $month_options = array();
         foreach ($this->db->distinct_months() as $month_year) {
@@ -1750,7 +1767,7 @@ final class Calendari_Admin {
         if ('' !== $filters['mese'] && !in_array($filters['mese'], $month_values, true)) {
             $filters['mese'] = '';
         }
-        $has_filters = '' !== $filters['aa_id'] || '' !== $filters['tipo_corso'] || '' !== $filters['gruppo'] || '' !== $filters['tipo_prova'] || '' !== $filters['mese'];
+        $has_filters = '' !== $filters['aa_id'] || '' !== $filters['tipo_corso'] || '' !== $filters['gruppo'] || '' !== $filters['tipo_prova'] || '' !== $filters['tipo_appello'] || '' !== $filters['mese'];
 
         $aa_options = array_map(static function (string $value): array {
             return array('value' => $value, 'label' => Calendari_Format::academic_year_label($value));
@@ -1782,6 +1799,7 @@ final class Calendari_Admin {
                 <?php $this->render_searchable_filter('tipo_corso', 'Tipo corso', '', 'Tutti i tipi di corso', $course_options, $filters['tipo_corso']); ?>
                 <?php $this->render_searchable_filter('gruppo', 'Gruppo', '', 'Tutti i gruppi', $group_options, $filters['gruppo']); ?>
                 <?php $this->render_searchable_filter('tipo_prova', 'Tipo prova', '', 'Tutti i tipi di prova', $exam_type_options, $filters['tipo_prova']); ?>
+                <?php $this->render_searchable_filter('tipo_appello', 'Tipo appello', '', 'Tutti i tipi di appello', $appeal_type_options, $filters['tipo_appello']); ?>
                 <?php $this->render_searchable_filter('mese', 'Mese', '', 'Tutti i mesi', $month_options, $filters['mese']); ?>
                 <button type="button" class="button calendari-icon-button calendari-filter-submit" data-clear-filters aria-label="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" title="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" <?php disabled(!$has_filters); ?>>
                     <i class="ti ti-filter-x" aria-hidden="true"></i>

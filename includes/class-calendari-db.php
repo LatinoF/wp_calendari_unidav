@@ -475,6 +475,10 @@ final class Calendari_DB {
             $where[] = 'tipo_prova = %s';
             $params[] = (string) $filters['tipo_prova'];
         }
+        if (isset($filters['tipo_appello']) && '' !== (string) $filters['tipo_appello']) {
+            $where[] = 'tipo_appello = %s';
+            $params[] = (string) $filters['tipo_appello'];
+        }
         if (isset($filters['mese']) && '' !== (string) $filters['mese']) {
             $range = Calendari_Format::month_year_date_range((string) $filters['mese']);
             if ($range) {
