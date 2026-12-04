@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.14.7 - 2026-12-04
+
+### Description
+Bold the per-exam extraordinary notes shown below calendar tables.
+
+### Type
+Patch
+
+### Notes
+- Apply bold weight to extraordinary note list entries while preserving their numbering.
+
 ## v4.14.6 - 2026-12-04
 
 ### Description

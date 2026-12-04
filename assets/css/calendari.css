@@ -107,6 +107,10 @@
     margin-top: .45rem;
 }
 
+.calendari-extraordinary-notes li {
+    font-weight: 700;
+}
+
 .calendari-group-note li p {
     color: inherit;
     margin: 0;
