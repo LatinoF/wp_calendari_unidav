@@ -503,6 +503,7 @@ final class Calendari_Admin {
         });
         $actions = Calendari_Log::action_labels();
         $entities = Calendari_Log::entity_labels();
+        Calendari_Log::record('esportazione', 'registro', 0, __('Esportazione del registro attività in formato CSV.', 'calendari'));
         $this->stream_csv_download(
             'calendari-registro-' . gmdate('Ymd') . '.csv',
             array('Data e ora', 'Utente', 'Azione', 'Elemento', 'ID elemento', 'Dettaglio', 'Modifiche'),
@@ -1532,6 +1533,17 @@ final class Calendari_Admin {
             wp_die(esc_html__('Permessi insufficienti.', 'calendari'), '', array('response' => 403));
         }
         check_admin_referer($nonce_action);
+
+        $is_degree = false !== strpos($nonce_action, 'degree');
+        Calendari_Log::record(
+            'esportazione',
+            $is_degree ? 'laurea' : 'appelli',
+            0,
+            sprintf(
+                $is_degree ? __('Esportazione sessioni di laurea in formato %s.', 'calendari') : __('Esportazione appelli d\'esame in formato %s.', 'calendari'),
+                strtoupper($format)
+            )
+        );
 
         $filename .= '-' . gmdate('Ymd');
         if ('xlsx' === $format) {

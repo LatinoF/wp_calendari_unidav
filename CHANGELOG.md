@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.15.1 - 2026-12-16
+
+### Description
+Log export events (exam, degree-session and activity log exports) in the activity log.
+
+### Type
+Patch
+
+### Notes
+- New "Esportazione" action; the format (CSV/XLSX) is recorded in the entry.
+
 ## v4.15.0 - 2026-12-16
 
 ### Description

@@ -51,6 +51,7 @@ final class Calendari_Log {
             'eliminato' => __('Eliminazione', 'calendari'),
             'visibilita' => __('Visibilità', 'calendari'),
             'importazione' => __('Importazione', 'calendari'),
+            'esportazione' => __('Esportazione', 'calendari'),
             'svuotamento' => __('Svuotamento', 'calendari'),
         );
     }
@@ -59,6 +60,7 @@ final class Calendari_Log {
         return array(
             'appelli' => __('Appelli d\'esame', 'calendari'),
             'laurea' => __('Sessioni di laurea', 'calendari'),
+            'registro' => __('Registro attività', 'calendari'),
         );
     }
 
