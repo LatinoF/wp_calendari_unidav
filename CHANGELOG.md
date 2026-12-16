@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.15.3 - 2026-12-16
+
+### Description
+Use the standard confirmation modal for log reverts, rename the tab to "Registro Attività" and add a "Svuota registro" button.
+
+### Type
+Patch
+
+### Notes
+- Clearing the log opens a modal to keep the last 24 hours, 1 week or 1 month; older entries are deleted and the clear is logged.
+
 ## v4.15.2 - 2026-12-16
 
 ### Description

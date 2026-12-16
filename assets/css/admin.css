@@ -2529,3 +2529,74 @@
 .calendari-log-change {
     color: var(--calendari-admin-muted);
 }
+
+.calendari-log-heading-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.calendari-admin .calendari-log-clear-button,
+.calendari-admin .calendari-reset-dialog .calendari-log-danger-confirm {
+    align-items: center;
+    background: #fff;
+    border-color: #E6B8BE;
+    color: #B42332;
+    display: inline-flex;
+    gap: .45rem;
+}
+
+.calendari-admin .calendari-log-clear-button:hover,
+.calendari-admin .calendari-log-clear-button:focus-visible,
+.calendari-admin .calendari-reset-dialog .calendari-log-danger-confirm:hover,
+.calendari-admin .calendari-reset-dialog .calendari-log-danger-confirm:focus-visible {
+    background: #FCE8EA;
+    border-color: #E6B8BE;
+    color: #B42332;
+}
+
+.calendari-log-clear-options {
+    border: 0;
+    display: grid;
+    gap: .35rem;
+    margin: .9rem 0 0;
+    padding: 0;
+}
+
+.calendari-log-clear-options label {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    gap: .6rem;
+    padding: .3rem 0;
+}
+
+.calendari-admin .calendari-log-clear-options input.calendari-log-radio {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: #fff !important;
+    border: 1.5px solid var(--calendari-admin-line) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    flex: 0 0 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    max-height: 18px !important;
+    max-width: 18px !important;
+    min-height: 18px !important;
+    min-width: 18px !important;
+    padding: 0 !important;
+    width: 18px !important;
+}
+
+.calendari-admin .calendari-log-clear-options input.calendari-log-radio::before {
+    content: none !important;
+}
+
+.calendari-admin .calendari-log-clear-options input.calendari-log-radio:checked {
+    background: var(--calendari-admin-accent) !important;
+    border-color: var(--calendari-admin-accent) !important;
+    box-shadow: inset 0 0 0 3.5px #fff !important;
+}

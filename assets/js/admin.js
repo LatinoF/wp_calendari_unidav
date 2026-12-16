@@ -2654,20 +2654,35 @@
 (function () {
     'use strict';
 
-    document.addEventListener('click', function (event) {
-        var button = event.target.closest ? event.target.closest('[data-log-revert]') : null;
-        var settings = window.CalendariAdmin || {};
-        if (!button || button.disabled || !settings.ajaxUrl || !settings.filterNonce) {
-            return;
+    var settings = window.CalendariAdmin || {};
+
+    function openDialog(dialog) {
+        var error = dialog.querySelector('[data-log-dialog-error]');
+        if (error) {
+            error.hidden = true;
+            error.textContent = '';
         }
-        if (!window.confirm('Annullare questa operazione? Il record verrà riportato allo stato precedente.')) {
-            return;
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
         }
-        button.disabled = true;
+    }
+
+    function closeDialog(dialog) {
+        if (typeof dialog.close === 'function') {
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
+    }
+
+    function post(action, fields, dialog, button) {
         var payload = new URLSearchParams();
-        payload.set('action', 'calendari_revert_log');
-        payload.set('nonce', settings.filterNonce);
-        payload.set('id', button.getAttribute('data-id') || '');
+        payload.set('action', action);
+        payload.set('nonce', settings.filterNonce || '');
+        Object.keys(fields).forEach(function (key) { payload.set(key, fields[key]); });
+        button.disabled = true;
         fetch(settings.ajaxUrl, {
             method: 'POST',
             credentials: 'same-origin',
@@ -2676,13 +2691,55 @@
         }).then(function (response) {
             return response.json().then(function (data) {
                 if (!response.ok || !data.success) {
-                    throw new Error(data && data.data && data.data.message ? data.data.message : 'Impossibile annullare l’operazione.');
+                    throw new Error(data && data.data && data.data.message ? data.data.message : 'Operazione non riuscita.');
                 }
                 window.location.reload();
             });
         }).catch(function (error) {
+            var box = dialog.querySelector('[data-log-dialog-error]');
             button.disabled = false;
-            window.alert(error.message);
+            if (box) {
+                box.textContent = error.message;
+                box.hidden = false;
+            }
         });
+    }
+
+    var revertDialog = document.querySelector('[data-log-revert-dialog]');
+    var clearDialog = document.querySelector('[data-log-clear-dialog]');
+    var pendingId = '';
+
+    document.addEventListener('click', function (event) {
+        var target = event.target.closest ? event.target : null;
+        if (!target || !settings.ajaxUrl || !settings.filterNonce) {
+            return;
+        }
+        var revertButton = target.closest('[data-log-revert]');
+        if (revertButton && !revertButton.disabled && revertDialog) {
+            pendingId = revertButton.getAttribute('data-id') || '';
+            openDialog(revertDialog);
+            return;
+        }
+        if (target.closest('[data-log-clear-open]') && clearDialog) {
+            openDialog(clearDialog);
+            return;
+        }
+        if (target.closest('[data-log-dialog-cancel]')) {
+            var dialog = target.closest('dialog');
+            if (dialog) {
+                closeDialog(dialog);
+            }
+            return;
+        }
+        var revertConfirm = target.closest('[data-log-revert-confirm]');
+        if (revertConfirm && revertDialog) {
+            post('calendari_revert_log', { id: pendingId }, revertDialog, revertConfirm);
+            return;
+        }
+        var clearConfirm = target.closest('[data-log-clear-confirm]');
+        if (clearConfirm && clearDialog) {
+            var choice = clearDialog.querySelector('input[name="calendari_log_keep"]:checked');
+            post('calendari_clear_log', { keep: choice ? choice.value : '' }, clearDialog, clearConfirm);
+        }
     });
 }());

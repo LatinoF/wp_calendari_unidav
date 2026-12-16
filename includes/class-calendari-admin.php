@@ -17,6 +17,7 @@ final class Calendari_Admin {
         add_action('admin_post_calendari_export_exams_xlsx', array($this, 'handle_export_exams_xlsx'));
         add_action('admin_post_calendari_export_degree', array($this, 'handle_export_degree'));
         add_action('admin_post_calendari_export_degree_xlsx', array($this, 'handle_export_degree_xlsx'));
+        add_action('wp_ajax_calendari_clear_log', array($this, 'handle_clear_log_ajax'));
         add_action('wp_ajax_calendari_revert_log', array($this, 'handle_revert_log_ajax'));
         add_action('admin_post_calendari_export_log', array($this, 'handle_export_log'));
         add_action('wp_ajax_calendari_filter_database', array($this, 'handle_filter_ajax'));
@@ -475,11 +476,17 @@ final class Calendari_Admin {
         ?>
         <div class="calendari-card">
             <div class="calendari-section-heading calendari-repository-heading">
-                <h2><?php esc_html_e('Registro attività', 'calendari'); ?></h2>
-                <a class="button button-primary calendari-degree-add-button" href="<?php echo esc_url($export_url); ?>" data-log-export>
-                    <i class="ti ti-file-type-csv" aria-hidden="true"></i>
-                    <span><?php esc_html_e('Esporta CSV', 'calendari'); ?></span>
-                </a>
+                <h2><?php esc_html_e('Registro Attività', 'calendari'); ?></h2>
+                <div class="calendari-log-heading-actions">
+                    <button type="button" class="button calendari-log-clear-button" data-log-clear-open>
+                        <i class="ti ti-trash" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Svuota registro', 'calendari'); ?></span>
+                    </button>
+                    <a class="button button-primary calendari-degree-add-button" href="<?php echo esc_url($export_url); ?>" data-log-export>
+                        <i class="ti ti-file-type-csv" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Esporta CSV', 'calendari'); ?></span>
+                    </a>
+                </div>
             </div>
             <form method="get" class="calendari-filters" data-ajax-filters>
                 <input type="hidden" name="page" value="calendari">
@@ -499,8 +506,56 @@ final class Calendari_Admin {
                 <div class="calendari-infinite-scroll-status" data-infinite-scroll-status role="status" aria-live="polite"></div>
                 <div class="calendari-infinite-scroll-sentinel" data-infinite-scroll-sentinel aria-hidden="true"></div>
             </div>
+            <dialog class="calendari-reset-dialog" data-log-revert-dialog aria-labelledby="calendari-log-revert-title">
+                <div class="calendari-reset-dialog-content">
+                    <h3 id="calendari-log-revert-title"><?php esc_html_e('Conferma ripristino', 'calendari'); ?></h3>
+                    <p data-reset-description><?php esc_html_e('Annullare questa operazione? Il record verrà riportato allo stato precedente.', 'calendari'); ?></p>
+                    <p class="calendari-reset-dialog-error" data-log-dialog-error role="alert" hidden></p>
+                    <div class="calendari-reset-dialog-actions">
+                        <button type="button" class="button" data-log-dialog-cancel><i class="ti ti-x" aria-hidden="true"></i><span><?php esc_html_e('Annulla', 'calendari'); ?></span></button>
+                        <button type="button" class="button button-primary" data-log-revert-confirm><i class="ti ti-arrow-back-up" aria-hidden="true"></i><span><?php esc_html_e('Ripristina', 'calendari'); ?></span></button>
+                    </div>
+                </div>
+            </dialog>
+            <dialog class="calendari-reset-dialog" data-log-clear-dialog aria-labelledby="calendari-log-clear-title">
+                <div class="calendari-reset-dialog-content">
+                    <h3 id="calendari-log-clear-title"><?php esc_html_e('Svuota registro', 'calendari'); ?></h3>
+                    <p data-reset-description><?php esc_html_e('Scegli quale attività recente mantenere. Le voci più vecchie verranno eliminate definitivamente.', 'calendari'); ?></p>
+                    <fieldset class="calendari-log-clear-options">
+                        <legend class="screen-reader-text"><?php esc_html_e('Periodo da mantenere', 'calendari'); ?></legend>
+                        <?php foreach (Calendari_Log::keep_options() as $value => $option) : ?>
+                            <label><input type="radio" class="calendari-log-radio" name="calendari_log_keep" value="<?php echo esc_attr($value); ?>" <?php checked('24h', $value); ?>><span><?php echo esc_html(sprintf(__('Mantieni: %s', 'calendari'), $option['label'])); ?></span></label>
+                        <?php endforeach; ?>
+                    </fieldset>
+                    <p class="calendari-reset-dialog-error" data-log-dialog-error role="alert" hidden></p>
+                    <div class="calendari-reset-dialog-actions">
+                        <button type="button" class="button" data-log-dialog-cancel><i class="ti ti-x" aria-hidden="true"></i><span><?php esc_html_e('Annulla', 'calendari'); ?></span></button>
+                        <button type="button" class="button calendari-log-danger-confirm" data-log-clear-confirm><i class="ti ti-trash" aria-hidden="true"></i><span><?php esc_html_e('Svuota', 'calendari'); ?></span></button>
+                    </div>
+                </div>
+            </dialog>
         </div>
         <?php
+    }
+
+    public function handle_clear_log_ajax(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Permessi insufficienti.', 'calendari')), 403);
+        }
+        if (!check_ajax_referer('calendari_filter_records', 'nonce', false)) {
+            wp_send_json_error(array('message' => __('Richiesta scaduta. Ricarica la pagina.', 'calendari')), 403);
+        }
+        $keep = sanitize_key(wp_unslash($_POST['keep'] ?? ''));
+        $options = Calendari_Log::keep_options();
+        if (!isset($options[$keep])) {
+            wp_send_json_error(array('message' => __('Periodo non valido.', 'calendari')), 400);
+        }
+        $removed = Calendari_Log::purge_older_than($options[$keep]['seconds']);
+        if (false === $removed) {
+            wp_send_json_error(array('message' => __('Impossibile svuotare il registro.', 'calendari')), 500);
+        }
+        Calendari_Log::record('svuotamento', 'registro', 0, sprintf(__('Registro svuotato, periodo mantenuto: %1$s; %2$s voci rimosse.', 'calendari'), $options[$keep]['label'], number_format_i18n($removed)));
+        wp_send_json_success(array('message' => __('Registro svuotato.', 'calendari')));
     }
 
     public function handle_revert_log_ajax(): void {
@@ -797,7 +852,7 @@ final class Calendari_Admin {
                 'icon' => 'ti-database-import',
             ),
             'registro' => array(
-                'label' => __('Registro', 'calendari'),
+                'label' => __('Registro Attività', 'calendari'),
                 'icon' => 'ti-history',
             ),
         );

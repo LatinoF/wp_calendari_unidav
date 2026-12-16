@@ -63,7 +63,7 @@ final class Calendari_Log {
         return array(
             'appelli' => __('Appelli d\'esame', 'calendari'),
             'laurea' => __('Sessioni di laurea', 'calendari'),
-            'registro' => __('Registro attività', 'calendari'),
+            'registro' => __('Registro Attività', 'calendari'),
         );
     }
 
@@ -94,6 +94,22 @@ final class Calendari_Log {
         );
 
         return (int) $wpdb->insert_id;
+    }
+
+    public static function keep_options(): array {
+        return array(
+            '24h' => array('label' => __('ultime 24 ore', 'calendari'), 'seconds' => DAY_IN_SECONDS),
+            '1w' => array('label' => __('ultima settimana', 'calendari'), 'seconds' => WEEK_IN_SECONDS),
+            '1m' => array('label' => __('ultimo mese', 'calendari'), 'seconds' => 30 * DAY_IN_SECONDS),
+        );
+    }
+
+    public static function purge_older_than(int $seconds): int|false {
+        global $wpdb;
+
+        $cutoff = gmdate('Y-m-d H:i:s', current_time('timestamp') - $seconds);
+
+        return $wpdb->query($wpdb->prepare('DELETE FROM ' . self::table() . ' WHERE created_at < %s', $cutoff));
     }
 
     public static function find(int $id): ?array {
