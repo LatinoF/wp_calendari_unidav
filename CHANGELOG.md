@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.14.13 - 2026-12-16
+
+### Description
+Make the column-view button icon-only, place it right of the clear-filters button and match the admin dropdown style.
+
+### Type
+Patch
+
+### Notes
+- The Vista menu now uses the same panel and option styling as the filter dropdowns.
+
 ## v4.14.12 - 2026-12-16
 
 ### Description

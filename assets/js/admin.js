@@ -2591,6 +2591,7 @@
         var toggle = view.querySelector('[data-column-view-toggle]');
         var panel = view.querySelector('[data-column-view-panel]');
         var boxes = Array.prototype.slice.call(view.querySelectorAll('[data-column-toggle]'));
+        view.addEventListener('change', function (event) { event.stopPropagation(); });
         var hidden = loadHidden();
 
         if (!card || !toggle || !panel) {

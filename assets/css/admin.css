@@ -2399,56 +2399,66 @@
     }
 }
 
-.calendari-heading-actions {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: .6rem;
-}
-
 .calendari-column-view {
+    flex: 0 0 36px;
     position: relative;
 }
 
-.calendari-column-view-button {
-    align-items: center;
-    display: inline-flex !important;
-    gap: .4rem;
+.calendari-admin .calendari-column-view .calendari-filter-submit {
+    margin-left: 0;
+}
+
+.calendari-admin .calendari-column-view .calendari-filter-submit:disabled {
+    cursor: pointer;
 }
 
 .calendari-column-view-panel {
-    background: #fff;
-    border: 1px solid #c3c4c7;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    background: var(--calendari-admin-card);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgb(9 30 44 / 22%);
+    color: var(--calendari-admin-ink);
     display: grid;
-    gap: .35rem;
-    min-width: 230px;
-    padding: .8rem;
+    gap: .1rem;
+    min-width: 14rem;
+    padding: .45rem;
     position: absolute;
     right: 0;
     top: calc(100% + 6px);
-    z-index: 50;
+    z-index: 100000;
 }
 
 .calendari-column-view-panel[hidden] {
     display: none;
 }
 
-.calendari-column-view-panel label {
+.calendari-admin .calendari-column-view-panel .calendari-select-option {
     align-items: center;
     display: flex;
-    gap: .5rem;
+    gap: .55rem;
+}
+
+.calendari-admin .calendari-column-view-panel .calendari-select-option:has(input:checked) {
+    color: var(--calendari-admin-deep);
+}
+
+.calendari-column-view-panel input[type=checkbox] {
+    accent-color: var(--calendari-admin-accent);
+    margin: 0;
 }
 
 .calendari-column-view-title {
-    font-weight: 600;
-    margin: 0 0 .2rem;
+    color: var(--calendari-admin-muted);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin: .3rem .65rem .2rem;
+    text-transform: uppercase;
 }
 
 .calendari-column-view-reset {
     justify-self: start;
-    margin-top: .3rem !important;
+    margin: .3rem .65rem .25rem !important;
 }
 
 .calendari-card.calendari-hide-col-aa [data-col="aa"],
