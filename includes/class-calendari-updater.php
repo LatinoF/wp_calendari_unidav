@@ -20,7 +20,7 @@ final class Calendari_Updater {
         add_filter('pre_set_site_transient_update_plugins', array($this, 'check_for_update'));
         add_filter('plugins_api', array($this, 'provide_plugin_information'), 10, 3);
         add_action('in_plugin_update_message-' . plugin_basename($plugin_file), array($this, 'render_update_message'), 10, 2);
-        add_action('admin_print_footer_scripts-plugins.php', array($this, 'print_author_link_script'));
+        add_action('admin_print_footer_scripts', array($this, 'print_author_link_script'));
         add_filter('upgrader_pre_download', array($this, 'verify_update_package'), 10, 4);
         add_filter('upgrader_pre_install', array($this, 'remember_activation_before_upgrade'), 9, 2);
         add_filter('upgrader_install_package_result', array($this, 'capture_successful_update_install'), 999, 2);
@@ -333,7 +333,12 @@ final class Calendari_Updater {
     }
 
     public function print_author_link_script(): void {
-        echo '<script>document.querySelectorAll(\'tr[data-slug="calendari"] a[href*="linkedin.com"]\').forEach(function (link) { link.target = "_blank"; link.rel = "noopener noreferrer"; });</script>';
+        global $pagenow;
+
+        if (!in_array((string) $pagenow, array('plugins.php', 'plugin-install.php'), true)) {
+            return;
+        }
+        echo '<script>document.querySelectorAll(\'a[href*="linkedin.com/in/latinof"]\').forEach(function (link) { link.target = "_blank"; link.rel = "noopener noreferrer"; });</script>';
     }
 
     private function render_changelog_html(string $content): string {

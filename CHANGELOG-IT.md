@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.15.6 - 16/12/2026
+
+**Tipo:** Patch
+
+Il link a LatinoF si apre in una nuova scheda anche dalla finestra dei dettagli del plugin.
+
+- Lo script del link autore ora viene eseguito anche all’interno della finestra dei dettagli.
+
 ## v4.15.5 - 16/12/2026
 
 **Tipo:** Patch

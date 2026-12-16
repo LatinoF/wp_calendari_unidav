@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.15.6 - 2026-12-16
+
+### Description
+Open the LatinoF author link in a new tab from the plugin details window too.
+
+### Type
+Patch
+
+### Notes
+- The author link script now also runs on plugin-install.php, which hosts the details iframe.
+
 ## v4.15.5 - 2026-12-16
 
 ### Description
