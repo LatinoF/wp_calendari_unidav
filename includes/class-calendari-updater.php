@@ -19,6 +19,8 @@ final class Calendari_Updater {
         $this->synchronize_update_caches();
         add_filter('pre_set_site_transient_update_plugins', array($this, 'check_for_update'));
         add_filter('plugins_api', array($this, 'provide_plugin_information'), 10, 3);
+        add_action('in_plugin_update_message-' . plugin_basename($plugin_file), array($this, 'render_update_message'), 10, 2);
+        add_action('admin_print_footer_scripts-plugins.php', array($this, 'print_author_link_script'));
         add_filter('upgrader_pre_download', array($this, 'verify_update_package'), 10, 4);
         add_filter('upgrader_pre_install', array($this, 'remember_activation_before_upgrade'), 9, 2);
         add_filter('upgrader_install_package_result', array($this, 'capture_successful_update_install'), 999, 2);
@@ -247,25 +249,94 @@ final class Calendari_Updater {
             return $result;
         }
 
+        $new_version = $this->pending_update_version();
+        $remote = '' !== $new_version ? $this->fetch_remote_changelog($new_version) : '';
+
         return (object) array(
             'name' => 'Calendari',
             'slug' => 'calendari',
-            'version' => CALENDARI_VERSION,
-            'author' => '<a href="https://www.linkedin.com/in/latinof">LatinoF</a>',
+            'version' => '' !== $remote ? $new_version : CALENDARI_VERSION,
+            'author' => '<a href="https://www.linkedin.com/in/latinof" target="_blank" rel="noopener noreferrer">LatinoF</a>',
             'author_profile' => 'https://www.linkedin.com/in/latinof',
             'homepage' => 'https://github.com/' . $this->repository,
             'requires' => '6.0',
             'requires_php' => '8.0',
             'sections' => array(
                 'description' => '<p>' . esc_html__('Importa i calendari accademici e visualizza calendari filtrabili tramite shortcode.', 'calendari') . '</p>',
-                'changelog' => $this->render_changelog_html(),
+                'changelog' => $this->render_changelog_html('' !== $remote ? $remote : $this->read_local_changelog()),
             ),
         );
     }
 
-    private function render_changelog_html(): string {
+    private function pending_update_version(): string {
+        $updates = get_site_transient('update_plugins');
+        $update = is_object($updates) ? ($updates->response[plugin_basename($this->plugin_file)] ?? null) : null;
+        $version = is_object($update) ? (string) ($update->new_version ?? '') : '';
+
+        return '' !== $version && version_compare($version, CALENDARI_VERSION, '>') ? $version : '';
+    }
+
+    private function read_local_changelog(): string {
         $path = plugin_dir_path($this->plugin_file) . 'CHANGELOG-IT.md';
-        $content = is_readable($path) ? (string) file_get_contents($path) : '';
+
+        return is_readable($path) ? (string) file_get_contents($path) : '';
+    }
+
+    private function fetch_remote_changelog(string $version): string {
+        $key = 'calendari_changelog_it_' . md5($version);
+        $cached = get_transient($key);
+        if (is_string($cached) && '' !== $cached) {
+            return $cached;
+        }
+        $response = wp_remote_get(
+            'https://raw.githubusercontent.com/' . $this->repository . '/v' . rawurlencode($version) . '/CHANGELOG-IT.md',
+            array('timeout' => 8, 'headers' => array('User-Agent' => 'Calendari-WordPress-Plugin'))
+        );
+        if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+            return '';
+        }
+        $body = (string) wp_remote_retrieve_body($response);
+        if (false === strpos($body, '## v' . $version)) {
+            return '';
+        }
+        set_transient($key, $body, DAY_IN_SECONDS);
+
+        return $body;
+    }
+
+    public function render_update_message(array $plugin_data, object $response): void {
+        $version = (string) ($response->new_version ?? '');
+        $content = '' !== $version ? $this->fetch_remote_changelog($version) : '';
+        if ('' === $content) {
+            return;
+        }
+        $notes = array();
+        foreach (preg_split('/\R(?=## v)/', str_replace("\r\n", "\n", $content)) as $block) {
+            if (!preg_match('/^## v(\S+) - /', $block, $heading)
+                || !version_compare($heading[1], CALENDARI_VERSION, '>')
+                || version_compare($heading[1], $version, '>')
+            ) {
+                continue;
+            }
+            foreach (explode("\n", $block) as $line) {
+                $line = trim($line);
+                if ('' !== $line && 0 !== strpos($line, '#') && 0 !== strpos($line, '**') && 0 !== strpos($line, '- ')) {
+                    $notes[] = $heading[1] . ': ' . $line;
+                    break;
+                }
+            }
+        }
+        if (!$notes) {
+            return;
+        }
+        echo '<br><strong>' . esc_html__('Novità:', 'calendari') . '</strong> ' . esc_html(implode(' · ', array_slice($notes, 0, 5)));
+    }
+
+    public function print_author_link_script(): void {
+        echo '<script>document.querySelectorAll(\'tr[data-slug="calendari"] a[href*="linkedin.com"]\').forEach(function (link) { link.target = "_blank"; link.rel = "noopener noreferrer"; });</script>';
+    }
+
+    private function render_changelog_html(string $content): string {
         if ('' === $content) {
             return '<p>' . esc_html__('Changelog non disponibile.', 'calendari') . '</p>';
         }

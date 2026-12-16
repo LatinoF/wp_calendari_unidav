@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.15.5 - 2026-12-16
+
+### Description
+Show the new version's changelog next to "Update now" and in the details window, and open the LatinoF link in a new tab.
+
+### Type
+Patch
+
+### Notes
+- The pending version's CHANGELOG-IT.md is read from GitHub (cached for a day) and summarized in the update notice.
+- The author link in the plugin row and details window uses target=_blank.
+
 ## v4.15.4 - 2026-12-16
 
 ### Description

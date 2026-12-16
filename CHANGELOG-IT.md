@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.15.5 - 16/12/2026
+
+**Tipo:** Patch
+
+Il changelog della nuova versione compare accanto ad “Aggiorna ora” e nella finestra dei dettagli; il link a LatinoF si apre in una nuova scheda.
+
+- Il changelog della versione disponibile viene letto da GitHub e mostrato nell’avviso di aggiornamento.
+
 ## v4.15.4 - 16/12/2026
 
 **Tipo:** Patch
