@@ -64,4 +64,4 @@ After v4.8.2 was installed and activated at the canonical path, WordPress still 
 
 ## Project context file
 
-Read `../PROJECT-CONTEXT.md` at the start of a session and after any context compaction. It describes the plugin, the language rules (Italian GUI and changelog) and the mandatory release routine.
+`opencode.json` loads `../PROJECT-CONTEXT.md` as instructions in every session, including after compaction; never delete it, and never ship it in the release ZIP (exclude it together with `AGENTS.md`). Read `../PROJECT-CONTEXT.md` at the start of a session and after any context compaction if it is not already in context. It describes the plugin, the language rules (Italian GUI and changelog) and the mandatory release routine.
