@@ -2438,18 +2438,38 @@
     gap: .6rem;
 }
 
-.calendari-column-view-option .ti {
-    color: var(--calendari-admin-accent);
-    flex: 0 0 auto;
-    font-size: 1rem;
+.calendari-admin .calendari-column-view-option input.calendari-column-checkbox {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: #fff center / 12px 12px no-repeat !important;
+    border: 1.5px solid var(--calendari-admin-line) !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    flex: 0 0 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    max-height: 18px !important;
+    max-width: 18px !important;
+    min-height: 18px !important;
+    min-width: 18px !important;
+    padding: 0 !important;
+    width: 18px !important;
 }
 
-.calendari-column-view-option[aria-checked=false] {
-    color: var(--calendari-admin-muted);
+.calendari-admin .calendari-column-view-option input.calendari-column-checkbox::before {
+    content: none !important;
 }
 
-.calendari-column-view-option[aria-checked=false] .ti {
-    color: var(--calendari-admin-muted);
+.calendari-admin .calendari-column-view-option input.calendari-column-checkbox:checked {
+    background-color: var(--calendari-admin-accent) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3l2.4 2.4 5.2-5.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    border-color: var(--calendari-admin-accent) !important;
+}
+
+.calendari-admin .calendari-column-view-option input.calendari-column-checkbox:focus-visible {
+    outline: 2px solid var(--calendari-admin-accent);
+    outline-offset: 2px;
 }
 
 .calendari-column-view-title {

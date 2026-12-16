@@ -792,10 +792,10 @@ final class Calendari_Admin {
             <div class="calendari-column-view-panel" data-column-view-panel hidden>
                 <p class="calendari-column-view-title"><?php esc_html_e('Colonne visibili', 'calendari'); ?></p>
                 <?php foreach ($columns as $key => $label) : ?>
-                    <button type="button" class="calendari-select-option calendari-column-view-option" role="menuitemcheckbox" aria-checked="true" data-column-toggle="<?php echo esc_attr($key); ?>">
-                        <i class="ti ti-eye" aria-hidden="true"></i>
+                    <label class="calendari-select-option calendari-column-view-option">
+                        <input type="checkbox" class="calendari-column-checkbox" checked data-column-toggle="<?php echo esc_attr($key); ?>">
                         <span><?php echo esc_html($label); ?></span>
-                    </button>
+                    </label>
                 <?php endforeach; ?>
                 <button type="button" class="calendari-column-view-reset" data-column-view-reset><?php esc_html_e('Mostra tutte', 'calendari'); ?></button>
             </div>

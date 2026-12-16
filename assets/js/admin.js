@@ -2598,12 +2598,7 @@
             options.forEach(function (option) {
                 var key = option.getAttribute('data-column-toggle');
                 var isHidden = hidden.indexOf(key) !== -1;
-                var icon = option.querySelector('.ti');
-                option.setAttribute('aria-checked', isHidden ? 'false' : 'true');
-                if (icon) {
-                    icon.classList.toggle('ti-eye', !isHidden);
-                    icon.classList.toggle('ti-eye-off', isHidden);
-                }
+                option.checked = !isHidden;
                 card.classList.toggle('calendari-hide-col-' + key, isHidden);
             });
         }
@@ -2614,12 +2609,13 @@
         }
 
         options.forEach(function (option) {
-            option.addEventListener('click', function () {
+            option.addEventListener('change', function (event) {
                 var key = option.getAttribute('data-column-toggle');
                 var index = hidden.indexOf(key);
-                if (index === -1) {
+                event.stopPropagation();
+                if (!option.checked && index === -1) {
                     hidden.push(key);
-                } else {
+                } else if (option.checked && index !== -1) {
                     hidden.splice(index, 1);
                 }
                 save();

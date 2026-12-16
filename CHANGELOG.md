@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.14.15 - 2026-12-16
+
+### Description
+Use real checkboxes in the column-visibility menu; the eye icon is kept only on the Vista button.
+
+### Type
+Patch
+
+### Notes
+- Checkboxes are drawn with fixed dimensions so theme input styles cannot stretch them.
+
 ## v4.14.14 - 2026-12-16
 
 ### Description
