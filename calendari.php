@@ -2,11 +2,12 @@
 /**
  * Plugin Name: Calendari
  * Description: Importa i calendari accademici e visualizza calendari filtrabili tramite shortcode.
- * Version: 4.15.3
+ * Version: 4.15.4
  * Update URI: https://github.com/LatinoF/wp_calendari_unidav
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: LatinoF
+ * Author URI: https://www.linkedin.com/in/latinof
  * Text Domain: calendari
  */
 
@@ -21,7 +22,7 @@ if (defined('CALENDARI_FILE')) {
     return;
 }
 
-define('CALENDARI_VERSION', '4.15.3');
+define('CALENDARI_VERSION', '4.15.4');
 define('CALENDARI_DB_SCHEMA_VERSION', '1.0.3');
 define('CALENDARI_DEGREE_DB_SCHEMA_VERSION', '1.0.0');
 define('CALENDARI_FILE', __FILE__);

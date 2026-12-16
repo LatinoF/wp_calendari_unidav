@@ -847,13 +847,13 @@ final class Calendari_Admin {
                 'label' => __('Formato', 'calendari'),
                 'icon' => 'ti-adjustments-horizontal',
             ),
-            'importazione' => array(
-                'label' => 'Data',
-                'icon' => 'ti-database-import',
-            ),
             'registro' => array(
                 'label' => __('Registro Attività', 'calendari'),
                 'icon' => 'ti-history',
+            ),
+            'importazione' => array(
+                'label' => 'Data',
+                'icon' => 'ti-database-import',
             ),
         );
         echo '<nav class="calendari-tabs" aria-label="' . esc_attr__('Sezioni Calendari', 'calendari') . '">';

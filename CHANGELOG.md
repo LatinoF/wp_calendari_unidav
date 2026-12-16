@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.15.4 - 2026-12-16
+
+### Description
+Swap the Registro and Data tabs, point the plugin author link to LinkedIn and show an Italian changelog in the plugin "View details" window.
+
+### Type
+Patch
+
+### Notes
+- New CHANGELOG-IT.md (Italian) feeds the details window through the plugins_api filter.
+- Author URI header added.
+
 ## v4.15.3 - 2026-12-16
 
 ### Description

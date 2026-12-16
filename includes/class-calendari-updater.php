@@ -18,6 +18,7 @@ final class Calendari_Updater {
         $this->plugin_file = $plugin_file;
         $this->synchronize_update_caches();
         add_filter('pre_set_site_transient_update_plugins', array($this, 'check_for_update'));
+        add_filter('plugins_api', array($this, 'provide_plugin_information'), 10, 3);
         add_filter('upgrader_pre_download', array($this, 'verify_update_package'), 10, 4);
         add_filter('upgrader_pre_install', array($this, 'remember_activation_before_upgrade'), 9, 2);
         add_filter('upgrader_install_package_result', array($this, 'capture_successful_update_install'), 999, 2);
@@ -239,6 +240,61 @@ final class Calendari_Updater {
         $transient->response[$plugin_basename] = $this->build_update_data($plugin_basename, $version, $package, $package_checksum);
 
         return $transient;
+    }
+
+    public function provide_plugin_information(mixed $result, string $action, mixed $args): mixed {
+        if ('plugin_information' !== $action || !is_object($args) || 'calendari' !== (string) ($args->slug ?? '')) {
+            return $result;
+        }
+
+        return (object) array(
+            'name' => 'Calendari',
+            'slug' => 'calendari',
+            'version' => CALENDARI_VERSION,
+            'author' => '<a href="https://www.linkedin.com/in/latinof">LatinoF</a>',
+            'author_profile' => 'https://www.linkedin.com/in/latinof',
+            'homepage' => 'https://github.com/' . $this->repository,
+            'requires' => '6.0',
+            'requires_php' => '8.0',
+            'sections' => array(
+                'description' => '<p>' . esc_html__('Importa i calendari accademici e visualizza calendari filtrabili tramite shortcode.', 'calendari') . '</p>',
+                'changelog' => $this->render_changelog_html(),
+            ),
+        );
+    }
+
+    private function render_changelog_html(): string {
+        $path = plugin_dir_path($this->plugin_file) . 'CHANGELOG-IT.md';
+        $content = is_readable($path) ? (string) file_get_contents($path) : '';
+        if ('' === $content) {
+            return '<p>' . esc_html__('Changelog non disponibile.', 'calendari') . '</p>';
+        }
+
+        $html = '';
+        foreach (preg_split('/\R(?=## v)/', str_replace("\r\n", "\n", $content)) as $block) {
+            if (!preg_match('/^## v(\S+) - (\S+)/', $block, $heading)) {
+                continue;
+            }
+            $lines = array_values(array_filter(array_map('trim', explode("\n", $block)), static function (string $line): bool {
+                return '' !== $line && 0 !== strpos($line, '## ');
+            }));
+            $html .= '<h4>' . esc_html($heading[1] . ' - ' . $heading[2]) . '</h4>';
+            $items = '';
+            foreach ($lines as $line) {
+                if (0 === strpos($line, '- ')) {
+                    $items .= '<li>' . esc_html(substr($line, 2)) . '</li>';
+                } elseif (0 === strpos($line, '**Tipo:**')) {
+                    $html .= '<p><em>' . esc_html(trim(substr($line, 9))) . '</em></p>';
+                } else {
+                    $html .= '<p>' . esc_html($line) . '</p>';
+                }
+            }
+            if ('' !== $items) {
+                $html .= '<ul>' . $items . '</ul>';
+            }
+        }
+
+        return $html;
     }
 
     public function verify_update_package(mixed $reply, string $package, mixed $upgrader, array $hook_extra): mixed {

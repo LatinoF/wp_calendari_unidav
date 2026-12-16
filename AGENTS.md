@@ -57,3 +57,7 @@ Do not publish or upload if any check fails. A successful ZIP creation command i
 ## Known residual from the incident
 
 After v4.8.2 was installed and activated at the canonical path, WordPress still displayed an inactive v4.8.1 entry even though its delete action reported success. Treat such an entry as an orphan until its actual files and active status are verified. Never activate it or claim it was removed based only on the delete response.
+
+## Italian changelog for the plugin details window
+
+`CHANGELOG-IT.md` feeds the "View details" changelog tab (see `Calendari_Updater::provide_plugin_information`). Every release must add an Italian entry at the top, using the same format as the existing entries, in addition to the English `CHANGELOG.md` entry.
