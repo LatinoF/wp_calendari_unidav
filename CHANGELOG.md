@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.14.16 - 2026-12-16
+
+### Description
+Add an icon to "Mostra tutte" in the column menu and unify its hover with the other menu items.
+
+### Type
+Patch
+
+### Notes
+- "Mostra tutte" now uses the same rounded option style and hover as the column rows.
+
 ## v4.14.15 - 2026-12-16
 
 ### Description

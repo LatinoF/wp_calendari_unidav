@@ -797,7 +797,10 @@ final class Calendari_Admin {
                         <span><?php echo esc_html($label); ?></span>
                     </label>
                 <?php endforeach; ?>
-                <button type="button" class="calendari-column-view-reset" data-column-view-reset><?php esc_html_e('Mostra tutte', 'calendari'); ?></button>
+                <button type="button" class="calendari-select-option calendari-column-view-reset" data-column-view-reset>
+                    <i class="ti ti-eye-check" aria-hidden="true"></i>
+                    <span><?php esc_html_e('Mostra tutte', 'calendari'); ?></span>
+                </button>
             </div>
         </div>
         <?php

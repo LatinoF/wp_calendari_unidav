@@ -2481,15 +2481,18 @@
     text-transform: uppercase;
 }
 
-.calendari-admin .calendari-column-view-reset {
-    background: transparent;
-    border: 0;
+.calendari-admin .calendari-column-view-panel .calendari-column-view-reset {
+    align-items: center;
+    display: flex;
+    font: inherit;
+    gap: .6rem;
+    margin-top: .25rem;
+}
+
+.calendari-column-view-reset .ti {
     color: var(--calendari-admin-accent);
-    cursor: pointer;
-    justify-self: start;
-    margin: .3rem .65rem .25rem;
-    padding: 0;
-    text-decoration: underline;
+    flex: 0 0 auto;
+    font-size: 1rem;
 }
 
 .calendari-card.calendari-hide-col-aa [data-col="aa"],
