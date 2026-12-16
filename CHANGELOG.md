@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.14.17 - 2026-12-16
+
+### Description
+Remove the brief flash of hidden columns when reloading the database views.
+
+### Type
+Patch
+
+### Notes
+- Saved column visibility is now applied while the page is rendering, before the table is shown.
+
 ## v4.14.16 - 2026-12-16
 
 ### Description

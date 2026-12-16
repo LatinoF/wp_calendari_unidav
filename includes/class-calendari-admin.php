@@ -803,6 +803,19 @@ final class Calendari_Admin {
                 </button>
             </div>
         </div>
+        <script>
+        (function () {
+            var script = document.currentScript;
+            var card = script && script.closest('.calendari-card');
+            if (!card) { return; }
+            try {
+                var hidden = JSON.parse(window.localStorage.getItem('calendariHiddenColumns:<?php echo esc_js($storage_key); ?>') || '[]');
+                if (Array.isArray(hidden)) {
+                    hidden.forEach(function (key) { card.classList.add('calendari-hide-col-' + String(key).replace(/[^a-z0-9_-]/gi, '')); });
+                }
+            } catch (error) {}
+        }());
+        </script>
         <?php
     }
 
