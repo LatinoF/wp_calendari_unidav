@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.12 - 2026-12-16
+
+### Description
+Add booking opening/closing date columns and a column-visibility "Vista" menu to the exam database view.
+
+### Type
+Patch
+
+### Notes
+- New columns: Apertura prenotazioni and Chiusura prenotazioni.
+- The "Vista" button lets admins choose visible columns; the choice is remembered in the browser and applies to rows loaded later.
+
 ## v4.14.11 - 2026-12-04
 
 ### Description

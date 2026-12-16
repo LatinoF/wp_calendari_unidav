@@ -2563,3 +2563,85 @@
         });
     }
 }());
+
+(function () {
+    'use strict';
+
+    var STORAGE_KEY = 'calendariExamHiddenColumns';
+
+    function loadHidden() {
+        try {
+            var parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveHidden(hidden) {
+        try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(hidden));
+        } catch (error) {
+            // Storage unavailable: the choice applies to this page only.
+        }
+    }
+
+    document.querySelectorAll('[data-column-view]').forEach(function (view) {
+        var card = view.closest('.calendari-card');
+        var toggle = view.querySelector('[data-column-view-toggle]');
+        var panel = view.querySelector('[data-column-view-panel]');
+        var boxes = Array.prototype.slice.call(view.querySelectorAll('[data-column-toggle]'));
+        var hidden = loadHidden();
+
+        if (!card || !toggle || !panel) {
+            return;
+        }
+
+        function apply() {
+            boxes.forEach(function (box) {
+                var isHidden = hidden.indexOf(box.value) !== -1;
+                box.checked = !isHidden;
+                card.classList.toggle('calendari-hide-col-' + box.value, isHidden);
+            });
+        }
+
+        function setOpen(open) {
+            panel.hidden = !open;
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        boxes.forEach(function (box) {
+            box.addEventListener('change', function () {
+                hidden = boxes.filter(function (item) { return !item.checked; }).map(function (item) { return item.value; });
+                saveHidden(hidden);
+                apply();
+            });
+        });
+
+        var reset = view.querySelector('[data-column-view-reset]');
+        if (reset) {
+            reset.addEventListener('click', function () {
+                hidden = [];
+                saveHidden(hidden);
+                apply();
+            });
+        }
+
+        toggle.addEventListener('click', function () {
+            setOpen(panel.hidden);
+        });
+        document.addEventListener('click', function (event) {
+            if (!panel.hidden && !view.contains(event.target)) {
+                setOpen(false);
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !panel.hidden) {
+                setOpen(false);
+                toggle.focus();
+            }
+        });
+
+        apply();
+    });
+}());

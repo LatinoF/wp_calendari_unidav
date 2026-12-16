@@ -2398,3 +2398,70 @@
         transition: none;
     }
 }
+
+.calendari-heading-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.calendari-column-view {
+    position: relative;
+}
+
+.calendari-column-view-button {
+    align-items: center;
+    display: inline-flex !important;
+    gap: .4rem;
+}
+
+.calendari-column-view-panel {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    display: grid;
+    gap: .35rem;
+    min-width: 230px;
+    padding: .8rem;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 50;
+}
+
+.calendari-column-view-panel[hidden] {
+    display: none;
+}
+
+.calendari-column-view-panel label {
+    align-items: center;
+    display: flex;
+    gap: .5rem;
+}
+
+.calendari-column-view-title {
+    font-weight: 600;
+    margin: 0 0 .2rem;
+}
+
+.calendari-column-view-reset {
+    justify-self: start;
+    margin-top: .3rem !important;
+}
+
+.calendari-card.calendari-hide-col-aa [data-col="aa"],
+.calendari-card.calendari-hide-col-course [data-col="course"],
+.calendari-card.calendari-hide-col-cds [data-col="cds"],
+.calendari-card.calendari-hide-col-group [data-col="group"],
+.calendari-card.calendari-hide-col-month [data-col="month"],
+.calendari-card.calendari-hide-col-date [data-col="date"],
+.calendari-card.calendari-hide-col-open [data-col="open"],
+.calendari-card.calendari-hide-col-close [data-col="close"],
+.calendari-card.calendari-hide-col-pw [data-col="pw"],
+.calendari-card.calendari-hide-col-type [data-col="type"],
+.calendari-card.calendari-hide-col-appeal [data-col="appeal"],
+.calendari-card.calendari-hide-col-venue [data-col="venue"] {
+    display: none;
+}
