@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Calendari
  * Description: Importa i calendari accademici e visualizza calendari filtrabili tramite shortcode.
- * Version: 4.14.18
+ * Version: 4.15.0
  * Update URI: https://github.com/LatinoF/wp_calendari_unidav
  * Requires at least: 6.0
  * Requires PHP: 8.0
@@ -21,7 +21,7 @@ if (defined('CALENDARI_FILE')) {
     return;
 }
 
-define('CALENDARI_VERSION', '4.14.18');
+define('CALENDARI_VERSION', '4.15.0');
 define('CALENDARI_DB_SCHEMA_VERSION', '1.0.3');
 define('CALENDARI_DEGREE_DB_SCHEMA_VERSION', '1.0.0');
 define('CALENDARI_FILE', __FILE__);
@@ -31,6 +31,7 @@ define('CALENDARI_URL', plugin_dir_url(__FILE__));
 require_once CALENDARI_DIR . 'includes/class-calendari-db.php';
 require_once CALENDARI_DIR . 'includes/class-calendari-updater.php';
 require_once CALENDARI_DIR . 'includes/class-calendari-degree-db.php';
+require_once CALENDARI_DIR . 'includes/class-calendari-log.php';
 require_once CALENDARI_DIR . 'includes/class-calendari-importer.php';
 require_once CALENDARI_DIR . 'includes/class-calendari-degree-importer.php';
 require_once CALENDARI_DIR . 'includes/class-calendari-degree-importer.php';
@@ -43,6 +44,7 @@ require_once CALENDARI_DIR . 'includes/class-calendari-plugin.php';
 register_activation_hook(CALENDARI_FILE, static function () {
     Calendari_DB::maybe_upgrade();
     Calendari_Degree_DB::maybe_upgrade();
+    Calendari_Log::maybe_upgrade();
 });
 
 add_action('plugins_loaded', static function () {

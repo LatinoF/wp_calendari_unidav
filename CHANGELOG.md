@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.15.0 - 2026-12-16
+
+### Description
+Add an activity log with a "Registro" admin tab, filters and CSV export.
+
+### Type
+Minor
+
+### Notes
+- Logs create, edit, delete and visibility changes of exams and degree sessions, CSV/XLSX imports and database clears, with user and old/new values.
+- Entries are kept indefinitely; no IP address is stored.
+
 ## v4.14.18 - 2026-12-16
 
 ### Description

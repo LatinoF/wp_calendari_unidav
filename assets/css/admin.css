@@ -2509,3 +2509,23 @@
 .calendari-card.calendari-hide-col-venue [data-col="venue"] {
     display: none;
 }
+
+.calendari-card.calendari-hide-col-when [data-col="when"],
+.calendari-card.calendari-hide-col-user [data-col="user"],
+.calendari-card.calendari-hide-col-action [data-col="action"],
+.calendari-card.calendari-hide-col-entity [data-col="entity"],
+.calendari-card.calendari-hide-col-detail [data-col="detail"] {
+    display: none;
+}
+
+.calendari-log-table td {
+    vertical-align: top;
+}
+
+.calendari-log-table .calendari-log-detail {
+    white-space: normal;
+}
+
+.calendari-log-change {
+    color: var(--calendari-admin-muted);
+}

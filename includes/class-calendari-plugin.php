@@ -25,6 +25,7 @@ final class Calendari_Plugin {
     public function boot(): void {
         Calendari_DB::maybe_upgrade();
         Calendari_Degree_DB::maybe_upgrade();
+        Calendari_Log::maybe_upgrade();
         $shortcode = new Calendari_Shortcode($this->db, $this->degree_db);
         add_shortcode('calendari', array($shortcode, 'render'));
 
