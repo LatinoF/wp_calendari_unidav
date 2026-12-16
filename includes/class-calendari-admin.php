@@ -17,6 +17,7 @@ final class Calendari_Admin {
         add_action('admin_post_calendari_export_exams_xlsx', array($this, 'handle_export_exams_xlsx'));
         add_action('admin_post_calendari_export_degree', array($this, 'handle_export_degree'));
         add_action('admin_post_calendari_export_degree_xlsx', array($this, 'handle_export_degree_xlsx'));
+        add_action('wp_ajax_calendari_revert_log', array($this, 'handle_revert_log_ajax'));
         add_action('admin_post_calendari_export_log', array($this, 'handle_export_log'));
         add_action('wp_ajax_calendari_filter_database', array($this, 'handle_filter_ajax'));
         add_action('wp_ajax_calendari_reset_graphics', array($this, 'handle_graphics_reset_ajax'));
@@ -364,24 +365,24 @@ final class Calendari_Admin {
     private function log_exam_save(?array $old, array $new): void {
         $id = (int) ($new['id'] ?? 0);
         if (!$old) {
-            Calendari_Log::record('creato', 'appelli', $id, sprintf(__('Appello creato: %s', 'calendari'), Calendari_Log::exam_label($new)));
+            Calendari_Log::record('creato', 'appelli', $id, sprintf(__('Appello creato: %s', 'calendari'), Calendari_Log::exam_label($new)), array(), array('type' => 'create'));
             return;
         }
         $changes = Calendari_Log::diff(Calendari_Log::exam_fields(), $old, $new);
         if ($changes) {
-            Calendari_Log::record('modificato', 'appelli', $id, sprintf(__('Appello modificato: %s', 'calendari'), Calendari_Log::exam_label($new)), $changes);
+            Calendari_Log::record('modificato', 'appelli', $id, sprintf(__('Appello modificato: %s', 'calendari'), Calendari_Log::exam_label($new)), $changes, array('type' => 'edit', 'values' => array_column($changes, 'raw_old', 'key')));
         }
     }
 
     private function log_degree_save(?array $old, array $new): void {
         $id = (int) ($new['id'] ?? 0);
         if (!$old) {
-            Calendari_Log::record('creato', 'laurea', $id, sprintf(__('Sessione di laurea creata: %s', 'calendari'), Calendari_Log::degree_label($new)));
+            Calendari_Log::record('creato', 'laurea', $id, sprintf(__('Sessione di laurea creata: %s', 'calendari'), Calendari_Log::degree_label($new)), array(), array('type' => 'create'));
             return;
         }
         $changes = Calendari_Log::diff(Calendari_Log::degree_fields(), $old, $new);
         if ($changes) {
-            Calendari_Log::record('modificato', 'laurea', $id, sprintf(__('Sessione di laurea modificata: %s', 'calendari'), Calendari_Log::degree_label($new)), $changes);
+            Calendari_Log::record('modificato', 'laurea', $id, sprintf(__('Sessione di laurea modificata: %s', 'calendari'), Calendari_Log::degree_label($new)), $changes, array('type' => 'edit', 'values' => array_column($changes, 'raw_old', 'key')));
         }
     }
 
@@ -412,8 +413,8 @@ final class Calendari_Admin {
         ?>
         <div class="calendari-admin-table-wrap">
             <table class="calendari-admin-table calendari-log-table">
-                <colgroup><col data-col="when"><col data-col="user"><col data-col="action"><col data-col="entity"><col data-col="detail"></colgroup>
-                <thead><tr><th data-col="when"><?php esc_html_e('Data e ora', 'calendari'); ?></th><th data-col="user"><?php esc_html_e('Utente', 'calendari'); ?></th><th data-col="action"><?php esc_html_e('Azione', 'calendari'); ?></th><th data-col="entity"><?php esc_html_e('Elemento', 'calendari'); ?></th><th data-col="detail"><?php esc_html_e('Dettaglio', 'calendari'); ?></th></tr></thead>
+                <colgroup><col data-col="when"><col data-col="user"><col data-col="action"><col data-col="entity"><col data-col="detail"><col class="calendari-actions-column"></colgroup>
+                <thead><tr><th data-col="when"><?php esc_html_e('Data e ora', 'calendari'); ?></th><th data-col="user"><?php esc_html_e('Utente', 'calendari'); ?></th><th data-col="action"><?php esc_html_e('Azione', 'calendari'); ?></th><th data-col="entity"><?php esc_html_e('Elemento', 'calendari'); ?></th><th data-col="detail"><?php esc_html_e('Dettaglio', 'calendari'); ?></th><th class="calendari-actions-column"><?php esc_html_e('Azioni', 'calendari'); ?></th></tr></thead>
                 <tbody>
                     <?php foreach ($rows as $row) : ?>
                         <tr data-record-id="<?php echo esc_attr($row['id']); ?>">
@@ -426,6 +427,16 @@ final class Calendari_Admin {
                                 <?php foreach (Calendari_Log::changes_of($row) as $change) : ?>
                                     <br><span class="calendari-log-change"><?php echo esc_html(sprintf(__('%1$s: da %2$s a %3$s', 'calendari'), $change['field'] ?? '', $change['old'] ?? '', $change['new'] ?? '')); ?></span>
                                 <?php endforeach; ?>
+                            </td>
+                            <td class="calendari-actions-column">
+                                <?php $can_revert = !empty($row['revert_data']); $is_reverted = !empty($row['reverted_at']); ?>
+                                <?php if ($can_revert) : ?>
+                                    <div class="calendari-degree-actions">
+                                        <button type="button" class="calendari-icon-button calendari-icon-button-edit" data-log-revert data-id="<?php echo esc_attr($row['id']); ?>" <?php disabled($is_reverted); ?> aria-label="<?php echo esc_attr($is_reverted ? __('Operazione già annullata', 'calendari') : __('Annulla questa operazione', 'calendari')); ?>" title="<?php echo esc_attr($is_reverted ? __('Già annullata', 'calendari') : __('Annulla operazione', 'calendari')); ?>">
+                                            <i class="ti ti-arrow-back-up" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -490,6 +501,74 @@ final class Calendari_Admin {
             </div>
         </div>
         <?php
+    }
+
+    public function handle_revert_log_ajax(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Permessi insufficienti.', 'calendari')), 403);
+        }
+        if (!check_ajax_referer('calendari_filter_records', 'nonce', false)) {
+            wp_send_json_error(array('message' => __('Richiesta scaduta. Ricarica la pagina.', 'calendari')), 403);
+        }
+        $log_id = absint(wp_unslash($_POST['id'] ?? 0));
+        $row = $log_id ? Calendari_Log::find($log_id) : null;
+        $revert = $row ? Calendari_Log::revert_data_of($row) : array();
+        if (!$row || !$revert) {
+            wp_send_json_error(array('message' => __('Questa operazione non può essere annullata.', 'calendari')), 400);
+        }
+        if (!empty($row['reverted_at'])) {
+            wp_send_json_error(array('message' => __('Questa operazione è già stata annullata.', 'calendari')), 409);
+        }
+
+        $is_exam = 'appelli' === $row['log_entity'];
+        $db = $is_exam ? $this->db : $this->degree_db;
+        $fields = $is_exam ? Calendari_Log::exam_fields() : Calendari_Log::degree_fields();
+        $entity_id = (int) $row['entity_id'];
+        $current = $entity_id ? $db->find($entity_id) : null;
+        $type = (string) ($revert['type'] ?? '');
+        $ok = false;
+        $missing = __('Il record non esiste più, impossibile annullare.', 'calendari');
+
+        if ('edit' === $type || 'visibility' === $type) {
+            if (!$current) {
+                wp_send_json_error(array('message' => $missing), 409);
+            }
+            if ('visibility' === $type) {
+                $ok = false !== $db->set_hidden($entity_id, !empty($revert['hidden']));
+            } else {
+                $values = is_array($revert['values'] ?? null) ? $revert['values'] : array();
+                $record = Calendari_Log::snapshot($current, $fields);
+                foreach ($values as $key => $value) {
+                    if (isset($fields[$key])) {
+                        $record[$key] = (string) $value;
+                    }
+                }
+                $ok = false !== $db->update($entity_id, $record);
+            }
+        } elseif ('create' === $type) {
+            if (!$current) {
+                wp_send_json_error(array('message' => $missing), 409);
+            }
+            $ok = false !== $db->delete($entity_id);
+        } elseif ('delete' === $type) {
+            $record = is_array($revert['record'] ?? null) ? $revert['record'] : array();
+            $hidden = !empty($record['is_hidden']);
+            $saved = $is_exam ? $db->upsert($record) : $db->insert($record);
+            $ok = false !== $saved;
+            if ($ok) {
+                $restored = $is_exam ? $db->find_by_identity($record) : $db->find((int) $saved);
+                if ($restored && $hidden) {
+                    $db->set_hidden((int) $restored['id'], true);
+                }
+            }
+        }
+
+        if (!$ok) {
+            wp_send_json_error(array('message' => __('Impossibile annullare l’operazione.', 'calendari')), 500);
+        }
+        Calendari_Log::mark_reverted($log_id);
+        Calendari_Log::record('ripristino', (string) $row['log_entity'], $entity_id, sprintf(__('Annullata l’operazione del %1$s: %2$s', 'calendari'), mysql2date('d/m/Y H:i', (string) $row['created_at']), (string) $row['summary']));
+        wp_send_json_success(array('message' => __('Operazione annullata.', 'calendari')));
     }
 
     public function handle_export_log(): void {
@@ -1741,7 +1820,7 @@ final class Calendari_Admin {
         $old_record = $id ? $this->db->find($id) : null;
         if ($id && false !== $this->db->delete($id)) {
             if ($old_record) {
-                Calendari_Log::record('eliminato', 'appelli', $id, sprintf(__('Appello eliminato: %s', 'calendari'), Calendari_Log::exam_label($old_record)));
+                Calendari_Log::record('eliminato', 'appelli', $id, sprintf(__('Appello eliminato: %s', 'calendari'), Calendari_Log::exam_label($old_record)), array(), array('type' => 'delete', 'record' => Calendari_Log::snapshot($old_record, Calendari_Log::exam_fields())));
             }
             $this->redirect_with_notice(array('messages' => array(__('Record calendario eliminato.', 'calendari'))), array('tab' => 'database_esami'));
         }
@@ -1760,7 +1839,7 @@ final class Calendari_Admin {
         $record = $this->db->find($id);
         $hidden = '1' === (string) $requested_state;
         if ($record && false !== $this->db->set_hidden($id, $hidden)) {
-            Calendari_Log::record('visibilita', 'appelli', $id, sprintf($hidden ? __('Appello nascosto dai calendari pubblici: %s', 'calendari') : __('Appello reso visibile nei calendari pubblici: %s', 'calendari'), Calendari_Log::exam_label($record)));
+            Calendari_Log::record('visibilita', 'appelli', $id, sprintf($hidden ? __('Appello nascosto dai calendari pubblici: %s', 'calendari') : __('Appello reso visibile nei calendari pubblici: %s', 'calendari'), Calendari_Log::exam_label($record)), array(), array('type' => 'visibility', 'hidden' => $hidden ? 0 : 1));
             $message = $hidden ? __('Appello nascosto dai calendari pubblici.', 'calendari') : __('Appello ripristinato nei calendari pubblici.', 'calendari');
             $this->redirect_with_notice(array('messages' => array($message)), array('tab' => 'database_esami'));
         }
@@ -1824,7 +1903,7 @@ final class Calendari_Admin {
         $old_record = $id ? $this->degree_db->find($id) : null;
         if ($id && false !== $this->degree_db->delete($id)) {
             if ($old_record) {
-                Calendari_Log::record('eliminato', 'laurea', $id, sprintf(__('Sessione di laurea eliminata: %s', 'calendari'), Calendari_Log::degree_label($old_record)));
+                Calendari_Log::record('eliminato', 'laurea', $id, sprintf(__('Sessione di laurea eliminata: %s', 'calendari'), Calendari_Log::degree_label($old_record)), array(), array('type' => 'delete', 'record' => Calendari_Log::snapshot($old_record, Calendari_Log::degree_fields())));
             }
             $this->redirect_with_notice(array('messages' => array(__('Sessione di laurea eliminata.', 'calendari'))), array('tab' => 'database_laurea'));
         }
@@ -1843,7 +1922,7 @@ final class Calendari_Admin {
         $record = $this->degree_db->find($id);
         $hidden = '1' === (string) $requested_state;
         if ($record && false !== $this->degree_db->set_hidden($id, $hidden)) {
-            Calendari_Log::record('visibilita', 'laurea', $id, sprintf($hidden ? __('Sessione di laurea nascosta dai calendari pubblici: %s', 'calendari') : __('Sessione di laurea resa visibile nei calendari pubblici: %s', 'calendari'), Calendari_Log::degree_label($record)));
+            Calendari_Log::record('visibilita', 'laurea', $id, sprintf($hidden ? __('Sessione di laurea nascosta dai calendari pubblici: %s', 'calendari') : __('Sessione di laurea resa visibile nei calendari pubblici: %s', 'calendari'), Calendari_Log::degree_label($record)), array(), array('type' => 'visibility', 'hidden' => $hidden ? 0 : 1));
             $message = $hidden ? __('Sessione di laurea nascosta dai calendari pubblici.', 'calendari') : __('Sessione di laurea ripristinata nei calendari pubblici.', 'calendari');
             $this->redirect_with_notice(array('messages' => array($message)), array('tab' => 'database_laurea'));
         }

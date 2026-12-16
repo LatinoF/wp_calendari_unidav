@@ -3,7 +3,7 @@
 defined('ABSPATH') || exit;
 
 final class Calendari_Log {
-    public const SCHEMA_VERSION = '1.0.0';
+    public const SCHEMA_VERSION = '1.1.0';
 
     public static function table(): string {
         global $wpdb;
@@ -28,6 +28,8 @@ final class Calendari_Log {
             entity_id bigint(20) unsigned NOT NULL DEFAULT 0,
             summary text NOT NULL,
             changes longtext NULL,
+            revert_data longtext NULL,
+            reverted_at datetime NULL,
             PRIMARY KEY  (id),
             KEY created_at (created_at),
             KEY entity_lookup (log_entity, entity_id),
@@ -52,6 +54,7 @@ final class Calendari_Log {
             'visibilita' => __('Visibilità', 'calendari'),
             'importazione' => __('Importazione', 'calendari'),
             'esportazione' => __('Esportazione', 'calendari'),
+            'ripristino' => __('Ripristino', 'calendari'),
             'svuotamento' => __('Svuotamento', 'calendari'),
         );
     }
@@ -69,7 +72,7 @@ final class Calendari_Log {
      *
      * @param array<int, array{field: string, old: string, new: string}> $changes
      */
-    public static function record(string $action, string $entity, int $entity_id, string $summary, array $changes = array()): void {
+    public static function record(string $action, string $entity, int $entity_id, string $summary, array $changes = array(), array $revert = array()): int {
         global $wpdb;
 
         $user = wp_get_current_user();
@@ -85,9 +88,43 @@ final class Calendari_Log {
                 'entity_id' => max(0, $entity_id),
                 'summary' => $summary,
                 'changes' => $changes ? wp_json_encode($changes, JSON_UNESCAPED_UNICODE) : null,
+                'revert_data' => $revert ? wp_json_encode($revert, JSON_UNESCAPED_UNICODE) : null,
             ),
-            array('%s', '%d', '%s', '%s', '%s', '%d', '%s', '%s')
+            array('%s', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s')
         );
+
+        return (int) $wpdb->insert_id;
+    }
+
+    public static function find(int $id): ?array {
+        global $wpdb;
+
+        $table = self::table();
+        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $id), ARRAY_A);
+
+        return $row ?: null;
+    }
+
+    public static function mark_reverted(int $id): void {
+        global $wpdb;
+
+        $wpdb->update(self::table(), array('reverted_at' => current_time('mysql')), array('id' => $id), array('%s'), array('%d'));
+    }
+
+    public static function revert_data_of(array $row): array {
+        $decoded = empty($row['revert_data']) ? array() : json_decode((string) $row['revert_data'], true);
+
+        return is_array($decoded) ? $decoded : array();
+    }
+
+    public static function snapshot(array $record, array $fields): array {
+        $snapshot = array();
+        foreach (array_keys($fields) as $key) {
+            $snapshot[$key] = is_scalar($record[$key] ?? null) ? (string) $record[$key] : '';
+        }
+        $snapshot['is_hidden'] = !empty($record['is_hidden']) ? 1 : 0;
+
+        return $snapshot;
     }
 
     public static function exam_label(array $record): string {
@@ -156,6 +193,8 @@ final class Calendari_Log {
                 continue;
             }
             $changes[] = array(
+                'key' => $key,
+                'raw_old' => $before,
                 'field' => $label,
                 'old' => self::display($key, $before),
                 'new' => self::display($key, $after),

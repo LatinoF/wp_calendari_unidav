@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.15.2 - 2026-12-16
+
+### Description
+Add a revert button next to activity log entries to undo edits, creations, deletions and visibility changes.
+
+### Type
+Patch
+
+### Notes
+- Reverting restores the previous values, deletes a created record or recreates a deleted one; each entry can be reverted once.
+- Every revert is logged as a new "Ripristino" entry. Imports, exports and database clears cannot be reverted.
+- The log table gains revert_data and reverted_at columns (schema 1.1.0).
+
 ## v4.15.1 - 2026-12-16
 
 ### Description

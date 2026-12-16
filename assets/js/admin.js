@@ -2650,3 +2650,39 @@
         apply();
     });
 }());
+
+(function () {
+    'use strict';
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest ? event.target.closest('[data-log-revert]') : null;
+        var settings = window.CalendariAdmin || {};
+        if (!button || button.disabled || !settings.ajaxUrl || !settings.filterNonce) {
+            return;
+        }
+        if (!window.confirm('Annullare questa operazione? Il record verrà riportato allo stato precedente.')) {
+            return;
+        }
+        button.disabled = true;
+        var payload = new URLSearchParams();
+        payload.set('action', 'calendari_revert_log');
+        payload.set('nonce', settings.filterNonce);
+        payload.set('id', button.getAttribute('data-id') || '');
+        fetch(settings.ajaxUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: payload.toString(),
+        }).then(function (response) {
+            return response.json().then(function (data) {
+                if (!response.ok || !data.success) {
+                    throw new Error(data && data.data && data.data.message ? data.data.message : 'Impossibile annullare l’operazione.');
+                }
+                window.location.reload();
+            });
+        }).catch(function (error) {
+            button.disabled = false;
+            window.alert(error.message);
+        });
+    });
+}());
