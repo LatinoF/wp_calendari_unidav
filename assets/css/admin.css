@@ -2432,19 +2432,24 @@
     display: none;
 }
 
-.calendari-admin .calendari-column-view-panel .calendari-select-option {
+.calendari-admin .calendari-column-view-panel .calendari-column-view-option {
     align-items: center;
     display: flex;
-    gap: .55rem;
+    gap: .6rem;
 }
 
-.calendari-admin .calendari-column-view-panel .calendari-select-option:has(input:checked) {
-    color: var(--calendari-admin-deep);
+.calendari-column-view-option .ti {
+    color: var(--calendari-admin-accent);
+    flex: 0 0 auto;
+    font-size: 1rem;
 }
 
-.calendari-column-view-panel input[type=checkbox] {
-    accent-color: var(--calendari-admin-accent);
-    margin: 0;
+.calendari-column-view-option[aria-checked=false] {
+    color: var(--calendari-admin-muted);
+}
+
+.calendari-column-view-option[aria-checked=false] .ti {
+    color: var(--calendari-admin-muted);
 }
 
 .calendari-column-view-title {
@@ -2456,9 +2461,15 @@
     text-transform: uppercase;
 }
 
-.calendari-column-view-reset {
+.calendari-admin .calendari-column-view-reset {
+    background: transparent;
+    border: 0;
+    color: var(--calendari-admin-accent);
+    cursor: pointer;
     justify-self: start;
-    margin: .3rem .65rem .25rem !important;
+    margin: .3rem .65rem .25rem;
+    padding: 0;
+    text-decoration: underline;
 }
 
 .calendari-card.calendari-hide-col-aa [data-col="aa"],

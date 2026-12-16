@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.14.14 - 2026-12-16
+
+### Description
+Use an eye icon and dropdown-style menu for column visibility, and add it to the degree-sessions database view.
+
+### Type
+Patch
+
+### Notes
+- Column menu items are now eye/eye-off toggles instead of checkboxes.
+- The Vista button is available in both the exam and degree-session databases, each remembering its own choice.
+
 ## v4.14.13 - 2026-12-16
 
 ### Description

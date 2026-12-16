@@ -2567,42 +2567,44 @@
 (function () {
     'use strict';
 
-    var STORAGE_KEY = 'calendariExamHiddenColumns';
-
-    function loadHidden() {
-        try {
-            var parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            return [];
-        }
-    }
-
-    function saveHidden(hidden) {
-        try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(hidden));
-        } catch (error) {
-            // Storage unavailable: the choice applies to this page only.
-        }
-    }
-
     document.querySelectorAll('[data-column-view]').forEach(function (view) {
         var card = view.closest('.calendari-card');
         var toggle = view.querySelector('[data-column-view-toggle]');
         var panel = view.querySelector('[data-column-view-panel]');
-        var boxes = Array.prototype.slice.call(view.querySelectorAll('[data-column-toggle]'));
-        view.addEventListener('change', function (event) { event.stopPropagation(); });
-        var hidden = loadHidden();
+        var options = Array.prototype.slice.call(view.querySelectorAll('[data-column-toggle]'));
+        var storageKey = 'calendariHiddenColumns:' + (view.getAttribute('data-storage-key') || 'default');
+        var hidden = [];
 
         if (!card || !toggle || !panel) {
             return;
         }
 
+        try {
+            var parsed = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+            hidden = Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            hidden = [];
+        }
+
+        function save() {
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify(hidden));
+            } catch (error) {
+                // Storage unavailable: the choice applies to this page only.
+            }
+        }
+
         function apply() {
-            boxes.forEach(function (box) {
-                var isHidden = hidden.indexOf(box.value) !== -1;
-                box.checked = !isHidden;
-                card.classList.toggle('calendari-hide-col-' + box.value, isHidden);
+            options.forEach(function (option) {
+                var key = option.getAttribute('data-column-toggle');
+                var isHidden = hidden.indexOf(key) !== -1;
+                var icon = option.querySelector('.ti');
+                option.setAttribute('aria-checked', isHidden ? 'false' : 'true');
+                if (icon) {
+                    icon.classList.toggle('ti-eye', !isHidden);
+                    icon.classList.toggle('ti-eye-off', isHidden);
+                }
+                card.classList.toggle('calendari-hide-col-' + key, isHidden);
             });
         }
 
@@ -2611,10 +2613,16 @@
             toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
 
-        boxes.forEach(function (box) {
-            box.addEventListener('change', function () {
-                hidden = boxes.filter(function (item) { return !item.checked; }).map(function (item) { return item.value; });
-                saveHidden(hidden);
+        options.forEach(function (option) {
+            option.addEventListener('click', function () {
+                var key = option.getAttribute('data-column-toggle');
+                var index = hidden.indexOf(key);
+                if (index === -1) {
+                    hidden.push(key);
+                } else {
+                    hidden.splice(index, 1);
+                }
+                save();
                 apply();
             });
         });
@@ -2623,7 +2631,7 @@
         if (reset) {
             reset.addEventListener('click', function () {
                 hidden = [];
-                saveHidden(hidden);
+                save();
                 apply();
             });
         }

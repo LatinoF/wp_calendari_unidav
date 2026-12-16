@@ -732,6 +732,7 @@ final class Calendari_Admin {
                 <button type="button" class="button calendari-icon-button calendari-filter-submit" data-clear-filters aria-label="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" title="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" <?php disabled(!$has_filters); ?>>
                     <i class="ti ti-filter-x" aria-hidden="true"></i>
                 </button>
+                <?php $this->render_column_view('degree', array('aa' => 'AA_ID', 'month' => __('Mese', 'calendari'), 'date' => 'DATA', 'venue' => 'SEDE')); ?>
                 <span class="screen-reader-text" data-filter-status role="status" aria-live="polite"></span>
             </form>
             <?php if ($notice) : ?>
@@ -782,20 +783,40 @@ final class Calendari_Admin {
         <?php
     }
 
+    private function render_column_view(string $storage_key, array $columns): void {
+        ?>
+        <div class="calendari-column-view" data-column-view data-storage-key="<?php echo esc_attr($storage_key); ?>">
+            <button type="button" class="button calendari-icon-button calendari-filter-submit calendari-column-view-button" data-column-view-toggle aria-expanded="false" aria-haspopup="true" aria-label="<?php esc_attr_e('Vista: scegli le colonne visibili', 'calendari'); ?>" title="<?php esc_attr_e('Vista', 'calendari'); ?>">
+                <i class="ti ti-eye" aria-hidden="true"></i>
+            </button>
+            <div class="calendari-column-view-panel" data-column-view-panel hidden>
+                <p class="calendari-column-view-title"><?php esc_html_e('Colonne visibili', 'calendari'); ?></p>
+                <?php foreach ($columns as $key => $label) : ?>
+                    <button type="button" class="calendari-select-option calendari-column-view-option" role="menuitemcheckbox" aria-checked="true" data-column-toggle="<?php echo esc_attr($key); ?>">
+                        <i class="ti ti-eye" aria-hidden="true"></i>
+                        <span><?php echo esc_html($label); ?></span>
+                    </button>
+                <?php endforeach; ?>
+                <button type="button" class="calendari-column-view-reset" data-column-view-reset><?php esc_html_e('Mostra tutte', 'calendari'); ?></button>
+            </div>
+        </div>
+        <?php
+    }
+
     private function render_degree_session_results(array $records, int $total, int $page, array $filters): void {
         ?>
         <div class="calendari-admin-table-wrap">
             <table class="calendari-admin-table calendari-degree-table">
-                <colgroup><col><col><col><col><col class="calendari-actions-column"></colgroup>
-                <thead><tr><th>AA_ID</th><th><?php esc_html_e('Mese', 'calendari'); ?></th><th>DATA</th><th>SEDE</th><th class="calendari-actions-column"><?php esc_html_e('Azioni', 'calendari'); ?></th></tr></thead>
+                <colgroup><col data-col="aa"><col data-col="month"><col data-col="date"><col data-col="venue"><col class="calendari-actions-column"></colgroup>
+                <thead><tr><th data-col="aa">AA_ID</th><th data-col="month"><?php esc_html_e('Mese', 'calendari'); ?></th><th data-col="date">DATA</th><th data-col="venue">SEDE</th><th class="calendari-actions-column"><?php esc_html_e('Azioni', 'calendari'); ?></th></tr></thead>
                 <tbody>
                     <?php foreach ($records as $record) : ?>
                         <?php $is_hidden = !empty($record['is_hidden']); ?>
                         <tr data-record-id="<?php echo esc_attr($record['id']); ?>" data-sort-date="<?php echo esc_attr($record['data']); ?>" class="<?php echo $is_hidden ? 'calendari-record-hidden' : ''; ?>">
-                            <td><?php echo esc_html(Calendari_Format::academic_year_label((string) $record['aa_id'])); ?></td>
-                            <td><?php echo esc_html(Calendari_Format::month_name_with_year((string) $record['data'])); ?></td>
-                            <td><?php echo esc_html(Calendari_Format::format_date($record['data'])); ?></td>
-                            <td><?php echo esc_html($record['sede']); ?></td>
+                            <td data-col="aa"><?php echo esc_html(Calendari_Format::academic_year_label((string) $record['aa_id'])); ?></td>
+                            <td data-col="month"><?php echo esc_html(Calendari_Format::month_name_with_year((string) $record['data'])); ?></td>
+                            <td data-col="date"><?php echo esc_html(Calendari_Format::format_date($record['data'])); ?></td>
+                            <td data-col="venue"><?php echo esc_html($record['sede']); ?></td>
                             <td class="calendari-actions-column">
                                 <div class="calendari-degree-actions">
                                     <form method="post" class="calendari-action-form">
@@ -1807,27 +1828,7 @@ final class Calendari_Admin {
                 <button type="button" class="button calendari-icon-button calendari-filter-submit" data-clear-filters aria-label="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" title="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" <?php disabled(!$has_filters); ?>>
                     <i class="ti ti-filter-x" aria-hidden="true"></i>
                 </button>
-                <div class="calendari-column-view" data-column-view>
-                    <button type="button" class="button calendari-icon-button calendari-filter-submit calendari-column-view-button" data-column-view-toggle aria-expanded="false" aria-haspopup="true" aria-label="<?php esc_attr_e('Vista: scegli le colonne visibili', 'calendari'); ?>" title="<?php esc_attr_e('Vista', 'calendari'); ?>">
-                        <i class="ti ti-columns" aria-hidden="true"></i>
-                    </button>
-                    <div class="calendari-column-view-panel" data-column-view-panel hidden>
-                        <p class="calendari-column-view-title"><?php esc_html_e('Colonne visibili', 'calendari'); ?></p>
-                        <label class="calendari-select-option"><input type="checkbox" value="aa" data-column-toggle checked><span>AA_ID</span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="course" data-column-toggle checked><span><?php esc_html_e('Tipo corso', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="cds" data-column-toggle checked><span>CDS_IDS</span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="group" data-column-toggle checked><span><?php esc_html_e('Gruppo', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="month" data-column-toggle checked><span><?php esc_html_e('Mese', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="date" data-column-toggle checked><span><?php esc_html_e('Data esame', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="open" data-column-toggle checked><span><?php esc_html_e('Apertura prenotazioni', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="close" data-column-toggle checked><span><?php esc_html_e('Chiusura prenotazioni', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="pw" data-column-toggle checked><span><?php esc_html_e('Termine consegna PW', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="type" data-column-toggle checked><span><?php esc_html_e('Tipo prova', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="appeal" data-column-toggle checked><span><?php esc_html_e('Tipo appello', 'calendari'); ?></span></label>
-                        <label class="calendari-select-option"><input type="checkbox" value="venue" data-column-toggle checked><span><?php esc_html_e('Sede', 'calendari'); ?></span></label>
-                        <button type="button" class="button-link calendari-column-view-reset" data-column-view-reset><?php esc_html_e('Mostra tutte', 'calendari'); ?></button>
-                    </div>
-                </div>
+                <?php $this->render_column_view('exam', array('aa' => 'AA_ID', 'course' => __('Tipo corso', 'calendari'), 'cds' => 'CDS_IDS', 'group' => __('Gruppo', 'calendari'), 'month' => __('Mese', 'calendari'), 'date' => __('Data esame', 'calendari'), 'open' => __('Apertura prenotazioni', 'calendari'), 'close' => __('Chiusura prenotazioni', 'calendari'), 'pw' => __('Termine consegna PW', 'calendari'), 'type' => __('Tipo prova', 'calendari'), 'appeal' => __('Tipo appello', 'calendari'), 'venue' => __('Sede', 'calendari'))); ?>
                 <span class="screen-reader-text" data-filter-status role="status" aria-live="polite"></span>
             </form>
             <?php if ($notice) : ?>
