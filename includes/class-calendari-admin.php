@@ -1844,7 +1844,7 @@ final class Calendari_Admin {
                 <button type="button" class="button calendari-icon-button calendari-filter-submit" data-clear-filters aria-label="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" title="<?php esc_attr_e('Cancella filtri', 'calendari'); ?>" <?php disabled(!$has_filters); ?>>
                     <i class="ti ti-filter-x" aria-hidden="true"></i>
                 </button>
-                <?php $this->render_column_view('exam', array('aa' => 'AA_ID', 'course' => __('Tipo corso', 'calendari'), 'cds' => 'CDS_IDS', 'group' => __('Gruppo', 'calendari'), 'month' => __('Mese', 'calendari'), 'date' => __('Data esame', 'calendari'), 'open' => __('Apertura prenotazioni', 'calendari'), 'close' => __('Chiusura prenotazioni', 'calendari'), 'pw' => __('Termine consegna PW', 'calendari'), 'type' => __('Tipo prova', 'calendari'), 'appeal' => __('Tipo appello', 'calendari'), 'venue' => __('Sede', 'calendari'))); ?>
+                <?php $this->render_column_view('exam', array('aa' => 'AA_ID', 'course' => __('Tipo corso', 'calendari'), 'cds' => 'CDS_IDS', 'group' => __('Gruppo', 'calendari'), 'month' => __('Mese', 'calendari'), 'open' => __('Apertura prenotazioni', 'calendari'), 'close' => __('Chiusura prenotazioni', 'calendari'), 'date' => __('Data esame', 'calendari'), 'pw' => __('Termine consegna PW', 'calendari'), 'type' => __('Tipo prova', 'calendari'), 'appeal' => __('Tipo appello', 'calendari'), 'venue' => __('Sede', 'calendari'))); ?>
                 <span class="screen-reader-text" data-filter-status role="status" aria-live="polite"></span>
             </form>
             <?php if ($notice) : ?>
@@ -1919,8 +1919,8 @@ final class Calendari_Admin {
         ?>
         <div class="calendari-admin-table-wrap">
             <table class="calendari-admin-table">
-                <colgroup><col data-col="aa"><col data-col="course"><col class="calendari-course-codes-column" data-col="cds"><col data-col="group"><col data-col="month"><col data-col="date"><col data-col="open"><col data-col="close"><col data-col="pw"><col data-col="type"><col data-col="appeal"><col data-col="venue"><col class="calendari-actions-column"></colgroup>
-                <thead><tr><th data-col="aa">AA_ID</th><th data-col="course"><?php esc_html_e('Tipo corso', 'calendari'); ?></th><th data-col="cds">CDS_IDS</th><th data-col="group"><?php esc_html_e('Gruppo', 'calendari'); ?></th><th data-col="month"><?php esc_html_e('Mese', 'calendari'); ?></th><th data-col="date"><?php esc_html_e('Data esame', 'calendari'); ?></th><th data-col="open"><?php esc_html_e('Apertura prenotazioni', 'calendari'); ?></th><th data-col="close"><?php esc_html_e('Chiusura prenotazioni', 'calendari'); ?></th><th data-col="pw"><?php esc_html_e('Termine consegna PW', 'calendari'); ?></th><th data-col="type"><?php esc_html_e('Tipo prova', 'calendari'); ?></th><th data-col="appeal"><?php esc_html_e('Tipo appello', 'calendari'); ?></th><th data-col="venue"><?php esc_html_e('Sede', 'calendari'); ?></th><th class="calendari-actions-column"><?php esc_html_e('Azioni', 'calendari'); ?></th></tr></thead>
+                <colgroup><col data-col="aa"><col data-col="course"><col class="calendari-course-codes-column" data-col="cds"><col data-col="group"><col data-col="month"><col data-col="open"><col data-col="close"><col data-col="date"><col data-col="pw"><col data-col="type"><col data-col="appeal"><col data-col="venue"><col class="calendari-actions-column"></colgroup>
+                <thead><tr><th data-col="aa">AA_ID</th><th data-col="course"><?php esc_html_e('Tipo corso', 'calendari'); ?></th><th data-col="cds">CDS_IDS</th><th data-col="group"><?php esc_html_e('Gruppo', 'calendari'); ?></th><th data-col="month"><?php esc_html_e('Mese', 'calendari'); ?></th><th data-col="open"><?php esc_html_e('Apertura prenotazioni', 'calendari'); ?></th><th data-col="close"><?php esc_html_e('Chiusura prenotazioni', 'calendari'); ?></th><th data-col="date"><?php esc_html_e('Data esame', 'calendari'); ?></th><th data-col="pw"><?php esc_html_e('Termine consegna PW', 'calendari'); ?></th><th data-col="type"><?php esc_html_e('Tipo prova', 'calendari'); ?></th><th data-col="appeal"><?php esc_html_e('Tipo appello', 'calendari'); ?></th><th data-col="venue"><?php esc_html_e('Sede', 'calendari'); ?></th><th class="calendari-actions-column"><?php esc_html_e('Azioni', 'calendari'); ?></th></tr></thead>
                 <tbody>
                     <?php foreach ($records as $record) : ?>
                         <?php $is_hidden = !empty($record['is_hidden']); ?>
@@ -1937,9 +1937,9 @@ final class Calendari_Admin {
                             </td>
                             <td data-col="group"><?php echo esc_html($record['gruppo'] ?? ''); ?></td>
                             <td data-col="month"><?php echo esc_html(Calendari_Format::month_name_with_year((string) $record['data_esami'])); ?></td>
-                            <td data-col="date"><?php echo esc_html(Calendari_Format::format_date($record['data_esami'])); ?></td>
                             <td data-col="open"><?php echo !empty($record['data_apertura_prenotazioni']) ? esc_html(Calendari_Format::format_date($record['data_apertura_prenotazioni'])) : '—'; ?></td>
                             <td data-col="close"><?php echo !empty($record['data_chiusura_prenotazioni']) ? esc_html(Calendari_Format::format_date($record['data_chiusura_prenotazioni'])) : '—'; ?></td>
+                            <td data-col="date"><?php echo esc_html(Calendari_Format::format_date($record['data_esami'])); ?></td>
                             <td data-col="pw"><?php echo !empty($record['data_termine_pw']) ? esc_html(Calendari_Format::format_date($record['data_termine_pw'])) : '—'; ?></td>
                             <td data-col="type"><?php echo esc_html($record['tipo_prova'] ?? ''); ?></td>
                             <td data-col="appeal"><?php echo esc_html($record['tipo_appello'] ?? 'Ordinario'); ?></td>

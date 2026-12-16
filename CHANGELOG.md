@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.14.18 - 2026-12-16
+
+### Description
+Move the exam date column after the booking closing date in the exam database view.
+
+### Type
+Patch
+
+### Notes
+- Column order is now Mese, Apertura prenotazioni, Chiusura prenotazioni, Data esame; the Vista menu follows the same order.
+
 ## v4.14.17 - 2026-12-16
 
 ### Description
