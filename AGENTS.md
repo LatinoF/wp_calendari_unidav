@@ -61,3 +61,7 @@ After v4.8.2 was installed and activated at the canonical path, WordPress still 
 ## Italian changelog for the plugin details window
 
 `CHANGELOG-IT.md` feeds the "View details" changelog tab (see `Calendari_Updater::provide_plugin_information`). Every release must add an Italian entry at the top, using the same format as the existing entries, in addition to the English `CHANGELOG.md` entry.
+
+## Project context file
+
+Read `../PROJECT-CONTEXT.md` at the start of a session and after any context compaction. It describes the plugin, the language rules (Italian GUI and changelog) and the mandatory release routine.
