@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.17.0 - 17/12/2026
+
+**Tipo:** Minore
+
+Nuovo shortcode launcher [calendari_aa] che mostra un anno accademico come fisarmonica di sezioni e card con i link ai calendari, con un generatore nella scheda Shortcode.
+
+- Le card possono collegarsi al database degli appelli d'esame (per tipo di corso), al database delle sessioni di laurea, a un link o PDF qualsiasi (anche in una nuova scheda) oppure risultare non disponibili. Le card del database mostrano "Ultimo aggiornamento" in base alla modifica più recente dei record visibili, nel formato data impostato in Formato, e diventano "Presto disponibile" finché il calendario non ha record. Le card collegate al database sono disponibili dall'A.A. 2026/2027.
+- Il badge "Corrente" e l'apertura iniziale vanno all'ultimo anno accademico presente nel database già iniziato (l'A.A. va dal 1° agosto al 31 luglio). Un anno solo in anteprima non diventa mai corrente.
+- Colori, font e raggio seguono la scheda Formato; le card non disponibili mantengono lo stile in grigio. Le icone sono SVG incorporate, senza richieste esterne.
+- L'attributo cards usa blocchi separati da "||" con campi separati da "§".
+
 ## v4.16.7 - 17/12/2026
 
 **Tipo:** Patch

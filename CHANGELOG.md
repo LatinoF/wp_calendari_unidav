@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.17.0 - 2026-12-17
+
+### Description
+New launcher shortcode [calendari_aa] that shows an academic year as an accordion of sections and cards linking to calendars, with a builder in the Shortcode tab.
+
+### Type
+Minor
+
+### Notes
+- Cards can link to the exam database (by course type), to the degree sessions database, to any link or PDF (optionally in a new tab), or be shown as not available. Database cards show "Ultimo aggiornamento" from the most recent change to the visible records, in the date format set in Formato, and turn into "Presto disponibile" while the calendar has no records. Database cards are available from A.A. 2026/2027.
+- The "Corrente" badge and the open state go to the latest academic year in the database that has already started (A.A. runs 1 August - 31 July). A year that is only previewed never becomes current.
+- Colors, font and radius follow the Formato tab; disabled cards keep the greyed-out style. Icons are inline SVG, with no external requests.
+- The cards attribute uses blocks separated by "||" with fields separated by "§".
+
 ## v4.16.7 - 2026-12-17
 
 ### Description

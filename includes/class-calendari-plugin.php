@@ -28,6 +28,8 @@ final class Calendari_Plugin {
         Calendari_Log::maybe_upgrade();
         $shortcode = new Calendari_Shortcode($this->db, $this->degree_db);
         add_shortcode('calendari', array($shortcode, 'render'));
+        $launcher = new Calendari_Launcher($shortcode, $this->db, $this->degree_db);
+        add_shortcode('calendari_aa', array($launcher, 'render'));
 
         if (is_admin()) {
             new Calendari_Admin($this->db, $this->degree_db);

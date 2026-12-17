@@ -1170,6 +1170,175 @@ final class Calendari_Admin {
             </div>
         <?php endif; ?>
         <?php
+        $this->render_launcher_builder();
+    }
+
+    /**
+     * Cards sent by the launcher builder, cleaned and limited to what the launcher can render.
+     */
+    private function sanitize_launcher_cards(mixed $raw): array {
+        $data = is_string($raw) ? json_decode($raw, true) : null;
+        $cards = array();
+        if (!is_array($data)) {
+            return $cards;
+        }
+        $types = Calendari_Launcher::card_types();
+        $icons = Calendari_Launcher::icons();
+        $courses = Calendari_Format::course_type_labels();
+        foreach (array_slice($data, 0, 60) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $type = isset($item['type']) && is_string($item['type']) ? $item['type'] : '';
+            if (!isset($types[$type])) {
+                continue;
+            }
+            $icon = isset($item['icon']) && is_string($item['icon']) ? $item['icon'] : '';
+            $param = isset($item['param']) && is_string($item['param']) ? trim(sanitize_text_field($item['param'])) : '';
+            if ('esami' === $type) {
+                $param = Calendari_Format::normalize_course_type($param);
+                $param = isset($courses[$param]) ? $param : '';
+            } elseif ('link' === $type) {
+                $param = 'blank' === $param ? 'blank' : '';
+            } else {
+                $param = '';
+            }
+            $text = static function (string $key) use ($item): string {
+                return isset($item[$key]) && is_string($item[$key]) ? mb_substr(trim(sanitize_text_field($item[$key])), 0, 160) : '';
+            };
+            $cards[] = array(
+                'type' => $type,
+                'section' => $text('section'),
+                'icon' => isset($icons[$icon]) ? $icon : 'calendar',
+                'title' => $text('title'),
+                'title2' => $text('title2'),
+                'url' => 'disabled' === $type ? '' : (isset($item['url']) && is_string($item['url']) ? esc_url_raw(trim($item['url'])) : ''),
+                'param' => $param,
+                'note' => 'esami' === $type || 'laurea' === $type ? '' : $text('note'),
+            );
+        }
+
+        return $cards;
+    }
+
+    private function render_launcher_builder(): void {
+        $today_year = Calendari_Launcher::academic_year_of_today();
+        $years = array();
+        for ($year = $today_year + 1; $year >= 2022; $year--) {
+            $years[] = (string) $year;
+        }
+        foreach (array_merge($this->db->distinct_aa_ids(), $this->degree_db->distinct_aa_ids()) as $db_year) {
+            $db_year = Calendari_Format::normalize_academic_year_id((string) $db_year);
+            if (preg_match('/^\d{4}$/', $db_year) && !in_array($db_year, $years, true)) {
+                $years[] = $db_year;
+            }
+        }
+        rsort($years, SORT_STRING);
+        $aa_id = Calendari_Format::normalize_academic_year_id(sanitize_text_field(wp_unslash($_GET['launcher_aa'] ?? '')));
+        if (!in_array($aa_id, $years, true)) {
+            $aa_id = '';
+        }
+        $cards = $this->sanitize_launcher_cards(wp_unslash($_GET['launcher_cards'] ?? ''));
+        $preview_requested = '1' === (string) ($_GET['launcher_preview'] ?? '');
+        $message = '';
+        if ($preview_requested) {
+            if ('' === $aa_id) {
+                $message = 'Seleziona un anno accademico per generare l’anteprima.';
+            } elseif (!$cards) {
+                $message = 'Aggiungi almeno una card per generare l’anteprima.';
+            } else {
+                foreach ($cards as $card) {
+                    if ('' === $card['title']) {
+                        $message = 'Ogni card deve avere un titolo.';
+                    } elseif ('disabled' !== $card['type'] && '' === $card['url']) {
+                        $message = 'Le card con link e quelle collegate al database richiedono un indirizzo.';
+                    } elseif ('esami' === $card['type'] && '' === $card['param']) {
+                        $message = 'Le card collegate al database degli esami richiedono un tipo di corso.';
+                    } elseif (in_array($card['type'], array('esami', 'laurea'), true) && (int) $aa_id < Calendari_Launcher::DATABASE_MIN_YEAR) {
+                        $message = 'Le card collegate al database sono disponibili dall’anno accademico 2026/2027.';
+                    }
+                    if ('' !== $message) {
+                        break;
+                    }
+                }
+            }
+        }
+        $shortcode = '';
+        if ($preview_requested && '' === $message) {
+            $shortcode = '[calendari_aa anno="' . $aa_id . '" cards="' . Calendari_Launcher::encode_cards($cards) . '"]';
+        }
+        $course_options = array();
+        foreach (Calendari_Format::course_type_labels() as $code => $label) {
+            $course_options[] = array('value' => $code, 'label' => $label);
+        }
+        $icon_options = array();
+        foreach (Calendari_Launcher::icons() as $name => $icon) {
+            $icon_options[] = array('value' => $name, 'label' => $icon[0]);
+        }
+        $type_options = array();
+        foreach (Calendari_Launcher::card_types() as $value => $label) {
+            $type_options[] = array('value' => $value, 'label' => $label);
+        }
+        $config = array(
+            'dbMinYear' => Calendari_Launcher::DATABASE_MIN_YEAR,
+            'types' => $type_options,
+            'icons' => $icon_options,
+            'courses' => $course_options,
+            'sections' => array('Corsi di Laurea', 'Corsi Post Lauream e Corsi Online'),
+        );
+        ?>
+        <div class="calendari-card calendari-builder-card calendari-launcher-builder-card">
+            <div class="calendari-section-heading">
+                <h2><?php esc_html_e('Crea il launcher dei calendari', 'calendari'); ?></h2>
+                <p><?php esc_html_e('Scegli l’anno accademico e definisci le card con i link ai calendari. Le card collegate al database mostrano la data di ultimo aggiornamento.', 'calendari'); ?></p>
+            </div>
+            <form method="get" id="calendari-launcher-builder-form" class="calendari-builder-form calendari-launcher-builder-form" data-config="<?php echo esc_attr(wp_json_encode($config)); ?>">
+                <input type="hidden" name="page" value="calendari">
+                <input type="hidden" name="tab" value="shortcode">
+                <input type="hidden" name="launcher_preview" value="1">
+                <input type="hidden" name="launcher_cards" value="<?php echo esc_attr(wp_json_encode($cards)); ?>">
+                <label class="calendari-launcher-year-field"><span><?php esc_html_e('Anno accademico', 'calendari'); ?></span><select name="launcher_aa">
+                    <option value=""><?php esc_html_e('Seleziona un anno accademico', 'calendari'); ?></option>
+                    <?php foreach ($years as $year) : ?>
+                        <option value="<?php echo esc_attr($year); ?>" <?php selected($aa_id, $year); ?>><?php echo esc_html(Calendari_Format::academic_year_label($year)); ?></option>
+                    <?php endforeach; ?>
+                </select></label>
+                <div class="calendari-launcher-rows" data-launcher-rows></div>
+                <datalist id="calendari-launcher-sections"></datalist>
+                <div class="calendari-launcher-actions">
+                    <button type="button" class="button calendari-launcher-add-button" data-launcher-add>
+                        <i class="ti ti-plus" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Aggiungi card', 'calendari'); ?></span>
+                    </button>
+                    <button type="submit" class="button button-primary calendari-builder-preview-button">
+                        <i class="ti ti-eye" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
+                    </button>
+                </div>
+                <?php if ($message) : ?>
+                    <div class="calendari-builder-validation calendari-status-notice is-error" role="alert" aria-live="assertive"><p><?php echo esc_html($message); ?></p></div>
+                <?php endif; ?>
+            </form>
+            <?php if ($shortcode) : ?>
+                <div class="calendari-generated-shortcode">
+                    <label for="calendari-launcher-generated-code"><?php esc_html_e('SHORTCODE', 'calendari'); ?></label>
+                    <div class="calendari-copy-row"><input id="calendari-launcher-generated-code" type="text" readonly value="<?php echo htmlspecialchars($shortcode, ENT_QUOTES, 'UTF-8', true); ?>"><button type="button" class="button" data-copy-target="calendari-launcher-generated-code"><?php esc_html_e('Copia', 'calendari'); ?></button></div>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php if ($shortcode) : ?>
+            <div class="calendari-card calendari-preview-card">
+                <div class="calendari-section-heading">
+                    <h2><?php esc_html_e('Anteprima', 'calendari'); ?></h2>
+                </div>
+                <?php
+                Calendari_Launcher::$preview = true;
+                echo do_shortcode($shortcode);
+                Calendari_Launcher::$preview = false;
+                ?>
+            </div>
+        <?php endif; ?>
+        <?php
     }
 
     private function render_degree_sessions(?array $notice = null): void {

@@ -82,9 +82,24 @@
         });
     }
 
+    function initLaunchers() {
+        document.querySelectorAll('[data-calendari-launcher]').forEach(function (launcher) {
+            var toggle = launcher.querySelector('.calendari-launcher-toggle');
+            if (!toggle) {
+                return;
+            }
+
+            toggle.addEventListener('click', function () {
+                var open = launcher.classList.toggle('is-open');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        });
+    }
+
     function init() {
         scaleTables();
         initTabbedViews();
+        initLaunchers();
         window.addEventListener('load', scaleTables);
         window.addEventListener('resize', scaleTables);
     }

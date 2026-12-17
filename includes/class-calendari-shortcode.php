@@ -12,11 +12,15 @@ final class Calendari_Shortcode {
         $this->degree_db = $degree_db;
     }
 
-    public function render(array $attributes = array()): string {
+    public function enqueue_public_assets(): void {
         wp_enqueue_style('calendari-public', CALENDARI_URL . 'assets/css/calendari.css', array(), CALENDARI_VERSION);
         wp_enqueue_script('calendari-public', CALENDARI_URL . 'assets/js/calendari.js', array(), CALENDARI_VERSION, true);
         wp_enqueue_style('calendari-nunito', 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap', array(), null);
         $this->enqueue_graphics_styles();
+    }
+
+    public function render(array $attributes = array()): string {
+        $this->enqueue_public_assets();
 
         $attributes = shortcode_atts(
             array(

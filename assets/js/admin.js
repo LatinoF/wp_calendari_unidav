@@ -1038,6 +1038,245 @@
 
     initializeAdminSelects();
 
+    function initializeLauncherBuilder() {
+        var form = document.getElementById('calendari-launcher-builder-form');
+        if (!form) {
+            return;
+        }
+
+        var config = {};
+        try {
+            config = JSON.parse(form.getAttribute('data-config') || '{}');
+        } catch (error) {
+            config = {};
+        }
+        var list = form.querySelector('[data-launcher-rows]');
+        var hidden = form.querySelector('[name="launcher_cards"]');
+        var yearSelect = form.querySelector('[name="launcher_aa"]');
+        var addButton = form.querySelector('[data-launcher-add]');
+        var datalist = form.querySelector('#calendari-launcher-sections');
+        var cards = [];
+        try {
+            cards = JSON.parse(hidden.value || '[]');
+        } catch (error) {
+            cards = [];
+        }
+        if (!Array.isArray(cards)) {
+            cards = [];
+        }
+        (config.sections || []).forEach(function (section) {
+            var option = document.createElement('option');
+            option.value = section;
+            datalist.appendChild(option);
+        });
+
+        function databaseAllowed() {
+            return parseInt(yearSelect.value || '0', 10) >= (config.dbMinYear || 2026);
+        }
+
+        function el(tag, className, text) {
+            var node = document.createElement(tag);
+            if (className) {
+                node.className = className;
+            }
+            if (text) {
+                node.textContent = text;
+            }
+            return node;
+        }
+
+        function field(labelText, control, className) {
+            var label = el('label', className || '');
+            label.appendChild(el('span', '', labelText));
+            label.appendChild(control);
+            return label;
+        }
+
+        function textInput(card, key, placeholder) {
+            var input = el('input');
+            input.type = key === 'url' ? 'url' : 'text';
+            input.value = card[key] || '';
+            input.placeholder = placeholder || '';
+            input.maxLength = key === 'url' ? 500 : 160;
+            input.addEventListener('input', function () {
+                card[key] = input.value;
+            });
+            return input;
+        }
+
+        function selectInput(card, key, options, disabledCheck) {
+            var select = el('select');
+            options.forEach(function (item) {
+                var option = el('option', '', item.label);
+                option.value = item.value;
+                if (disabledCheck && disabledCheck(item.value)) {
+                    option.disabled = true;
+                }
+                select.appendChild(option);
+            });
+            select.value = card[key] || options[0].value;
+            card[key] = select.value;
+            select.addEventListener('change', function () {
+                card[key] = select.value;
+                if ('type' === key) {
+                    applyVisibility(select.closest('.calendari-launcher-row'), card);
+                }
+            });
+            return select;
+        }
+
+        function applyVisibility(row, card) {
+            var type = card.type;
+            var show = {
+                url: 'disabled' !== type,
+                course: 'esami' === type,
+                blank: 'link' === type,
+                note: 'link' === type || 'disabled' === type
+            };
+            Object.keys(show).forEach(function (name) {
+                var node = row.querySelector('[data-launcher-field="' + name + '"]');
+                if (node) {
+                    node.hidden = !show[name];
+                }
+            });
+        }
+
+        function iconButton(icon, label, handler, disabled) {
+            var button = el('button', 'button calendari-icon-button');
+            button.type = 'button';
+            button.setAttribute('aria-label', label);
+            button.title = label;
+            button.disabled = !!disabled;
+            var glyph = el('i', 'ti ' + icon);
+            glyph.setAttribute('aria-hidden', 'true');
+            button.appendChild(glyph);
+            button.addEventListener('click', handler);
+            return button;
+        }
+
+        function buildRow(card, index) {
+            var row = el('div', 'calendari-launcher-row');
+            var sectionInput = textInput(card, 'section', 'Corsi di Laurea');
+            sectionInput.setAttribute('list', 'calendari-launcher-sections');
+            row.appendChild(field('Sezione', sectionInput, 'calendari-launcher-field-section'));
+            row.appendChild(field('Tipo', selectInput(card, 'type', config.types || [], function (value) {
+                return ('esami' === value || 'laurea' === value) && !databaseAllowed();
+            }), 'calendari-launcher-field-type'));
+            row.appendChild(field('Icona', selectInput(card, 'icon', config.icons || []), 'calendari-launcher-field-icon'));
+            row.appendChild(field('Titolo', textInput(card, 'title', 'Calendario Esami CdS'), 'calendari-launcher-field-title'));
+            row.appendChild(field('Seconda riga del titolo', textInput(card, 'title2', 'Facoltativa'), 'calendari-launcher-field-title2'));
+            var url = field('Indirizzo', textInput(card, 'url', 'https://'), 'calendari-launcher-field-url');
+            url.setAttribute('data-launcher-field', 'url');
+            row.appendChild(url);
+            var course = field('Tipo corso', selectInput(card, 'param_course', config.courses || []), 'calendari-launcher-field-course');
+            course.setAttribute('data-launcher-field', 'course');
+            row.appendChild(course);
+            var note = field('Nota', textInput(card, 'note', 'Presto disponibile'), 'calendari-launcher-field-note');
+            note.setAttribute('data-launcher-field', 'note');
+            row.appendChild(note);
+            var blankLabel = el('label', 'calendari-column-view-option calendari-launcher-check');
+            var blank = el('input', 'calendari-column-checkbox');
+            blank.type = 'checkbox';
+            blank.checked = 'blank' === card.blank;
+            blank.addEventListener('change', function () {
+                card.blank = blank.checked ? 'blank' : '';
+            });
+            blankLabel.appendChild(blank);
+            blankLabel.appendChild(el('span', '', 'Apri in una nuova scheda'));
+            blankLabel.setAttribute('data-launcher-field', 'blank');
+            row.appendChild(blankLabel);
+            var tools = el('div', 'calendari-launcher-row-tools');
+            tools.appendChild(iconButton('ti-arrow-up', 'Sposta su', function () {
+                cards.splice(index - 1, 0, cards.splice(index, 1)[0]);
+                render();
+            }, 0 === index));
+            tools.appendChild(iconButton('ti-arrow-down', 'Sposta giù', function () {
+                cards.splice(index + 1, 0, cards.splice(index, 1)[0]);
+                render();
+            }, index === cards.length - 1));
+            tools.appendChild(iconButton('ti-trash', 'Elimina card', function () {
+                cards.splice(index, 1);
+                render();
+            }));
+            row.appendChild(tools);
+            applyVisibility(row, card);
+            return row;
+        }
+
+        function render() {
+            list.textContent = '';
+            cards.forEach(function (card, index) {
+                list.appendChild(buildRow(card, index));
+            });
+            initializeAdminSelects();
+        }
+
+        function normalize(card) {
+            card.type = card.type || 'link';
+            card.icon = card.icon || 'calendar';
+            card.section = card.section || '';
+            card.title = card.title || '';
+            card.title2 = card.title2 || '';
+            card.url = card.url || '';
+            card.note = card.note || '';
+            card.blank = 'link' === card.type && 'blank' === card.param ? 'blank' : '';
+            card.param_course = 'esami' === card.type && card.param ? card.param : 'CDS';
+            return card;
+        }
+
+        function exportCards() {
+            return cards.map(function (card) {
+                var param = '';
+                if ('esami' === card.type) {
+                    param = card.param_course;
+                } else if ('link' === card.type) {
+                    param = card.blank;
+                }
+                return {
+                    type: card.type,
+                    section: card.section,
+                    icon: card.icon,
+                    title: card.title,
+                    title2: card.title2,
+                    url: 'disabled' === card.type ? '' : card.url,
+                    param: param,
+                    note: card.note
+                };
+            });
+        }
+
+        cards = cards.map(normalize);
+        render();
+
+        addButton.addEventListener('click', function () {
+            var last = cards.length ? cards[cards.length - 1] : null;
+            cards.push(normalize({ type: 'link', section: last ? last.section : '', icon: 'calendar' }));
+            render();
+            var rows = list.querySelectorAll('.calendari-launcher-row');
+            var firstInput = rows[rows.length - 1].querySelector('input');
+            if (firstInput) {
+                firstInput.focus();
+            }
+        });
+
+        yearSelect.addEventListener('change', function () {
+            if (!databaseAllowed()) {
+                cards.forEach(function (card) {
+                    if ('esami' === card.type || 'laurea' === card.type) {
+                        card.type = 'link';
+                    }
+                });
+            }
+            render();
+        });
+
+        form.addEventListener('submit', function () {
+            hidden.value = JSON.stringify(exportCards());
+        });
+    }
+
+    initializeLauncherBuilder();
+
     function initializeGraphicsSettings() {
         var settingsForm = document.querySelector('.calendari-settings-form');
         if (!settingsForm) {

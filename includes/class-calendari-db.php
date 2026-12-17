@@ -412,6 +412,19 @@ final class Calendari_DB {
         return $saved_record ?: null;
     }
 
+    /**
+     * Most recent modification (UTC, MySQL format) among the visible records of an academic year and course type;
+     * an empty string when the calendar has no visible record.
+     */
+    public function latest_update(string $aa_id, string $tipo_corso): string {
+        $where = array('aa_id = %s', 'is_hidden = 0');
+        $params = array(Calendari_Format::normalize_academic_year_id($aa_id));
+        $this->append_course_type_condition($tipo_corso, $where, $params);
+        $sql = $this->wpdb->prepare("SELECT MAX(updated_at) FROM {$this->table} WHERE " . implode(' AND ', $where), ...$params);
+
+        return (string) $this->wpdb->get_var($sql);
+    }
+
     public function distinct_aa_ids(string $tipo_corso = ''): array {
         $where = array("aa_id <> ''");
         $params = array();

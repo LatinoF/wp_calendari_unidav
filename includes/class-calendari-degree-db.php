@@ -154,6 +154,19 @@ final class Calendari_Degree_DB {
         return $this->wpdb->get_results($sql, ARRAY_A);
     }
 
+    /**
+     * Most recent modification (UTC, MySQL format) among the visible sessions of an academic year; an empty string
+     * when the year has no visible session.
+     */
+    public function latest_update(string $aa_id): string {
+        $sql = $this->wpdb->prepare(
+            "SELECT MAX(updated_at) FROM {$this->table} WHERE aa_id = %s AND is_hidden = 0",
+            Calendari_Format::normalize_academic_year_id($aa_id)
+        );
+
+        return (string) $this->wpdb->get_var($sql);
+    }
+
     public function distinct_aa_ids(): array {
         $values = $this->wpdb->get_col("SELECT DISTINCT aa_id FROM {$this->table} WHERE aa_id <> '' ORDER BY aa_id DESC");
 
