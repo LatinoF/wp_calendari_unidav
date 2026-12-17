@@ -916,6 +916,9 @@ final class Calendari_Admin {
             ? $requested_tipo_appello
             : 'ordinario';
         $view = sanitize_key($_GET['builder_view'] ?? 'table');
+        $note_raw = sanitize_textarea_field(wp_unslash($_GET['builder_note'] ?? ''));
+        $note_scheda = sanitize_key($_GET['builder_note_scheda'] ?? 'entrambe');
+        $note_scheda = in_array($note_scheda, array('entrambe', 'scritta', 'orale'), true) ? $note_scheda : 'entrambe';
         $aa_options = 'laurea' === $tipologia
             ? $this->degree_db->distinct_aa_ids()
             : ('esami' === $tipologia ? $this->db->distinct_aa_ids() : array());
@@ -939,14 +942,29 @@ final class Calendari_Admin {
             $filtro_tipo_prova = 'tutti';
         }
         $tabbed_view_enabled = $is_cds_course && 'tutti' === $filtro_tipo_prova;
-        $allowed_views = $tabbed_view_enabled ? array('table', 'grid', 'both', 'tabs') : array('table', 'grid', 'both');
+        $allowed_views = $tabbed_view_enabled ? array('table', 'tabs') : array('table');
         $view = in_array($view, $allowed_views, true) ? $view : 'table';
+        // Notes are stored in one shortcode attribute: one line per note, separated by "|"; quotes and brackets are escaped.
+        $note_lines = array();
+        foreach (preg_split('/\R/', $note_raw) as $note_line) {
+            $note_line = trim(sanitize_text_field($note_line));
+            if ('' !== $note_line) {
+                $note_lines[] = str_replace(array('|', '"', '[', ']'), array('/', '&quot;', '&#91;', '&#93;'), $note_line);
+            }
+        }
+        $note_attributes = '';
+        if ($note_lines) {
+            $note_attributes = ' note="' . implode('|', $note_lines) . '"';
+            if ('tabs' === $view) {
+                $note_attributes .= ' note_scheda="' . $note_scheda . '"';
+            }
+        }
         $shortcode = '';
         if ('laurea' === $tipologia && '' !== $aa_id) {
-            $shortcode = '[calendari tipologia="laurea" aa_id="' . $aa_id . '" view="' . $view . '"]';
+            $shortcode = '[calendari tipologia="laurea" aa_id="' . $aa_id . '" view="' . $view . '"' . $note_attributes . ']';
         } elseif ('esami' === $tipologia && '' !== $aa_id && '' !== $tipo_corso) {
             $course_label = Calendari_Format::course_type_label($tipo_corso);
-            $shortcode = '[calendari aa_id="' . $aa_id . '" tipo_corso="' . $course_label . '" mostra_tipo_prova="' . $mostra_tipo_prova . '" filtro_tipo_prova="' . $filtro_tipo_prova . '" tipo_appello="' . $tipo_appello . '" view="' . $view . '"';
+            $shortcode = '[calendari aa_id="' . $aa_id . '" tipo_corso="' . $course_label . '" mostra_tipo_prova="' . $mostra_tipo_prova . '" filtro_tipo_prova="' . $filtro_tipo_prova . '" tipo_appello="' . $tipo_appello . '" view="' . $view . '"' . $note_attributes;
             $shortcode .= ']';
         }
         $preview_requested = '1' === (string) ($_GET['preview'] ?? '');
@@ -994,14 +1012,18 @@ final class Calendari_Admin {
                 </select></label>
                 <label class="<?php echo '' === $tipologia ? 'is-disabled' : ''; ?>"><span><?php esc_html_e('Visualizzazione', 'calendari'); ?></span><select name="builder_view" <?php disabled('' === $tipologia); ?>>
                     <option value="table" <?php selected($view, 'table'); ?>><?php esc_html_e('Tabella', 'calendari'); ?></option>
-                    <option value="grid" <?php selected($view, 'grid'); ?>><?php esc_html_e('Griglia', 'calendari'); ?></option>
-                    <option value="both" <?php selected($view, 'both'); ?>><?php esc_html_e('Tabella e griglia', 'calendari'); ?></option>
                     <option value="tabs" <?php selected($view, 'tabs'); ?> <?php disabled(!$tabbed_view_enabled); ?>><?php esc_html_e('Vista a schede', 'calendari'); ?></option>
                 </select></label>
                 <label class="<?php echo 'esami' === $tipologia ? '' : 'is-disabled'; ?>"><span><?php esc_html_e('Tipo appello', 'calendari'); ?></span><select id="calendari-builder-appeal-type" name="builder_tipo_appello" <?php disabled('esami' !== $tipologia); ?>>
                     <option value="ordinario" <?php selected($tipo_appello, 'ordinario'); ?>><?php esc_html_e('Ordinario', 'calendari'); ?></option>
                     <option value="straordinario" <?php selected($tipo_appello, 'straordinario'); ?>><?php esc_html_e('Straordinario', 'calendari'); ?></option>
                 </select></label>
+                <label class="<?php echo 'tabs' === $view ? '' : 'is-disabled'; ?>"><span><?php esc_html_e('Scheda delle note', 'calendari'); ?></span><select name="builder_note_scheda" <?php disabled('tabs' !== $view); ?>>
+                    <option value="entrambe" <?php selected($note_scheda, 'entrambe'); ?>><?php esc_html_e('Entrambe le schede', 'calendari'); ?></option>
+                    <option value="scritta" <?php selected($note_scheda, 'scritta'); ?>><?php esc_html_e('Prova scritta', 'calendari'); ?></option>
+                    <option value="orale" <?php selected($note_scheda, 'orale'); ?>><?php esc_html_e('Prova orale', 'calendari'); ?></option>
+                </select></label>
+                <label class="calendari-builder-note-field <?php echo '' === $tipologia ? 'is-disabled' : ''; ?>"><span><?php esc_html_e('Note', 'calendari'); ?></span><textarea name="builder_note" rows="3" maxlength="1000" placeholder="<?php echo esc_attr__('Una nota per riga, mostrata sotto la tabella.', 'calendari'); ?>" <?php disabled('' === $tipologia); ?>><?php echo esc_textarea($note_raw); ?></textarea></label>
                 <button type="submit" class="button button-primary calendari-builder-preview-button" <?php disabled('' === $tipologia); ?>>
                     <i class="ti ti-eye" aria-hidden="true"></i>
                     <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
@@ -1019,7 +1041,7 @@ final class Calendari_Admin {
             <?php if ($shortcode) : ?>
                 <div class="calendari-generated-shortcode">
                     <label for="calendari-generated-code"><?php esc_html_e('SHORTCODE', 'calendari'); ?></label>
-                    <div class="calendari-copy-row"><input id="calendari-generated-code" type="text" readonly value="<?php echo esc_attr($shortcode); ?>"><button type="button" class="button" data-copy-target="calendari-generated-code"><?php esc_html_e('Copia', 'calendari'); ?></button></div>
+                    <div class="calendari-copy-row"><input id="calendari-generated-code" type="text" readonly value="<?php echo htmlspecialchars($shortcode, ENT_QUOTES, 'UTF-8', true); ?>"><button type="button" class="button" data-copy-target="calendari-generated-code"><?php esc_html_e('Copia', 'calendari'); ?></button></div>
                 </div>
             <?php endif; ?>
         </div>

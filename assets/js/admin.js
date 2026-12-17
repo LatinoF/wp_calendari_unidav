@@ -1956,6 +1956,8 @@
         var courseType = shortcodeBuilder.querySelector('[name="builder_tipo_corso"]');
         var examAppealType = shortcodeBuilder.querySelector('[name="builder_tipo_appello"]');
         var calendarView = shortcodeBuilder.querySelector('[name="builder_view"]');
+        var noteField = shortcodeBuilder.querySelector('[name="builder_note"]');
+        var noteSheet = shortcodeBuilder.querySelector('[name="builder_note_scheda"]');
         var examTypeFilter = shortcodeBuilder.querySelector('[name="builder_filtro_tipo_prova"]');
         var previewMode = shortcodeBuilder.querySelector('[name="preview"]');
         var previewButton = shortcodeBuilder.querySelector('button[type="submit"]');
@@ -2138,6 +2140,20 @@
                 var viewLabel = calendarView.closest('label');
                 if (viewLabel) {
                     viewLabel.classList.toggle('is-disabled', calendarView.disabled);
+                }
+            }
+            if (noteField) {
+                noteField.disabled = !hasType;
+                var noteLabel = noteField.closest('label');
+                if (noteLabel) {
+                    noteLabel.classList.toggle('is-disabled', noteField.disabled);
+                }
+            }
+            if (noteSheet) {
+                noteSheet.disabled = !calendarView || 'tabs' !== calendarView.value;
+                var noteSheetLabel = noteSheet.closest('label');
+                if (noteSheetLabel) {
+                    noteSheetLabel.classList.toggle('is-disabled', noteSheet.disabled);
                 }
             }
             if (previewButton) {
@@ -2340,6 +2356,12 @@
                 syncBuilderFields();
             });
         }
+
+        [calendarView, examTypeFilter].forEach(function (field) {
+            if (field) {
+                field.addEventListener('change', syncBuilderFields);
+            }
+        });
 
         syncBuilderFields();
     }

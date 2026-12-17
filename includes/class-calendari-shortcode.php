@@ -28,6 +28,8 @@ final class Calendari_Shortcode {
                 'filtro_tipo_prova' => 'tutti',
                 'tipo_appello' => 'ordinario',
                 'view' => 'table',
+                'note' => '',
+                'note_scheda' => 'entrambe',
             ),
             $attributes,
             'calendari'
@@ -42,14 +44,21 @@ final class Calendari_Shortcode {
         }
         $is_extraordinary_calendar = 'straordinario' === $tipo_appello;
         $view = strtolower(sanitize_text_field($attributes['view']));
+        $notes = $this->parse_notes((string) $attributes['note']);
+        $note_scheda = strtolower(sanitize_key($attributes['note_scheda']));
+        if (!in_array($note_scheda, array('scritta', 'orale', 'entrambe'), true)) {
+            $note_scheda = 'entrambe';
+        }
+        if (in_array($view, array('grid', 'both'), true)) {
+            return '<p class="calendari-message">' . esc_html__('La visualizzazione indicata nello shortcode non è più disponibile. Rigenera lo shortcode dalla pagina Calendari.', 'calendari') . '</p>';
+        }
 
         if (!in_array($tipologia, array('esami', 'laurea'), true)) {
             return '<p class="calendari-message">' . esc_html__('La tipologia di calendario non è valida.', 'calendari') . '</p>';
         }
 
         if ('laurea' === $tipologia) {
-            $view = in_array($view, array('table', 'grid', 'both'), true) ? $view : 'table';
-            return $this->render_degree_calendar($aa_id, $view);
+            return $this->render_degree_calendar($aa_id, $notes);
         }
 
         $tipo_corso = Calendari_Format::normalize_course_type(sanitize_text_field($attributes['tipo_corso']));
@@ -60,7 +69,7 @@ final class Calendari_Shortcode {
         if (!$is_cds_course) {
             $filtro_tipo_prova = 'tutti';
         }
-        $allowed_views = $is_cds_course ? array('table', 'grid', 'both', 'tabs') : array('table', 'grid', 'both');
+        $allowed_views = $is_cds_course ? array('table', 'tabs') : array('table');
         $view = in_array($view, $allowed_views, true) ? $view : 'table';
         $tipo_prova_filter = match ($filtro_tipo_prova) {
             'orali' => 'Orale',
@@ -106,7 +115,7 @@ final class Calendari_Shortcode {
                 </h2>
             </div>
             <?php foreach ($calendar_groups as $group_key => $group_records) : ?>
-                <?php $this->render_exam_group($group_records, '__ungrouped' === $group_key ? '' : $group_key, $show_tipo_prova, $view, $tipo_corso, $is_extraordinary_calendar, $extraordinary_note_data); ?>
+                <?php $this->render_exam_group($group_records, '__ungrouped' === $group_key ? '' : $group_key, $show_tipo_prova, $view, $tipo_corso, $is_extraordinary_calendar, $extraordinary_note_data, $notes, $note_scheda); ?>
             <?php endforeach; ?>
         </section>
         <?php
@@ -114,7 +123,7 @@ final class Calendari_Shortcode {
         return (string) ob_get_clean();
     }
 
-    private function render_degree_calendar(string $aa_id, string $view): string {
+    private function render_degree_calendar(string $aa_id, array $notes): string {
         if ('' === $aa_id) {
             return '<p class="calendari-message">' . esc_html__('Inserisci aa_id nello shortcode per il calendario delle sessioni di laurea.', 'calendari') . '</p>';
         }
@@ -133,19 +142,15 @@ final class Calendari_Shortcode {
                     <?php echo esc_html(sprintf(__('Calendario sessioni di laurea A.A. %s', 'calendari'), $this->format_academic_year($aa_id))); ?>
                 </h2>
             </div>
-            <?php if (in_array($view, array('table', 'both'), true)) : ?>
-                <?php $this->render_degree_table($records); ?>
-            <?php endif; ?>
-            <?php if (in_array($view, array('grid', 'both'), true)) : ?>
-                <?php $this->render_degree_grid($records); ?>
-            <?php endif; ?>
+            <?php $this->render_degree_table($records); ?>
+            <?php $this->render_custom_notes($notes); ?>
         </section>
         <?php
 
         return (string) ob_get_clean();
     }
 
-    private function render_exam_group(array $records, string $group_name, bool $show_tipo_prova, string $view, string $tipo_corso, bool $is_extraordinary_appello, array $extraordinary_note_data): void {
+    private function render_exam_group(array $records, string $group_name, bool $show_tipo_prova, string $view, string $tipo_corso, bool $is_extraordinary_appello, array $extraordinary_note_data, array $custom_notes, string $note_scheda): void {
         $group_dom_id = wp_unique_id('calendari-group-');
         $show_codes = $this->should_show_cds_pills($tipo_corso);
         $course_codes = $show_codes ? $this->unique_cds_ids($records) : array();
@@ -192,20 +197,24 @@ final class Calendari_Shortcode {
                     <div class="calendari-view-tabpanel" id="<?php echo esc_attr($tabbed_view_id . '-written-panel'); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr($tabbed_view_id . '-written-tab'); ?>" tabindex="0">
                         <?php $this->render_table($written_records, $show_tipo_prova, $has_pw_deadline, $written_notes['references'], $tabbed_view_id . '-written-note'); ?>
                         <?php $this->render_extraordinary_note_list($written_notes['items'], $tabbed_view_id . '-written-note'); ?>
+                        <?php if (in_array($note_scheda, array('scritta', 'entrambe'), true)) : ?>
+                            <?php $this->render_custom_notes($custom_notes); ?>
+                        <?php endif; ?>
                     </div>
                     <div class="calendari-view-tabpanel" id="<?php echo esc_attr($tabbed_view_id . '-oral-panel'); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr($tabbed_view_id . '-oral-tab'); ?>" tabindex="0" hidden>
                         <?php $this->render_table($oral_records, $show_tipo_prova, $has_pw_deadline, $oral_notes['references'], $tabbed_view_id . '-oral-note'); ?>
                         <?php $this->render_extraordinary_note_list($oral_notes['items'], $tabbed_view_id . '-oral-note'); ?>
+                        <?php if (in_array($note_scheda, array('orale', 'entrambe'), true)) : ?>
+                            <?php $this->render_custom_notes($custom_notes); ?>
+                        <?php endif; ?>
                     </div>
                 </div>
-            <?php elseif (in_array($view, array('table', 'both'), true)) : ?>
+            <?php else : ?>
                 <?php $extraordinary_notes = $is_extraordinary_appello ? $this->filter_extraordinary_note_data($records, $extraordinary_note_data) : array('references' => array(), 'items' => array()); ?>
                 <?php $notes_id_prefix = $group_dom_id . '-notes'; ?>
                 <?php $this->render_table($records, $show_tipo_prova, $has_pw_deadline, $extraordinary_notes['references'], $notes_id_prefix); ?>
                 <?php $this->render_extraordinary_note_list($extraordinary_notes['items'], $notes_id_prefix); ?>
-            <?php endif; ?>
-            <?php if (in_array($view, array('grid', 'both'), true)) : ?>
-                <?php $this->render_grid($records, $show_tipo_prova); ?>
+                <?php $this->render_custom_notes($custom_notes); ?>
             <?php endif; ?>
             <?php if ('' !== $group_note) : ?>
                 <aside class="calendari-group-note"><p><?php echo wp_kses_post(wpautop(esc_html($group_note))); ?></p></aside>
@@ -287,73 +296,30 @@ final class Calendari_Shortcode {
         <?php
     }
 
-    private function render_degree_grid(array $records): void {
-        $groups = array();
-        foreach ($records as $record) {
-            $month = substr($record['data'], 0, 7);
-            $groups[$month][] = $record;
+    private function parse_notes(string $raw): array {
+        // Notes travel in a shortcode attribute: lines are separated by "|" and quotes/brackets are stored as entities.
+        $raw = str_replace(array('&quot;', '&#91;', '&#93;'), array('"', '[', ']'), $raw);
+        $notes = array();
+        foreach (explode('|', $raw) as $note) {
+            $note = trim(sanitize_text_field($note));
+            if ('' !== $note) {
+                $notes[] = $note;
+            }
         }
-        ?>
-        <div class="calendari-grid" aria-label="<?php esc_attr_e('Calendario sessioni di laurea per data', 'calendari'); ?>">
-            <?php foreach ($groups as $month => $month_records) : ?>
-                <div class="calendari-month">
-                    <h3><?php echo esc_html(Calendari_Format::month_heading($month)); ?></h3>
-                    <div class="calendari-events">
-                        <?php foreach ($month_records as $record) : ?>
-                            <article class="calendari-event">
-                                <time datetime="<?php echo esc_attr($record['data']); ?>" class="calendari-event-date">
-                                    <?php echo esc_html(Calendari_Format::format_date($record['data'])); ?>
-                                </time>
-                                <?php if ('' !== $record['sede']) : ?>
-                                    <span class="calendari-event-venue"><?php echo wp_kses($this->format_venue($record['sede']), array('br' => array())); ?></span>
-                                <?php endif; ?>
-                            </article>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-        <?php
+
+        return $notes;
     }
 
-    private function render_grid(array $records, bool $show_tipo_prova): void {
-        $groups = array();
-        foreach ($records as $record) {
-            $month = substr($record['data_esami'], 0, 7);
-            $groups[$month][] = $record;
+    private function render_custom_notes(array $notes): void {
+        if (!$notes) {
+            return;
         }
         ?>
-        <div class="calendari-grid" aria-label="<?php esc_attr_e('Calendario per data d’esame', 'calendari'); ?>">
-            <?php foreach ($groups as $month => $month_records) : ?>
-                <div class="calendari-month">
-                    <h3><?php echo esc_html(Calendari_Format::month_heading($month)); ?></h3>
-                    <div class="calendari-events">
-                        <?php foreach ($month_records as $record) : ?>
-                            <article class="calendari-event">
-                                <time datetime="<?php echo esc_attr($record['data_esami']); ?>" class="calendari-event-date">
-                                    <?php echo esc_html(Calendari_Format::format_date($record['data_esami'])); ?>
-                                </time>
-                                <span><?php echo esc_html__('Prenotazioni', 'calendari'); ?></span>
-                                <?php if (!empty($record['booking_dates_tbd'])) : ?>
-                                    <small><?php esc_html_e('DA DEFINIRE', 'calendari'); ?></small>
-                                <?php else : ?>
-                                    <small><?php echo esc_html(Calendari_Format::format_date($record['data_apertura_prenotazioni'])); ?> – <?php echo esc_html(Calendari_Format::format_date($record['data_chiusura_prenotazioni'])); ?></small>
-                                <?php endif; ?>
-                                <?php if (!empty($record['data_termine_pw'])) : ?>
-                                    <span class="calendari-event-deadline"><?php esc_html_e('Termine Project Work', 'calendari'); ?>: <?php echo esc_html(Calendari_Format::format_date($record['data_termine_pw'])); ?></span>
-                                <?php endif; ?>
-                                <?php if ($show_tipo_prova && '' !== ($record['tipo_prova'] ?? '')) : ?>
-                                    <span class="calendari-event-type"><?php echo esc_html($record['tipo_prova']); ?></span>
-                                <?php endif; ?>
-                                <?php if ($record['sede']) : ?>
-                                    <span class="calendari-event-venue"><?php echo wp_kses($this->format_venue($record['sede']), array('br' => array())); ?></span>
-                                <?php endif; ?>
-                            </article>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
+        <aside class="calendari-group-note calendari-custom-notes" aria-label="<?php esc_attr_e('Note', 'calendari'); ?>">
+            <?php foreach ($notes as $note) : ?>
+                <p><?php echo esc_html($note); ?></p>
             <?php endforeach; ?>
-        </div>
+        </aside>
         <?php
     }
 

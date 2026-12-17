@@ -1188,6 +1188,24 @@
     content: none;
 }
 
+.calendari-builder-note-field {
+    grid-column: 1 / -1;
+}
+
+.calendari-builder-form textarea {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 5.5rem;
+    resize: vertical;
+    width: 100%;
+}
+
+.calendari-builder-form textarea:disabled {
+    background-color: var(--calendari-admin-surface);
+    cursor: not-allowed;
+    opacity: .62;
+}
+
 .calendari-builder-form button:disabled {
     cursor: not-allowed;
     opacity: .58;

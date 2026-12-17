@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.16.0 - 2026-12-17
+
+### Description
+New notes field for shortcodes (shown under the generated table, with a tab selector for the tabbed view) and removal of the "Griglia" and "Tabella e griglia" views.
+
+### Type
+Minor
+
+### Notes
+- New shortcode attributes: note="Note one|Note two" (lines separated by "|") and note_scheda="scritta|orale|entrambe" (tabbed view only). The builder escapes quotes, brackets and pipes.
+- Notes use the existing group note style, for exam and degree calendars.
+- The grid views (view="grid" and view="both") are removed from the builder and the renderer; existing shortcodes using them now show a notice asking to regenerate the shortcode.
+- Unused grid styles removed.
+
 ## v4.15.15 - 2026-12-17
 
 ### Description

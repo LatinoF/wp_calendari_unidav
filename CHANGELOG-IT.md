@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.16.0 - 17/12/2026
+
+**Tipo:** Minore
+
+Nuovo campo Note per gli shortcode (mostrate sotto la tabella generata, con scelta della scheda nella vista a schede) e rimozione delle visualizzazioni "Griglia" e "Tabella e griglia".
+
+- Nuovi attributi: note="Nota uno|Nota due" (righe separate da "|") e note_scheda="scritta|orale|entrambe" (solo vista a schede). Il generatore gestisce virgolette, parentesi e barre verticali.
+- Le note usano lo stile già esistente delle note di gruppo, per calendari esami e sessioni di laurea.
+- Le viste a griglia (view="grid" e view="both") sono rimosse dal generatore e dal calendario: gli shortcode esistenti che le usano mostrano un avviso che invita a rigenerare lo shortcode.
+- Rimossi gli stili della griglia non più usati.
+
 ## v4.15.15 - 17/12/2026
 
 **Tipo:** Patch
