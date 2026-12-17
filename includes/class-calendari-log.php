@@ -62,7 +62,7 @@ final class Calendari_Log {
     public static function entity_labels(): array {
         return array(
             'appelli' => __('Appelli d\'esame', 'calendari'),
-            'laurea' => __('Sessioni di laurea', 'calendari'),
+            'laurea' => __('Sessioni di Laurea', 'calendari'),
             'registro' => __('Registro Attività', 'calendari'),
         );
     }

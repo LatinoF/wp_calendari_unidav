@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.15.14 - 2026-12-17
+
+### Description
+Revert the uppercase select style from 4.15.13: select fields keep normal case in both the plain and the custom dropdowns, and the option is now labelled "Sessioni di Laurea".
+
+### Type
+Patch
+
+### Notes
+- The custom dropdown text no longer inherits the uppercase label style, so field text no longer changes case or overflows while loading.
+
 ## v4.15.13 - 2026-12-17
 
 ### Description

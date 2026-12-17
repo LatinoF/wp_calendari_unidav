@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.15.14 - 17/12/2026
+
+**Tipo:** Patch
+
+Annullato lo stile maiuscolo dei menu a tendina della 4.15.13: il testo dei campi resta in minuscolo/maiuscolo normale sia nel menu semplice sia in quello personalizzato, e la voce è ora "Sessioni di Laurea".
+
+- Il testo dei menu personalizzati non eredita più lo stile maiuscolo delle etichette, quindi non cambia caso e non va in overflow durante il caricamento.
+
 ## v4.15.13 - 17/12/2026
 
 **Tipo:** Patch

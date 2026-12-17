@@ -668,15 +668,6 @@
     text-transform: uppercase;
 }
 
-.calendari-builder-form select,
-.calendari-settings-form select,
-.calendari-edit-form select {
-    font-size: .72rem;
-    font-weight: 800;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-}
-
 .calendari-builder-form input,
 .calendari-builder-form select,
 .calendari-builder-form textarea,
@@ -2248,6 +2239,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.calendari-admin label .calendari-select-current {
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 .calendari-select-trigger > .ti {
