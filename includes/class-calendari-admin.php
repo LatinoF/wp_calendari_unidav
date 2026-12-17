@@ -765,26 +765,29 @@ final class Calendari_Admin {
         ));
     }
 
-    private function render_date_picker_field(string $id, string $name, string $label, bool $required = false): void {
+    private function render_date_picker_field(string $id, string $name, string $label, bool $required = false, string $marker_id = ''): void {
         $display_id = $id . '-display';
         ?>
-        <div class="calendari-date-field" data-date-picker data-date-required="<?php echo $required ? '1' : '0'; ?>">
+        <div class="calendari-date-field" data-date-picker data-date-required="<?php echo $required ? '1' : '0'; ?>"<?php echo '' !== $marker_id ? ' data-date-marker="' . esc_attr($marker_id) . '"' : ''; ?>>
             <label for="<?php echo esc_attr($display_id); ?>"><span><?php echo esc_html($label); ?></span></label>
             <div class="calendari-date-picker-control">
-                <input type="text" id="<?php echo esc_attr($display_id); ?>" class="calendari-date-picker-display" data-date-display readonly autocomplete="off" placeholder="DD/MM/YYYY" aria-haspopup="dialog" aria-expanded="false">
+                <input type="text" id="<?php echo esc_attr($display_id); ?>" class="calendari-date-picker-display" data-date-display autocomplete="off" inputmode="numeric" placeholder="GG/MM/AAAA" aria-haspopup="dialog" aria-expanded="false">
                 <input type="hidden" id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" data-date-value>
-                <button type="button" class="calendari-date-picker-trigger" data-date-toggle aria-label="Choose date">
+                <button type="button" class="calendari-date-picker-trigger" data-date-toggle aria-label="<?php esc_attr_e('Scegli la data', 'calendari'); ?>">
                     <i class="ti ti-calendar" aria-hidden="true"></i>
                 </button>
             </div>
-            <div class="calendari-date-picker-popover" data-date-popover popover="manual" role="dialog" aria-label="Choose date" hidden>
+            <div class="calendari-date-picker-popover" data-date-popover popover="manual" role="dialog" aria-label="<?php esc_attr_e('Scegli la data', 'calendari'); ?>" hidden>
                 <div class="calendari-date-picker-header">
-                    <button type="button" class="calendari-date-picker-nav" data-date-prev aria-label="Previous month"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+                    <button type="button" class="calendari-date-picker-nav" data-date-prev aria-label="<?php esc_attr_e('Mese precedente', 'calendari'); ?>"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
                     <strong data-date-month-year></strong>
-                    <button type="button" class="calendari-date-picker-nav" data-date-next aria-label="Next month"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+                    <button type="button" class="calendari-date-picker-nav" data-date-next aria-label="<?php esc_attr_e('Mese successivo', 'calendari'); ?>"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
                 </div>
                 <div class="calendari-date-picker-weekdays" data-date-weekdays role="row"></div>
                 <div class="calendari-date-picker-days" data-date-days role="grid"></div>
+                <?php if ('' !== $marker_id) : ?>
+                    <p class="calendari-date-picker-legend" data-date-legend hidden><span class="calendari-date-picker-legend-dot" aria-hidden="true"></span><?php esc_html_e('Data esame', 'calendari'); ?></p>
+                <?php endif; ?>
                 <div class="calendari-date-picker-footer">
                     <?php if (!$required) : ?>
                         <button type="button" class="calendari-date-picker-remove" data-date-remove><i class="ti ti-trash" aria-hidden="true"></i><span><?php esc_html_e('Rimuovi', 'calendari'); ?></span></button>
@@ -2245,8 +2248,8 @@ final class Calendari_Admin {
                         </select></label>
                         <label for="calendari-exam-modal-cds-ids"><span><?php esc_html_e('CODICI DEI CORSI DI STUDIO (FACOLTATIVO)', 'calendari'); ?></span><input type="text" id="calendari-exam-modal-cds-ids" name="cds_ids" placeholder="M072,M070"></label>
                         <label for="calendari-exam-modal-group"><span><?php esc_html_e('GRUPPO (FACOLTATIVO)', 'calendari'); ?></span><input type="text" id="calendari-exam-modal-group" name="gruppo" list="calendari-exam-group-options"><datalist id="calendari-exam-group-options"><?php foreach ($this->db->distinct_group_names() as $group_name) : ?><option value="<?php echo esc_attr($group_name); ?>"></option><?php endforeach; ?></datalist></label>
-                        <?php $this->render_date_picker_field('calendari-exam-modal-booking-open', 'data_apertura_prenotazioni', __('DATA DI APERTURA DELLE PRENOTAZIONI', 'calendari')); ?>
-                        <?php $this->render_date_picker_field('calendari-exam-modal-booking-close', 'data_chiusura_prenotazioni', __('DATA DI CHIUSURA DELLE PRENOTAZIONI', 'calendari')); ?>
+                        <?php $this->render_date_picker_field('calendari-exam-modal-booking-open', 'data_apertura_prenotazioni', __('DATA DI APERTURA DELLE PRENOTAZIONI', 'calendari'), false, 'calendari-exam-modal-date'); ?>
+                        <?php $this->render_date_picker_field('calendari-exam-modal-booking-close', 'data_chiusura_prenotazioni', __('DATA DI CHIUSURA DELLE PRENOTAZIONI', 'calendari'), false, 'calendari-exam-modal-date'); ?>
                         <label for="calendari-exam-modal-booking-tbd">
                             <span><?php esc_html_e('VISIBILITÀ DELLE DATE DI PRENOTAZIONE', 'calendari'); ?></span>
                             <select id="calendari-exam-modal-booking-tbd" name="booking_dates_tbd">
@@ -2255,7 +2258,7 @@ final class Calendari_Admin {
                             </select>
                         </label>
                         <?php $this->render_date_picker_field('calendari-exam-modal-date', 'data_esami', __('DATA DELL’ESAME', 'calendari'), true); ?>
-                        <?php $this->render_date_picker_field('calendari-exam-modal-pw-deadline', 'data_termine_pw', __('TERMINE DI CONSEGNA DEL PROJECT WORK', 'calendari')); ?>
+                        <?php $this->render_date_picker_field('calendari-exam-modal-pw-deadline', 'data_termine_pw', __('TERMINE DI CONSEGNA DEL PROJECT WORK', 'calendari'), false, 'calendari-exam-modal-date'); ?>
                         <label for="calendari-exam-modal-type" data-exam-type-field><span><?php esc_html_e('TIPO DI PROVA (SOLO CORSI DI STUDIO)', 'calendari'); ?></span><select id="calendari-exam-modal-type" name="tipo_prova">
                             <option value=""><?php esc_html_e('NON SPECIFICATO', 'calendari'); ?></option>
                             <option value="Orale"><?php esc_html_e('ORALE', 'calendari'); ?></option>

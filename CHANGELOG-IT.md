@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.15.7 - 17/12/2026
+
+**Tipo:** Patch
+
+Nei campi data si può scrivere o incollare la data; il selettore si apre solo con il pulsante calendario e mostra con un pallino rosso la data d’esame.
+
+- Formati accettati: GG/MM/AAAA, GG-MM-AAAA, GG.MM.AAAA, AAAA-MM-GG e “12 dicembre 2026”; una data non valida ripristina il valore precedente.
+- Nel selettore di apertura prenotazioni, chiusura prenotazioni e consegna PW la data d’esame, se presente, è segnata da un pallino rosso con legenda; se il campo è vuoto il selettore si apre sul mese dell’esame.
+- Etichette e segnaposto dei selettori ora sono in italiano.
+
 ## v4.15.6 - 16/12/2026
 
 **Tipo:** Patch

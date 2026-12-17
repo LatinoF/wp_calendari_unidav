@@ -451,11 +451,43 @@
 
         function placeholderForFormat() {
             return {
-                'd-m-Y': 'DD-MM-YYYY',
-                'Y-m-d': 'YYYY-MM-DD',
-                'm/d/Y': 'MM/DD/YYYY',
-                'long_italian': '',
-            }[format] || 'DD/MM/YYYY';
+                'd-m-Y': 'GG-MM-AAAA',
+                'Y-m-d': 'AAAA-MM-GG',
+                'm/d/Y': 'MM/GG/AAAA',
+            }[format] || 'GG/MM/AAAA';
+        }
+
+        var italianMonths = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+
+        function buildDate(year, month, day) {
+            if (year < 100) {
+                year += 2000;
+            }
+            var date = new Date(year, month - 1, day);
+            return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+        }
+
+        function parseTypedDate(text) {
+            var clean = (text || '').trim().toLowerCase();
+            var match;
+            if (!clean) {
+                return null;
+            }
+            if ((match = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(clean))) {
+                return buildDate(Number(match[1]), Number(match[2]), Number(match[3]));
+            }
+            if ((match = /^(\d{1,2})[-\/.\s](\d{1,2})[-\/.\s](\d{2}|\d{4})$/.exec(clean))) {
+                var first = Number(match[1]);
+                var second = Number(match[2]);
+                return 'm/d/Y' === format
+                    ? buildDate(Number(match[3]), first, second)
+                    : buildDate(Number(match[3]), second, first);
+            }
+            if ((match = /^(\d{1,2})\s+([a-zà-ù]+)\s+(\d{4})$/.exec(clean))) {
+                var monthIndex = italianMonths.indexOf(match[2]);
+                return monthIndex >= 0 ? buildDate(Number(match[3]), monthIndex + 1, Number(match[1])) : null;
+            }
+            return null;
         }
 
         function syncDatePickerDisplays(container) {
@@ -507,6 +539,42 @@
                 var date = parseIsoDate(value.value);
                 display.value = date ? formatDisplayDate(date) : '';
                 display.placeholder = placeholderForFormat();
+                display.removeAttribute('aria-invalid');
+            }
+
+            function markerIso() {
+                var markerId = picker.getAttribute('data-date-marker');
+                var markerInput = markerId ? document.getElementById(markerId) : null;
+                return markerInput && parseIsoDate(markerInput.value) ? markerInput.value : '';
+            }
+
+            function commitTypedDate() {
+                var text = display.value.trim();
+                if (!text) {
+                    if ('1' === picker.getAttribute('data-date-required') && value.value) {
+                        syncDisplay();
+                        return;
+                    }
+                    if (value.value) {
+                        value.value = '';
+                        value.dispatchEvent(new Event('input', { bubbles: true }));
+                        value.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    syncDisplay();
+                    return;
+                }
+                var date = parseTypedDate(text);
+                if (!date) {
+                    syncDisplay();
+                    display.setAttribute('aria-invalid', 'true');
+                    return;
+                }
+                if (isoDate(date) !== value.value) {
+                    value.value = isoDate(date);
+                    value.dispatchEvent(new Event('input', { bubbles: true }));
+                    value.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                syncDisplay();
             }
 
             function closePicker(returnFocus) {
@@ -539,6 +607,11 @@
             }
 
             function renderCalendar(focusIso) {
+                var marker = markerIso();
+                var legend = picker.querySelector('[data-date-legend]');
+                if (legend) {
+                    legend.hidden = !marker;
+                }
                 monthLabel.textContent = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(visibleMonth);
                 weekdays.replaceChildren();
                 days.replaceChildren();
@@ -580,6 +653,11 @@
                     if (value.value === dayValue) {
                         dayButton.classList.add('is-selected');
                     }
+                    if (marker && marker === dayValue) {
+                        dayButton.classList.add('has-marker');
+                        dayButton.setAttribute('aria-label', accessibleDateFormatter.format(date) + ' - Data esame');
+                        dayButton.title = 'Data esame';
+                    }
                     dayButton.addEventListener('click', function (event) {
                         chooseDate(parseIsoDate(event.currentTarget.getAttribute('data-date-value')));
                     });
@@ -614,7 +692,7 @@
             }
 
             function openPicker() {
-                selected = parseIsoDate(value.value);
+                selected = parseIsoDate(value.value) || parseIsoDate(markerIso());
                 visibleMonth = selected
                     ? new Date(selected.getFullYear(), selected.getMonth(), 1)
                     : new Date(today.getFullYear(), today.getMonth(), 1);
@@ -632,12 +710,9 @@
 
             picker.calendariSyncDisplay = syncDisplay;
             syncDisplay();
-            display.addEventListener('click', openPicker);
-            display.addEventListener('keydown', function (event) {
-                if ('Enter' === event.key || ' ' === event.key || 'ArrowDown' === event.key) {
-                    event.preventDefault();
-                    openPicker();
-                }
+            display.addEventListener('change', commitTypedDate);
+            display.addEventListener('input', function () {
+                display.removeAttribute('aria-invalid');
             });
             toggle.addEventListener('click', function () {
                 if (popover.hidden) {

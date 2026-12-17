@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.15.7 - 2026-12-17
+
+### Description
+Let users type or paste dates in date fields (picker opens only from the calendar button) and mark the exam date with a red dot in the booking and Project Work pickers.
+
+### Type
+Patch
+
+### Notes
+- Accepted input: DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, YYYY-MM-DD and long Italian dates; invalid input restores the previous value.
+- The booking opening, booking closing and Project Work deadline pickers show the exam date (if set) with a red dot and legend, and open on its month when empty.
+- Picker labels and placeholders are now Italian.
+
 ## v4.15.6 - 2026-12-16
 
 ### Description
