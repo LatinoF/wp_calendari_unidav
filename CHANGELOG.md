@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.16.6 - 2026-12-17
+
+### Description
+Fixed the light halo on the rounded corners of generated tables: the table frame now uses the header color.
+
+### Type
+Patch
+
+### Notes
+- The 4.16.5 fix was not enough: the 1px lighter border still showed as a pale line along the curved header corners.
+- Table border and wrapper background now use the header color, so the corners are a single solid color.
+
 ## v4.16.5 - 2026-12-17
 
 ### Description

@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.16.6 - 17/12/2026
+
+**Tipo:** Patch
+
+Corretto l'alone chiaro negli angoli arrotondati delle tabelle generate: la cornice della tabella usa ora il colore dell'intestazione.
+
+- La correzione della 4.16.5 non bastava: il bordo chiaro di 1px restava visibile come linea pallida lungo gli angoli curvi dell'intestazione.
+- Bordo e sfondo del contenitore della tabella usano il colore dell'intestazione, così gli angoli sono di un solo colore pieno.
+
 ## v4.16.5 - 17/12/2026
 
 **Tipo:** Patch
