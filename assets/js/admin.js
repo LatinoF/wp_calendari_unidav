@@ -542,10 +542,23 @@
                 display.removeAttribute('aria-invalid');
             }
 
+            function activeMarkers() {
+                var list = [];
+                try {
+                    list = JSON.parse(picker.getAttribute('data-date-markers') || '[]');
+                } catch (error) {
+                    list = [];
+                }
+                return list.map(function (marker) {
+                    var input = document.getElementById(marker.id);
+                    return input && parseIsoDate(input.value) ? { iso: input.value, type: marker.type, label: marker.label } : null;
+                }).filter(Boolean);
+            }
+
             function markerIso() {
-                var markerId = picker.getAttribute('data-date-marker');
-                var markerInput = markerId ? document.getElementById(markerId) : null;
-                return markerInput && parseIsoDate(markerInput.value) ? markerInput.value : '';
+                var markers = activeMarkers();
+                var exam = markers.filter(function (marker) { return 'exam' === marker.type; })[0];
+                return exam ? exam.iso : (markers[0] ? markers[0].iso : '');
             }
 
             function commitTypedDate() {
@@ -607,11 +620,7 @@
             }
 
             function renderCalendar(focusIso) {
-                var marker = markerIso();
-                var legend = picker.querySelector('[data-date-legend]');
-                if (legend) {
-                    legend.hidden = !marker;
-                }
+                var markers = activeMarkers();
                 monthLabel.textContent = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(visibleMonth);
                 weekdays.replaceChildren();
                 days.replaceChildren();
@@ -653,10 +662,20 @@
                     if (value.value === dayValue) {
                         dayButton.classList.add('is-selected');
                     }
-                    if (marker && marker === dayValue) {
-                        dayButton.classList.add('has-marker');
-                        dayButton.setAttribute('aria-label', accessibleDateFormatter.format(date) + ' - Data esame');
-                        dayButton.title = 'Data esame';
+                    var dayMarkers = markers.filter(function (marker) { return marker.iso === dayValue; });
+                    if (dayMarkers.length) {
+                        var labels = dayMarkers.map(function (marker) { return marker.label; }).join(', ');
+                        var dots = document.createElement('span');
+                        dots.className = 'calendari-date-picker-dots';
+                        dots.setAttribute('aria-hidden', 'true');
+                        dayMarkers.forEach(function (marker) {
+                            var dot = document.createElement('i');
+                            dot.className = 'calendari-date-picker-dot is-' + marker.type;
+                            dots.appendChild(dot);
+                        });
+                        dayButton.appendChild(dots);
+                        dayButton.setAttribute('aria-label', accessibleDateFormatter.format(date) + ' - ' + labels);
+                        dayButton.title = labels;
                     }
                     dayButton.addEventListener('click', function (event) {
                         chooseDate(parseIsoDate(event.currentTarget.getAttribute('data-date-value')));

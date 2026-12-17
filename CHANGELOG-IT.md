@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.15.8 - 17/12/2026
+
+**Tipo:** Patch
+
+Nei selettori di data dell’appello compaiono anche le altre date dello stesso record, segnate da pallini colorati con tooltip; la legenda è stata rimossa.
+
+- Colori: rosso data esame, verde apertura prenotazioni, arancione chiusura prenotazioni, viola consegna PW.
+- Se più date cadono nello stesso giorno compaiono più pallini e il tooltip elenca tutte le etichette.
+
 ## v4.15.7 - 17/12/2026
 
 **Tipo:** Patch

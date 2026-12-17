@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.15.8 - 2026-12-17
+
+### Description
+Show the other dates of the same record (exam, booking opening, booking closing, Project Work deadline) as colored dots with hover tooltips in every exam date picker; remove the legend.
+
+### Type
+Patch
+
+### Notes
+- Dot colors: red exam date, green booking opening, orange booking closing, purple Project Work deadline.
+- Several dates on the same day show several dots; the tooltip lists all labels.
+
 ## v4.15.7 - 2026-12-17
 
 ### Description
