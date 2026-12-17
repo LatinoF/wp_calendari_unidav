@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.15.13 - 2026-12-17
+
+### Description
+Native select menus now use the same uppercase style as the custom dropdowns, so field text no longer changes case while the page loads.
+
+### Type
+Patch
+
+### Notes
+- Applies to select fields in the Shortcode, Formato and edit forms.
+
 ## v4.15.12 - 2026-12-17
 
 ### Description

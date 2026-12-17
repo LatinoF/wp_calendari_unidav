@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.15.13 - 17/12/2026
+
+**Tipo:** Patch
+
+I menu a tendina nativi usano ora lo stesso stile maiuscolo dei menu personalizzati: il testo dei campi non cambia più da minuscolo a maiuscolo durante il caricamento.
+
+- Vale per i campi di selezione in Shortcode, Formato e nei moduli di modifica.
+
 ## v4.15.12 - 17/12/2026
 
 **Tipo:** Patch
