@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.16.7 - 2026-12-17
+
+### Description
+Fixed the pale line on the rounded corners of generated tables by drawing the frame as an overlay on a transparent wrapper.
+
+### Type
+Patch
+
+### Notes
+- Cause: the wrapper background and the clipped header were two anti-aliased edges on the same curve, so the page color leaked between them.
+- The frame keeps the original light border color. Checked at 8x zoom on all four corners, in table and tabbed views.
+- Replaces the header-colored frame of 4.16.6.
+
 ## v4.16.6 - 2026-12-17
 
 ### Description

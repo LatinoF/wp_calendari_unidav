@@ -214,11 +214,22 @@
 }
 
 .calendari-table-wrap {
-    background: var(--calendari-header);
-    border: 1px solid var(--calendari-header);
+    background: transparent;
+    border: 0;
     border-radius: var(--calendari-table-radius, 10px);
     overflow: hidden;
+    position: relative;
     width: 100%;
+}
+
+/* The frame is an overlay on the clipped content: a wrapper background or border would add a second anti-aliased edge on the same curve and leak a pale line at the rounded corners. */
+.calendari-table-wrap::after {
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--calendari-border);
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
 }
 
 .calendari-calendar .calendari-table-wrap .calendari-table {

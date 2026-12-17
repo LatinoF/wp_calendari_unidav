@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.16.7 - 17/12/2026
+
+**Tipo:** Patch
+
+Corretta la linea pallida negli angoli arrotondati delle tabelle generate: la cornice è ora disegnata come strato sovrapposto su un contenitore trasparente.
+
+- Causa: lo sfondo del contenitore e l'intestazione ritagliata erano due bordi sfumati sulla stessa curva, e il colore della pagina filtrava tra i due.
+- La cornice torna al colore chiaro originale. Verificato a ingrandimento 8x su tutti e quattro gli angoli, nelle viste tabella e schede.
+- Sostituisce la cornice del colore dell'intestazione della 4.16.6.
+
 ## v4.16.6 - 17/12/2026
 
 **Tipo:** Patch
