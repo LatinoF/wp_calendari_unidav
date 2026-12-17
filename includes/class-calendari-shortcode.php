@@ -340,7 +340,7 @@ final class Calendari_Shortcode {
             'table_font_size' => 0.95,
             'accent_color' => '#037aa4',
             'note_accent_color' => '#e9b949',
-            'note_font_weight' => 400,
+            'note_font_weight' => 700,
         ));
         $font_families = array(
             'inherit' => 'inherit',
@@ -361,7 +361,7 @@ final class Calendari_Shortcode {
             : 0.95;
         $colors = Calendari_Colors::derive($settings['accent_color']);
         $note_colors = Calendari_Colors::derive_note((string) $settings['note_accent_color']);
-        $note_weight = in_array((int) $settings['note_font_weight'], array(400, 500, 600, 700, 800), true) ? (int) $settings['note_font_weight'] : 400;
+        $note_weight = in_array((int) $settings['note_font_weight'], array(400, 500, 600, 700, 800), true) ? (int) $settings['note_font_weight'] : 700;
         $css = sprintf(
             '.calendari-calendar { --calendari-table-radius: %dpx; --calendari-table-font-size: %srem; --calendari-font-family: %s; --calendari-header: %s; --calendari-row-soft: %s; --calendari-surface: %s; --calendari-card: %s; --calendari-ink: %s; --calendari-muted: %s; --calendari-accent: %s; --calendari-accent-deep: %s; --calendari-accent-soft: %s; --calendari-line: %s; --calendari-border: %s; --calendari-contrast: %s; --calendari-note-bg: %s; --calendari-note-border: %s; --calendari-note-ink: %s; --calendari-note-weight: %d; }',
             max(0, min(40, absint($settings['border_radius']))),

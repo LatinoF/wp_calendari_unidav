@@ -1377,7 +1377,7 @@ final class Calendari_Admin {
             $settings['font_family'] = $this->get_graphics_defaults()['font_family'];
         }
         $settings['date_format'] = Calendari_Format::sanitize_date_format($settings['date_format'] ?? '') ?: $this->get_graphics_defaults()['date_format'];
-        $settings['note_font_weight'] = $this->sanitize_note_font_weight($settings['note_font_weight'] ?? 400);
+        $settings['note_font_weight'] = $this->sanitize_note_font_weight($settings['note_font_weight'] ?? 700);
         $preview_requested = isset($_POST['calendari_generate_preview']);
         ?>
         <div class="calendari-card calendari-format-settings-card">
@@ -1388,15 +1388,12 @@ final class Calendari_Admin {
                 <?php wp_nonce_field('calendari_save_graphics', 'calendari_graphics_nonce'); ?>
                 <div class="calendari-settings-grid">
                     <div class="calendari-setting-control">
-                        <?php $this->render_color_setting('accent_color', 'ACCENT', $settings['accent_color']); ?>
-                        <?php $this->render_graphics_reset_button('accent_color', 'Accent'); ?>
+                        <?php $this->render_color_setting('accent_color', 'ACCENT GLOBALE', $settings['accent_color']); ?>
+                        <?php $this->render_graphics_reset_button('accent_color', 'Accent globale'); ?>
                     </div>
                     <div class="calendari-setting-control">
-                        <label>
-                            <span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span>
-                            <input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>">
-                        </label>
-                        <?php $this->render_graphics_reset_button('border_radius', 'Border Radius'); ?>
+                        <?php $this->render_color_setting('note_accent_color', 'ACCENT NOTE', $settings['note_accent_color'], 'Accent note', array('#E9B949', '#F59E0B', '#EA580C', '#DC2626', '#16A34A', '#0891B2', '#2563EB', '#7C3AED')); ?>
+                        <?php $this->render_graphics_reset_button('note_accent_color', 'Accent note'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <label>
@@ -1408,6 +1405,17 @@ final class Calendari_Admin {
                             </select>
                         </label>
                         <?php $this->render_graphics_reset_button('font_family', 'Font'); ?>
+                    </div>
+                    <div class="calendari-setting-control">
+                        <label>
+                            <span><?php esc_html_e('FONT WEIGHT NOTE', 'calendari'); ?></span>
+                            <select name="note_font_weight">
+                                <?php foreach ($this->get_note_font_weight_options() as $weight => $weight_label) : ?>
+                                    <option value="<?php echo esc_attr((string) $weight); ?>" <?php selected((int) $settings['note_font_weight'], $weight); ?>><?php echo esc_html($weight_label); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <?php $this->render_graphics_reset_button('note_font_weight', 'Font weight note'); ?>
                     </div>
                     <div class="calendari-setting-control">
                         <label>
@@ -1428,19 +1436,11 @@ final class Calendari_Admin {
                         <?php $this->render_graphics_reset_button('date_format', 'il formato data'); ?>
                     </div>
                     <div class="calendari-setting-control">
-                        <?php $this->render_color_setting('note_accent_color', 'ACCENT NOTE', $settings['note_accent_color'], 'Accent note', array('#E9B949', '#F59E0B', '#EA580C', '#DC2626', '#16A34A', '#0891B2', '#2563EB', '#7C3AED')); ?>
-                        <?php $this->render_graphics_reset_button('note_accent_color', 'Accent note'); ?>
-                    </div>
-                    <div class="calendari-setting-control">
                         <label>
-                            <span><?php esc_html_e('PESO FONT NOTE', 'calendari'); ?></span>
-                            <select name="note_font_weight">
-                                <?php foreach ($this->get_note_font_weight_options() as $weight => $weight_label) : ?>
-                                    <option value="<?php echo esc_attr((string) $weight); ?>" <?php selected((int) $settings['note_font_weight'], $weight); ?>><?php echo esc_html($weight_label); ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                            <span><?php esc_html_e('BORDER RADIUS', 'calendari'); ?></span>
+                            <input type="number" name="border_radius" min="0" max="40" value="<?php echo esc_attr($settings['border_radius']); ?>">
                         </label>
-                        <?php $this->render_graphics_reset_button('note_font_weight', 'Peso font note'); ?>
+                        <?php $this->render_graphics_reset_button('border_radius', 'Border Radius'); ?>
                     </div>
                 </div>
                 <div class="calendari-settings-actions">
@@ -1464,7 +1464,7 @@ final class Calendari_Admin {
                     <p class="calendari-reset-dialog-error" data-reset-error role="alert" hidden></p>
                     <div class="calendari-reset-dialog-actions">
                         <button type="button" class="button" data-reset-cancel><i class="ti ti-x" aria-hidden="true"></i><span>Annulla</span></button>
-                        <button type="button" class="button button-primary" data-reset-confirm><i class="ti ti-refresh" aria-hidden="true"></i><span>Reset</span></button>
+                        <button type="button" class="button button-primary" data-reset-confirm><i class="ti ti-arrow-back-up" aria-hidden="true"></i><span>Reset</span></button>
                     </div>
                 </div>
             </dialog>
@@ -1511,7 +1511,7 @@ final class Calendari_Admin {
             $note_colors['bg'],
             $note_colors['border'],
             $note_colors['ink'],
-            $this->sanitize_note_font_weight($settings['note_font_weight'] ?? 400),
+            $this->sanitize_note_font_weight($settings['note_font_weight'] ?? 700),
             max(0, min(40, absint($settings['border_radius']))),
             number_format($this->sanitize_table_font_size($settings['table_font_size']), 2, '.', ''),
             $font_families[$settings['font_family']] ?? $font_families['Nunito']
@@ -1547,7 +1547,7 @@ final class Calendari_Admin {
     private function render_graphics_reset_button(string $field, string $label): void {
         ?>
         <button type="button" class="button calendari-setting-reset" data-reset-field="<?php echo esc_attr($field); ?>" data-reset-label="<?php echo esc_attr($label); ?>" aria-label="<?php echo esc_attr(sprintf(__('Reset di %s ai valori predefiniti', 'calendari'), $label)); ?>" title="<?php echo esc_attr(sprintf(__('Reset di %s ai valori predefiniti', 'calendari'), $label)); ?>">
-            <i class="ti ti-refresh" aria-hidden="true"></i>
+            <i class="ti ti-arrow-back-up" aria-hidden="true"></i>
         </button>
         <?php
     }
@@ -1669,7 +1669,7 @@ final class Calendari_Admin {
             'table_font_size' => 0.95,
             'accent_color' => '#037aa4',
             'note_accent_color' => '#e9b949',
-            'note_font_weight' => 400,
+            'note_font_weight' => 700,
             'date_format' => 'd/m/Y',
         );
     }
@@ -1684,7 +1684,7 @@ final class Calendari_Admin {
         );
     }
 
-    private function sanitize_note_font_weight(mixed $value, int $fallback = 400): int {
+    private function sanitize_note_font_weight(mixed $value, int $fallback = 700): int {
         $weight = is_scalar($value) && is_numeric($value) ? (int) $value : $fallback;
 
         return array_key_exists($weight, $this->get_note_font_weight_options()) ? $weight : $fallback;

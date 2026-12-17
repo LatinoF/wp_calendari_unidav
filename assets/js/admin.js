@@ -1579,7 +1579,7 @@
                 : .95;
             var fontFamily = fontInput ? (fontFamilies[fontInput.value] || fontFamilies.Nunito) : fontFamilies.Nunito;
             var noteColors = deriveNoteColors(draftNoteColor || (noteAccentInput ? noteAccentInput.value : ''));
-            var noteWeight = noteWeightInput && /^[4-8]00$/.test(noteWeightInput.value) ? noteWeightInput.value : '400';
+            var noteWeight = noteWeightInput && /^[4-8]00$/.test(noteWeightInput.value) ? noteWeightInput.value : '700';
 
             preview.querySelectorAll('.calendari-calendar').forEach(function (calendar) {
                 calendar.style.setProperty('--calendari-accent', colors.accent);

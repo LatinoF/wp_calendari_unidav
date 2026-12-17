@@ -15,7 +15,7 @@
     --calendari-note-bg: color-mix(in srgb, var(--calendari-note-accent) 12%, white);
     --calendari-note-border: color-mix(in srgb, var(--calendari-note-accent) 35%, white);
     --calendari-note-ink: color-mix(in srgb, var(--calendari-note-accent) 50%, black);
-    --calendari-note-weight: 400;
+    --calendari-note-weight: 700;
     background: transparent;
     border: 0;
     border-radius: 0;
@@ -95,7 +95,7 @@
 .calendari-group-note p {
     color: inherit;
     font-size: .82rem;
-    font-weight: var(--calendari-note-weight, 400);
+    font-weight: var(--calendari-note-weight, 700);
     line-height: 1.6;
     margin: 0;
 }

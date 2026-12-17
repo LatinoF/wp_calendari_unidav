@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.16.3 - 2026-12-17
+
+### Description
+Formato tab reordered, note font weight now defaults to 700 and the reset buttons use the same icon as the activity log revert.
+
+### Type
+Patch
+
+### Notes
+- New order: ACCENT GLOBALE, ACCENT NOTE, FONT, FONT WEIGHT NOTE, GRANDEZZA FONT TABELLE (REM), FORMATO DATA, BORDER RADIUS.
+- The "ACCENT" label is now "ACCENT GLOBALE" and "PESO FONT NOTE" is now "FONT WEIGHT NOTE".
+- Note font weight default changed from 400 to 700 (applies where no value was saved).
+- Reset buttons and the reset confirmation use the arrow-back-up icon.
+
 ## v4.16.2 - 2026-12-17
 
 ### Description

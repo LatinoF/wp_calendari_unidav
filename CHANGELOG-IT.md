@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.16.3 - 17/12/2026
+
+**Tipo:** Patch
+
+La scheda Formato è stata riordinata, il peso del font delle note è ora 700 per impostazione predefinita e i pulsanti di reset usano la stessa icona del ripristino nel registro attività.
+
+- Nuovo ordine: ACCENT GLOBALE, ACCENT NOTE, FONT, FONT WEIGHT NOTE, GRANDEZZA FONT TABELLE (REM), FORMATO DATA, BORDER RADIUS.
+- L'etichetta "ACCENT" diventa "ACCENT GLOBALE" e "PESO FONT NOTE" diventa "FONT WEIGHT NOTE".
+- Il peso predefinito del font delle note passa da 400 a 700 (dove non è stato salvato alcun valore).
+- I pulsanti di reset e la conferma di reset usano l'icona arrow-back-up.
+
 ## v4.16.2 - 17/12/2026
 
 **Tipo:** Patch

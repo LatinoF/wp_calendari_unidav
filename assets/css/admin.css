@@ -751,7 +751,7 @@
     --calendari-note-bg: var(--format-preview-note-bg, #fdf6e3);
     --calendari-note-border: var(--format-preview-note-border, #f6e3b6);
     --calendari-note-ink: var(--format-preview-note-ink, #755d25);
-    --calendari-note-weight: var(--format-preview-note-weight, 400);
+    --calendari-note-weight: var(--format-preview-note-weight, 700);
     --calendari-table-radius: var(--format-preview-radius, 10px);
     --calendari-table-font-size: var(--format-preview-font-size, .95rem);
     --calendari-font-family: var(--format-preview-font-family, "Nunito", system-ui, sans-serif);
