@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.15.15 - 2026-12-17
+
+### Description
+Remove every visible change while the admin page loads: plain selects now match the custom dropdowns exactly, and Nunito and the icon font are shipped with the plugin and preloaded.
+
+### Type
+Patch
+
+### Notes
+- Plain selects (Shortcode, Formato, edit forms) have the same size, text style, padding and chevron as the custom dropdown that replaces them.
+- The dropdown chevron no longer depends on the icon font.
+- Nunito and Tabler Icons are no longer loaded from Google Fonts and jsDelivr (no external requests from the admin page).
+- Option label corrected to "Sessioni di Laurea".
+- Verified by recording every rendered frame of the real admin page load, normal and throttled network.
+
 ## v4.15.14 - 2026-12-17
 
 ### Description

@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.15.15 - 17/12/2026
+
+**Tipo:** Patch
+
+Eliminati i cambiamenti visivi durante il caricamento della pagina di amministrazione: i menu a tendina semplici sono identici a quelli personalizzati e il font Nunito e le icone sono inclusi nel plugin.
+
+- I menu semplici (Shortcode, Formato, moduli di modifica) hanno stessa dimensione, stile del testo, margini e freccia del menu personalizzato che li sostituisce.
+- La freccia dei menu non dipende più dal font delle icone.
+- Nunito e Tabler Icons non vengono più caricati da Google Fonts e jsDelivr: nessuna richiesta esterna dalla pagina di amministrazione.
+- Voce corretta in "Sessioni di Laurea".
+- Verificato registrando ogni fotogramma del caricamento della pagina reale, con rete normale e rallentata.
+
 ## v4.15.14 - 17/12/2026
 
 **Tipo:** Patch

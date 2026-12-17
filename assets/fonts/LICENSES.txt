@@ -1,0 +1,2 @@
+Nunito - Copyright The Nunito Project Authors (https://github.com/googlefonts/nunito) - SIL Open Font License 1.1 (https://openfontlicense.org)
+Tabler Icons 3.49.0 - Copyright Pawel Kuna - MIT License (https://github.com/tabler/tabler-icons/blob/main/LICENSE)

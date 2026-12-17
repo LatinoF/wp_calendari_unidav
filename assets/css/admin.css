@@ -1141,6 +1141,53 @@
     opacity: .62;
 }
 
+/* Plain selects share the exact box and text metrics of the custom dropdown that replaces them, so nothing changes size when the script runs. */
+.calendari-builder-form select,
+.calendari-builder-form select:disabled,
+.calendari-settings-form select,
+.calendari-edit-form select {
+    background-color: #fff;
+    border-color: var(--calendari-admin-line);
+    border-radius: 10px;
+    box-sizing: border-box;
+    color: var(--calendari-admin-deep);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    padding: .45rem 36px .45rem .7rem;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2301161e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right .7rem center;
+    background-repeat: no-repeat;
+    background-size: .9rem .9rem;
+}
+
+.calendari-builder-form select:disabled {
+    background-color: var(--calendari-admin-surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2333697c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* The chevron of the custom dropdown is drawn without the icon font, so it is there from the first frame. */
+.calendari-admin .calendari-select-trigger > .ti {
+    background-color: currentColor;
+    height: .9rem;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    width: .9rem;
+}
+
+.calendari-admin .calendari-select-trigger > .ti::before {
+    content: none;
+}
+
 .calendari-builder-form button:disabled {
     cursor: not-allowed;
     opacity: .58;
@@ -2239,13 +2286,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.calendari-admin label .calendari-select-current {
-    font-size: inherit;
-    font-weight: inherit;
-    letter-spacing: normal;
-    text-transform: none;
 }
 
 .calendari-select-trigger > .ti {

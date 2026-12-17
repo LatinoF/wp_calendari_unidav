@@ -52,16 +52,25 @@ final class Calendari_Admin {
         );
     }
 
+    public function print_font_preloads(): void {
+        // These URLs must match the ones in assets/css/admin-fonts.css exactly, or the browser downloads the font twice.
+        $fonts = array('nunito-latin.woff2', 'tabler-icons.woff2?v3.49.0');
+        foreach ($fonts as $font) {
+            printf("<link rel=\"preload\" href=\"%s\" as=\"font\" type=\"font/woff2\" crossorigin>\n", esc_url(CALENDARI_URL . 'assets/fonts/' . $font));
+        }
+    }
+
     public function enqueue_assets(string $hook): void {
         if ('toplevel_page_calendari' === $hook) {
-            wp_enqueue_style('calendari-tabler-icons', 'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.49.0/dist/tabler-icons.min.css', array(), '3.49.0');
+            // Fonts and icons are shipped with the plugin and preloaded, so text and icons are ready at first paint.
+            wp_enqueue_style('calendari-tabler-icons', CALENDARI_URL . 'assets/css/admin-fonts.css', array(), CALENDARI_VERSION);
+            add_action('admin_head', array($this, 'print_font_preloads'), 1);
             $admin_style_dependencies = array('calendari-tabler-icons');
             if ('grafica' === sanitize_key(wp_unslash($_GET['tab'] ?? ''))) {
                 wp_enqueue_style('calendari-format-preview', CALENDARI_URL . 'assets/css/calendari.css', array(), CALENDARI_VERSION);
                 $admin_style_dependencies[] = 'calendari-format-preview';
             }
             wp_enqueue_style('calendari-admin', CALENDARI_URL . 'assets/css/admin.css', $admin_style_dependencies, CALENDARI_VERSION);
-            wp_enqueue_style('calendari-admin-font', 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap', array(), null);
             wp_enqueue_script('calendari-admin', CALENDARI_URL . 'assets/js/admin.js', array(), CALENDARI_VERSION, true);
             wp_localize_script('calendari-admin', 'CalendariAdmin', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),
