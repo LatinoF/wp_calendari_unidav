@@ -1956,8 +1956,6 @@
         var courseType = shortcodeBuilder.querySelector('[name="builder_tipo_corso"]');
         var examAppealType = shortcodeBuilder.querySelector('[name="builder_tipo_appello"]');
         var calendarView = shortcodeBuilder.querySelector('[name="builder_view"]');
-        var noteField = shortcodeBuilder.querySelector('[name="builder_note"]');
-        var noteSheet = shortcodeBuilder.querySelector('[name="builder_note_scheda"]');
         var examTypeFilter = shortcodeBuilder.querySelector('[name="builder_filtro_tipo_prova"]');
         var previewMode = shortcodeBuilder.querySelector('[name="preview"]');
         var previewButton = shortcodeBuilder.querySelector('button[type="submit"]');
@@ -2142,20 +2140,7 @@
                     viewLabel.classList.toggle('is-disabled', calendarView.disabled);
                 }
             }
-            if (noteField) {
-                noteField.disabled = !hasType;
-                var noteLabel = noteField.closest('label');
-                if (noteLabel) {
-                    noteLabel.classList.toggle('is-disabled', noteField.disabled);
-                }
-            }
-            if (noteSheet) {
-                noteSheet.disabled = !calendarView || 'tabs' !== calendarView.value;
-                var noteSheetLabel = noteSheet.closest('label');
-                if (noteSheetLabel) {
-                    noteSheetLabel.classList.toggle('is-disabled', noteSheet.disabled);
-                }
-            }
+            updateNoteButton();
             if (previewButton) {
                 previewButton.disabled = !hasType || builderOptionsLoading;
             }
@@ -2355,6 +2340,204 @@
                 }
                 syncBuilderFields();
             });
+        }
+
+
+        var notesButton = shortcodeBuilder.querySelector('[data-open-builder-notes]');
+        var notesCount = shortcodeBuilder.querySelector('[data-builder-note-count]');
+        var notesInput = shortcodeBuilder.querySelector('[name="builder_notes"]');
+        var notesModal = document.getElementById('calendari-builder-notes-modal');
+        var notesRequestId = 0;
+
+        function readNotesData() {
+            try {
+                var data = JSON.parse(notesInput && notesInput.value ? notesInput.value : '{}');
+                return data && 'object' === typeof data && !Array.isArray(data) ? data : {};
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function currentNoteTabs() {
+            return calendarView && 'tabs' === calendarView.value ? ['scritta', 'orale'] : ['table'];
+        }
+
+        function noteTabLabel(tab) {
+            if ('scritta' === tab) {
+                return 'Prova scritta';
+            }
+            return 'orale' === tab ? 'Prova orale' : 'Note';
+        }
+
+        function updateNoteButton() {
+            if (!notesButton) {
+                return;
+            }
+            var type = calendarType ? calendarType.value : '';
+            var hasYear = academicYear && '' !== academicYear.value;
+            var ready = hasYear && ('laurea' === type || ('esami' === type && courseType && '' !== courseType.value));
+            notesButton.disabled = !ready || builderOptionsLoading;
+            notesButton.title = ready ? '' : 'Seleziona anno accademico e tipo corso per aggiungere le note.';
+            var data = readNotesData();
+            var tabs = currentNoteTabs();
+            var total = 0;
+            Object.keys(data).forEach(function (group) {
+                tabs.forEach(function (tab) {
+                    if (data[group] && 'string' === typeof data[group][tab] && '' !== data[group][tab].trim()) {
+                        total++;
+                    }
+                });
+            });
+            if (notesCount) {
+                notesCount.hidden = 0 === total;
+                notesCount.textContent = total ? String(total) : '';
+            }
+        }
+
+        function closeNotesModal() {
+            if (!notesModal) {
+                return;
+            }
+            if (typeof notesModal.close === 'function' && notesModal.open) {
+                notesModal.close();
+            } else {
+                notesModal.removeAttribute('open');
+            }
+            if (notesButton) {
+                notesButton.focus();
+            }
+        }
+
+        function renderNoteFields(groups, data, tabs) {
+            var fields = notesModal.querySelector('[data-notes-fields]');
+            fields.textContent = '';
+            groups.forEach(function (group) {
+                var section = document.createElement('section');
+                section.className = 'calendari-notes-group';
+                section.setAttribute('data-notes-group', group);
+                if (group) {
+                    var heading = document.createElement('h3');
+                    heading.textContent = group;
+                    section.appendChild(heading);
+                }
+                tabs.forEach(function (tab) {
+                    var label = document.createElement('label');
+                    var caption = document.createElement('span');
+                    caption.textContent = noteTabLabel(tab);
+                    var area = document.createElement('textarea');
+                    area.rows = 3;
+                    area.maxLength = 2000;
+                    area.setAttribute('data-notes-tab', tab);
+                    area.value = data[group] && 'string' === typeof data[group][tab] ? data[group][tab] : '';
+                    label.appendChild(caption);
+                    label.appendChild(area);
+                    section.appendChild(label);
+                });
+                fields.appendChild(section);
+            });
+        }
+
+        function openNotesModal() {
+            if (!notesModal || !notesButton || notesButton.disabled) {
+                return;
+            }
+            var settings = window.CalendariAdmin || {};
+            var tabs = currentNoteTabs();
+            var status = notesModal.querySelector('[data-notes-status]');
+            var saveButton = notesModal.querySelector('[data-notes-save]');
+            var requestId = ++notesRequestId;
+            notesModal.querySelector('[data-notes-fields]').textContent = '';
+            notesModal.querySelector('[data-notes-hint]').textContent = tabs.length > 1
+                ? 'Ogni scheda ha le sue note: scrivi una nota per riga.'
+                : 'Scrivi una nota per riga: compariranno sotto la tabella.';
+            status.hidden = false;
+            status.classList.remove('is-error');
+            status.textContent = 'Caricamento dei gruppi…';
+            saveButton.disabled = true;
+            if (typeof notesModal.showModal === 'function') {
+                notesModal.showModal();
+            } else {
+                notesModal.setAttribute('open', '');
+            }
+
+            var payload = new URLSearchParams();
+            payload.set('action', 'calendari_builder_note_groups');
+            payload.set('nonce', settings.builderNonce || '');
+            payload.set('builder_tipologia', calendarType ? calendarType.value : '');
+            payload.set('builder_aa_id', academicYear ? academicYear.value : '');
+            payload.set('builder_tipo_corso', courseType ? courseType.value : '');
+            payload.set('builder_tipo_appello', examAppealType ? examAppealType.value : '');
+            payload.set('builder_filtro_tipo_prova', examTypeFilter ? examTypeFilter.value : '');
+            fetch(settings.ajaxUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: payload.toString(),
+            }).then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) {
+                        throw new Error('groups');
+                    }
+                    return data.data;
+                });
+            }).then(function (data) {
+                if (requestId !== notesRequestId) {
+                    return;
+                }
+                var groups = Array.isArray(data.groups) && data.groups.length ? data.groups : [''];
+                status.hidden = true;
+                renderNoteFields(groups, readNotesData(), tabs);
+                saveButton.disabled = false;
+                var first = notesModal.querySelector('textarea');
+                if (first) {
+                    first.focus();
+                }
+            }).catch(function () {
+                if (requestId !== notesRequestId) {
+                    return;
+                }
+                status.hidden = false;
+                status.classList.add('is-error');
+                status.textContent = 'Impossibile caricare i gruppi. Riprova.';
+            });
+        }
+
+        function saveNotes() {
+            var data = readNotesData();
+            notesModal.querySelectorAll('[data-notes-group]').forEach(function (section) {
+                var group = section.getAttribute('data-notes-group');
+                section.querySelectorAll('textarea[data-notes-tab]').forEach(function (area) {
+                    var tab = area.getAttribute('data-notes-tab');
+                    var text = area.value.trim();
+                    data[group] = data[group] || {};
+                    if (text) {
+                        data[group][tab] = text;
+                    } else {
+                        delete data[group][tab];
+                    }
+                });
+                if (!Object.keys(data[group]).length) {
+                    delete data[group];
+                }
+            });
+            notesInput.value = JSON.stringify(data);
+            updateNoteButton();
+            closeNotesModal();
+        }
+
+        if (notesButton && notesModal && notesInput) {
+            notesButton.addEventListener('click', openNotesModal);
+            notesModal.querySelector('[data-notes-cancel]').addEventListener('click', closeNotesModal);
+            notesModal.querySelector('[data-notes-save]').addEventListener('click', saveNotes);
+            notesModal.addEventListener('click', function (event) {
+                if (event.target === notesModal) {
+                    closeNotesModal();
+                }
+            });
+        }
+
+        if (academicYear) {
+            academicYear.addEventListener('change', updateNoteButton);
         }
 
         [calendarView, examTypeFilter].forEach(function (field) {

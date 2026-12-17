@@ -29,7 +29,6 @@ final class Calendari_Shortcode {
                 'tipo_appello' => 'ordinario',
                 'view' => 'table',
                 'note' => '',
-                'note_scheda' => 'entrambe',
             ),
             $attributes,
             'calendari'
@@ -45,10 +44,6 @@ final class Calendari_Shortcode {
         $is_extraordinary_calendar = 'straordinario' === $tipo_appello;
         $view = strtolower(sanitize_text_field($attributes['view']));
         $notes = $this->parse_notes((string) $attributes['note']);
-        $note_scheda = strtolower(sanitize_key($attributes['note_scheda']));
-        if (!in_array($note_scheda, array('scritta', 'orale', 'entrambe'), true)) {
-            $note_scheda = 'entrambe';
-        }
         if (in_array($view, array('grid', 'both'), true)) {
             return '<p class="calendari-message">' . esc_html__('La visualizzazione indicata nello shortcode non è più disponibile. Rigenera lo shortcode dalla pagina Calendari.', 'calendari') . '</p>';
         }
@@ -115,7 +110,7 @@ final class Calendari_Shortcode {
                 </h2>
             </div>
             <?php foreach ($calendar_groups as $group_key => $group_records) : ?>
-                <?php $this->render_exam_group($group_records, '__ungrouped' === $group_key ? '' : $group_key, $show_tipo_prova, $view, $tipo_corso, $is_extraordinary_calendar, $extraordinary_note_data, $notes, $note_scheda); ?>
+                <?php $this->render_exam_group($group_records, '__ungrouped' === $group_key ? '' : $group_key, $show_tipo_prova, $view, $tipo_corso, $is_extraordinary_calendar, $extraordinary_note_data, $notes); ?>
             <?php endforeach; ?>
         </section>
         <?php
@@ -143,14 +138,14 @@ final class Calendari_Shortcode {
                 </h2>
             </div>
             <?php $this->render_degree_table($records); ?>
-            <?php $this->render_custom_notes($notes); ?>
+            <?php $this->render_custom_notes($notes['']['table'] ?? array()); ?>
         </section>
         <?php
 
         return (string) ob_get_clean();
     }
 
-    private function render_exam_group(array $records, string $group_name, bool $show_tipo_prova, string $view, string $tipo_corso, bool $is_extraordinary_appello, array $extraordinary_note_data, array $custom_notes, string $note_scheda): void {
+    private function render_exam_group(array $records, string $group_name, bool $show_tipo_prova, string $view, string $tipo_corso, bool $is_extraordinary_appello, array $extraordinary_note_data, array $custom_notes): void {
         $group_dom_id = wp_unique_id('calendari-group-');
         $show_codes = $this->should_show_cds_pills($tipo_corso);
         $course_codes = $show_codes ? $this->unique_cds_ids($records) : array();
@@ -197,16 +192,12 @@ final class Calendari_Shortcode {
                     <div class="calendari-view-tabpanel" id="<?php echo esc_attr($tabbed_view_id . '-written-panel'); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr($tabbed_view_id . '-written-tab'); ?>" tabindex="0">
                         <?php $this->render_table($written_records, $show_tipo_prova, $has_pw_deadline, $written_notes['references'], $tabbed_view_id . '-written-note'); ?>
                         <?php $this->render_extraordinary_note_list($written_notes['items'], $tabbed_view_id . '-written-note'); ?>
-                        <?php if (in_array($note_scheda, array('scritta', 'entrambe'), true)) : ?>
-                            <?php $this->render_custom_notes($custom_notes); ?>
-                        <?php endif; ?>
+                        <?php $this->render_custom_notes($custom_notes[$group_name]['scritta'] ?? array()); ?>
                     </div>
                     <div class="calendari-view-tabpanel" id="<?php echo esc_attr($tabbed_view_id . '-oral-panel'); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr($tabbed_view_id . '-oral-tab'); ?>" tabindex="0" hidden>
                         <?php $this->render_table($oral_records, $show_tipo_prova, $has_pw_deadline, $oral_notes['references'], $tabbed_view_id . '-oral-note'); ?>
                         <?php $this->render_extraordinary_note_list($oral_notes['items'], $tabbed_view_id . '-oral-note'); ?>
-                        <?php if (in_array($note_scheda, array('orale', 'entrambe'), true)) : ?>
-                            <?php $this->render_custom_notes($custom_notes); ?>
-                        <?php endif; ?>
+                        <?php $this->render_custom_notes($custom_notes[$group_name]['orale'] ?? array()); ?>
                     </div>
                 </div>
             <?php else : ?>
@@ -214,7 +205,7 @@ final class Calendari_Shortcode {
                 <?php $notes_id_prefix = $group_dom_id . '-notes'; ?>
                 <?php $this->render_table($records, $show_tipo_prova, $has_pw_deadline, $extraordinary_notes['references'], $notes_id_prefix); ?>
                 <?php $this->render_extraordinary_note_list($extraordinary_notes['items'], $notes_id_prefix); ?>
-                <?php $this->render_custom_notes($custom_notes); ?>
+                <?php $this->render_custom_notes($custom_notes[$group_name]['table'] ?? array()); ?>
             <?php endif; ?>
             <?php if ('' !== $group_note) : ?>
                 <aside class="calendari-group-note"><p><?php echo wp_kses_post(wpautop(esc_html($group_note))); ?></p></aside>
@@ -296,14 +287,33 @@ final class Calendari_Shortcode {
         <?php
     }
 
+    /**
+     * Reads the "note" attribute. Blocks are separated by "||"; a block is "group§tab=line|line" where tab is
+     * "scritta", "orale" or empty (table view). A block without "=" is the table note of the calendar without group.
+     * No ">" is used because WordPress rewrites it to "&gt;" in content saved by users without HTML rights.
+     * Returns notes[group][tab] = list of lines, with tab "table", "scritta" or "orale".
+     */
     private function parse_notes(string $raw): array {
-        // Notes travel in a shortcode attribute: lines are separated by "|" and quotes/brackets are stored as entities.
-        $raw = str_replace(array('&quot;', '&#91;', '&#93;'), array('"', '[', ']'), $raw);
+        $decode = static function (string $value): string {
+            return str_replace(array('&quot;', '&#91;', '&#93;', '&#61;', '&#124;'), array('"', '[', ']', '=', '|'), $value);
+        };
         $notes = array();
-        foreach (explode('|', $raw) as $note) {
-            $note = trim(sanitize_text_field($note));
-            if ('' !== $note) {
-                $notes[] = $note;
+        foreach (explode('||', $raw) as $block) {
+            if (false !== strpos($block, '=')) {
+                list($key, $text) = explode('=', $block, 2);
+            } else {
+                $key = '§';
+                $text = $block;
+            }
+            $key_parts = explode('§', $key, 2);
+            $group = trim($decode((string) $key_parts[0]));
+            $tab = trim((string) ($key_parts[1] ?? ''));
+            $tab = in_array($tab, array('scritta', 'orale'), true) ? $tab : 'table';
+            foreach (explode('|', $text) as $line) {
+                $line = trim(sanitize_text_field($decode($line)));
+                if ('' !== $line) {
+                    $notes[$group][$tab][] = $line;
+                }
             }
         }
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.16.1 - 17/12/2026
+
+**Tipo:** Patch
+
+Le note dello shortcode si modificano ora in una finestra aperta dal pulsante "Note", con note separate per ogni scheda e per ogni gruppo.
+
+- Sostituisce i campi note e il selettore della scheda introdotti nella 4.16.0 (attributo note_scheda rimosso).
+- La finestra mostra un campo di testo per la vista a tabella, uno per scheda (Prova scritta, Prova orale) per la vista a schede e una serie per ogni gruppo quando il calendario ha più gruppi. I gruppi sono letti dal calendario selezionato e le note restano salvate cambiando vista.
+- L'attributo note contiene tutte le note: blocchi separati da "||", ciascuno nella forma gruppo§scheda=riga|riga. Non usa il carattere ">", che WordPress modifica per gli utenti senza permessi HTML.
+- Virgolette, parentesi, "=" e "|" digitati nelle note sono gestiti dal generatore.
+
 ## v4.16.0 - 17/12/2026
 
 **Tipo:** Minore

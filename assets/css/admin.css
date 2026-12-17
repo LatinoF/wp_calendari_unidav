@@ -1188,22 +1188,91 @@
     content: none;
 }
 
-.calendari-builder-note-field {
+.calendari-builder-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
     grid-column: 1 / -1;
 }
 
-.calendari-builder-form textarea {
+.calendari-admin .calendari-builder-note-button {
+    gap: .45rem;
+}
+
+.calendari-builder-note-count {
+    background: var(--calendari-admin-accent);
+    border-radius: 999px;
+    color: var(--calendari-admin-contrast);
+    font-size: .68rem;
+    font-weight: 800;
+    line-height: 1;
+    min-width: 1.15rem;
+    padding: .2rem .35rem;
+    text-align: center;
+}
+
+.calendari-builder-note-count[hidden] {
+    display: none;
+}
+
+.calendari-notes-modal {
+    width: min(92vw, 40rem);
+}
+
+.calendari-notes-modal-hint {
+    color: var(--calendari-admin-muted);
+    font-size: .85rem;
+    margin: 0;
+}
+
+.calendari-notes-modal-status {
+    color: var(--calendari-admin-muted);
+    font-size: .85rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.calendari-notes-modal-status.is-error {
+    color: #a61b29;
+}
+
+.calendari-notes-modal-status[hidden] {
+    display: none;
+}
+
+.calendari-notes-group {
+    display: grid;
+    gap: .8rem;
+}
+
+.calendari-notes-group + .calendari-notes-group {
+    border-top: 1px solid var(--calendari-admin-line);
+    padding-top: 1rem;
+}
+
+.calendari-notes-group h3 {
+    color: var(--calendari-admin-ink);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.calendari-admin .calendari-notes-modal textarea {
+    background: var(--calendari-admin-card);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 10px;
     box-sizing: border-box;
-    height: auto;
-    min-height: 5.5rem;
+    color: var(--calendari-admin-ink);
+    min-height: 5rem;
+    padding: .6rem .75rem;
     resize: vertical;
     width: 100%;
 }
 
-.calendari-builder-form textarea:disabled {
-    background-color: var(--calendari-admin-surface);
-    cursor: not-allowed;
-    opacity: .62;
+.calendari-admin .calendari-notes-modal textarea:focus {
+    border-color: var(--calendari-admin-accent);
+    outline: 0;
 }
 
 .calendari-builder-form button:disabled {

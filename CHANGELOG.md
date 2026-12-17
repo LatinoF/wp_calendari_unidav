@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.16.1 - 2026-12-17
+
+### Description
+Shortcode notes are now edited in a modal opened by a "Note" button, with separate notes for each tab and each group.
+
+### Type
+Patch
+
+### Notes
+- Replaces the note fields and the tab selector introduced in 4.16.0 (attribute note_scheda removed).
+- The modal shows one text area for the table view, one per tab (Prova scritta, Prova orale) for the tabbed view, and one set per group when the calendar has several groups. Notes are loaded for the selected calendar and kept when the view changes.
+- The note attribute now holds all notes: blocks separated by "||", each as group§tab=line|line. It uses no ">" character, which WordPress rewrites for users without HTML rights.
+- Quotes, brackets, "=" and "|" typed in notes are escaped by the builder.
+
 ## v4.16.0 - 2026-12-17
 
 ### Description

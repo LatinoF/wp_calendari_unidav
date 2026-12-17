@@ -24,6 +24,7 @@ final class Calendari_Admin {
         add_action('wp_ajax_calendari_filter_database', array($this, 'handle_filter_ajax'));
         add_action('wp_ajax_calendari_reset_graphics', array($this, 'handle_graphics_reset_ajax'));
         add_action('wp_ajax_calendari_shortcode_builder_options', array($this, 'handle_shortcode_builder_options_ajax'));
+        add_action('wp_ajax_calendari_builder_note_groups', array($this, 'handle_builder_note_groups_ajax'));
         add_action('wp_ajax_calendari_save_exam_record', array($this, 'handle_exam_save_ajax'));
         add_action('wp_ajax_calendari_save_degree_session', array($this, 'handle_degree_save_ajax'));
     }
@@ -901,6 +902,111 @@ final class Calendari_Admin {
         echo '</nav>';
     }
 
+    private function sanitize_builder_notes(mixed $raw): array {
+        $data = is_string($raw) ? json_decode($raw, true) : null;
+        $clean = array();
+        if (!is_array($data)) {
+            return $clean;
+        }
+        foreach (array_slice($data, 0, 200, true) as $group => $tabs) {
+            if (!is_array($tabs)) {
+                continue;
+            }
+            $group = trim(sanitize_text_field((string) $group));
+            foreach (array('table', 'scritta', 'orale') as $tab) {
+                $text = isset($tabs[$tab]) && is_string($tabs[$tab]) ? sanitize_textarea_field($tabs[$tab]) : '';
+                $text = mb_substr($text, 0, 2000);
+                if ('' !== trim($text)) {
+                    $clean[$group][$tab] = $text;
+                }
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Groups shown by the calendar selected in the builder; the empty string stands for records without group.
+     */
+    private function builder_note_groups(string $tipologia, string $aa_id, string $tipo_corso, string $tipo_appello, string $filtro_tipo_prova): array {
+        if ('esami' !== $tipologia || '' === $aa_id || '' === $tipo_corso) {
+            return array('');
+        }
+        $tipo_prova = match ($filtro_tipo_prova) {
+            'orali' => 'Orale',
+            'scritte' => 'Scritta',
+            default => '',
+        };
+        $records = $this->db->find_calendar(
+            $aa_id,
+            Calendari_Format::normalize_course_type($tipo_corso),
+            $tipo_prova,
+            '',
+            'straordinario' === $tipo_appello ? 'Straordinario' : 'Ordinario'
+        );
+        $groups = array();
+        foreach ($records as $record) {
+            $name = trim((string) ($record['gruppo'] ?? ''));
+            if (!in_array($name, $groups, true)) {
+                $groups[] = $name;
+            }
+        }
+
+        return $groups ? $groups : array('');
+    }
+
+    /**
+     * Builds the "note" attribute. Blocks are separated by "||"; a block is "group§tab=line|line" (tab empty for the
+     * table view). The table note of a calendar without group is written without key.
+     */
+    private function build_note_attribute(array $data, array $groups, string $view): string {
+        $tabs = 'tabs' === $view ? array('scritta', 'orale') : array('table');
+        $blocks = array();
+        foreach ($groups as $group) {
+            foreach ($tabs as $tab) {
+                $lines = array();
+                foreach (preg_split('/\R/', (string) ($data[$group][$tab] ?? '')) as $line) {
+                    $line = trim(sanitize_text_field($line));
+                    if ('' !== $line) {
+                        $lines[] = str_replace(array('|', '"', '[', ']', '='), array('/', '&quot;', '&#91;', '&#93;', '&#61;'), $line);
+                    }
+                }
+                if (!$lines) {
+                    continue;
+                }
+                $text = implode('|', $lines);
+                if ('' === $group && 'table' === $tab) {
+                    $blocks[] = $text;
+                    continue;
+                }
+                $key = str_replace(array('§', '|', '"', '[', ']', '='), array('', '&#124;', '&quot;', '&#91;', '&#93;', '&#61;'), $group);
+                $blocks[] = $key . '§' . ('table' === $tab ? '' : $tab) . '=' . $text;
+            }
+        }
+
+        return $blocks ? ' note="' . implode('||', $blocks) . '"' : '';
+    }
+
+    public function handle_builder_note_groups_ajax(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Permessi insufficienti.', 'calendari')), 403);
+        }
+        if (!check_ajax_referer('calendari_shortcode_builder_options', 'nonce', false)) {
+            wp_send_json_error(array('message' => __('Richiesta scaduta. Ricarica la pagina.', 'calendari')), 403);
+        }
+
+        $tipologia = sanitize_key($this->ajax_filter_value('builder_tipologia'));
+        $aa_id = Calendari_Format::normalize_academic_year_id($this->ajax_filter_value('builder_aa_id'));
+        $tipo_corso = strtolower(Calendari_Format::normalize_course_type(sanitize_text_field($this->ajax_filter_value('builder_tipo_corso'))));
+        $tipo_appello = sanitize_key($this->ajax_filter_value('builder_tipo_appello'));
+        $filtro = sanitize_key($this->ajax_filter_value('builder_filtro_tipo_prova'));
+        if (!in_array($tipologia, array('esami', 'laurea'), true)) {
+            wp_send_json_error(array('message' => __('Tipologia di calendario non valida.', 'calendari')), 400);
+        }
+
+        wp_send_json_success(array('groups' => $this->builder_note_groups($tipologia, $aa_id, $tipo_corso, $tipo_appello, $filtro)));
+    }
+
     private function render_shortcode_builder(): void {
         $requested_tipologia = wp_unslash($_GET['builder_tipologia'] ?? '');
         $tipologia = is_scalar($requested_tipologia) ? sanitize_key((string) $requested_tipologia) : '';
@@ -916,9 +1022,7 @@ final class Calendari_Admin {
             ? $requested_tipo_appello
             : 'ordinario';
         $view = sanitize_key($_GET['builder_view'] ?? 'table');
-        $note_raw = sanitize_textarea_field(wp_unslash($_GET['builder_note'] ?? ''));
-        $note_scheda = sanitize_key($_GET['builder_note_scheda'] ?? 'entrambe');
-        $note_scheda = in_array($note_scheda, array('entrambe', 'scritta', 'orale'), true) ? $note_scheda : 'entrambe';
+        $notes_data = $this->sanitize_builder_notes(wp_unslash($_GET['builder_notes'] ?? ''));
         $aa_options = 'laurea' === $tipologia
             ? $this->degree_db->distinct_aa_ids()
             : ('esami' === $tipologia ? $this->db->distinct_aa_ids() : array());
@@ -944,21 +1048,8 @@ final class Calendari_Admin {
         $tabbed_view_enabled = $is_cds_course && 'tutti' === $filtro_tipo_prova;
         $allowed_views = $tabbed_view_enabled ? array('table', 'tabs') : array('table');
         $view = in_array($view, $allowed_views, true) ? $view : 'table';
-        // Notes are stored in one shortcode attribute: one line per note, separated by "|"; quotes and brackets are escaped.
-        $note_lines = array();
-        foreach (preg_split('/\R/', $note_raw) as $note_line) {
-            $note_line = trim(sanitize_text_field($note_line));
-            if ('' !== $note_line) {
-                $note_lines[] = str_replace(array('|', '"', '[', ']'), array('/', '&quot;', '&#91;', '&#93;'), $note_line);
-            }
-        }
-        $note_attributes = '';
-        if ($note_lines) {
-            $note_attributes = ' note="' . implode('|', $note_lines) . '"';
-            if ('tabs' === $view) {
-                $note_attributes .= ' note_scheda="' . $note_scheda . '"';
-            }
-        }
+        $note_groups = $this->builder_note_groups($tipologia, $aa_id, $tipo_corso, $tipo_appello, $filtro_tipo_prova);
+        $note_attributes = $this->build_note_attribute($notes_data, $note_groups, $view);
         $shortcode = '';
         if ('laurea' === $tipologia && '' !== $aa_id) {
             $shortcode = '[calendari tipologia="laurea" aa_id="' . $aa_id . '" view="' . $view . '"' . $note_attributes . ']';
@@ -1018,21 +1109,46 @@ final class Calendari_Admin {
                     <option value="ordinario" <?php selected($tipo_appello, 'ordinario'); ?>><?php esc_html_e('Ordinario', 'calendari'); ?></option>
                     <option value="straordinario" <?php selected($tipo_appello, 'straordinario'); ?>><?php esc_html_e('Straordinario', 'calendari'); ?></option>
                 </select></label>
-                <label class="<?php echo 'tabs' === $view ? '' : 'is-disabled'; ?>"><span><?php esc_html_e('Scheda delle note', 'calendari'); ?></span><select name="builder_note_scheda" <?php disabled('tabs' !== $view); ?>>
-                    <option value="entrambe" <?php selected($note_scheda, 'entrambe'); ?>><?php esc_html_e('Entrambe le schede', 'calendari'); ?></option>
-                    <option value="scritta" <?php selected($note_scheda, 'scritta'); ?>><?php esc_html_e('Prova scritta', 'calendari'); ?></option>
-                    <option value="orale" <?php selected($note_scheda, 'orale'); ?>><?php esc_html_e('Prova orale', 'calendari'); ?></option>
-                </select></label>
-                <label class="calendari-builder-note-field <?php echo '' === $tipologia ? 'is-disabled' : ''; ?>"><span><?php esc_html_e('Note', 'calendari'); ?></span><textarea name="builder_note" rows="3" maxlength="1000" placeholder="<?php echo esc_attr__('Una nota per riga, mostrata sotto la tabella.', 'calendari'); ?>" <?php disabled('' === $tipologia); ?>><?php echo esc_textarea($note_raw); ?></textarea></label>
-                <button type="submit" class="button button-primary calendari-builder-preview-button" <?php disabled('' === $tipologia); ?>>
-                    <i class="ti ti-eye" aria-hidden="true"></i>
-                    <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
-                </button>
+                <input type="hidden" name="builder_notes" value="<?php echo esc_attr(wp_json_encode((object) $notes_data)); ?>">
+                <div class="calendari-builder-actions">
+                    <button type="button" class="button calendari-builder-note-button" data-open-builder-notes <?php disabled(true); ?>>
+                        <i class="ti ti-notes" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Note', 'calendari'); ?></span>
+                        <span class="calendari-builder-note-count" data-builder-note-count hidden></span>
+                    </button>
+                    <button type="submit" class="button button-primary calendari-builder-preview-button" <?php disabled('' === $tipologia); ?>>
+                        <i class="ti ti-eye" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
+                    </button>
+                </div>
                 <span class="screen-reader-text" data-builder-status role="status" aria-live="polite"></span>
                 <?php if ($validation_message) : ?>
                     <div id="calendari-builder-validation" class="calendari-builder-validation calendari-status-notice is-error" role="alert" aria-live="assertive"><p><?php echo esc_html($validation_message); ?></p></div>
                 <?php endif; ?>
             </form>
+            <dialog class="calendari-degree-modal calendari-notes-modal" id="calendari-builder-notes-modal" aria-labelledby="calendari-builder-notes-title">
+                <div class="calendari-degree-modal-form">
+                    <header class="calendari-degree-modal-header">
+                        <div>
+                            <p class="calendari-degree-modal-eyebrow"><?php esc_html_e('Generatore shortcode', 'calendari'); ?></p>
+                            <h2 id="calendari-builder-notes-title"><?php esc_html_e('Note', 'calendari'); ?></h2>
+                        </div>
+                    </header>
+                    <p class="calendari-notes-modal-hint" data-notes-hint></p>
+                    <p class="calendari-notes-modal-status" data-notes-status role="status" hidden></p>
+                    <div class="calendari-degree-modal-fields calendari-notes-modal-fields" data-notes-fields></div>
+                    <footer class="calendari-degree-modal-actions">
+                        <button type="button" class="button calendari-degree-cancel-button" data-notes-cancel>
+                            <i class="ti ti-x" aria-hidden="true"></i>
+                            <span><?php esc_html_e('Annulla', 'calendari'); ?></span>
+                        </button>
+                        <button type="button" class="button button-primary calendari-degree-save-button" data-notes-save>
+                            <i class="ti ti-device-floppy" aria-hidden="true"></i>
+                            <span><?php esc_html_e('Salva', 'calendari'); ?></span>
+                        </button>
+                    </footer>
+                </div>
+            </dialog>
             <?php if (!$builder_validation_attempted && 'laurea' === $tipologia && !$aa_options) : ?>
                 <div class="calendari-builder-validation calendari-status-notice" role="status"><p><?php esc_html_e('Il database non contiene ancora anni accademici per le sessioni di laurea.', 'calendari'); ?></p></div>
             <?php elseif (!$builder_validation_attempted && 'esami' === $tipologia && (!$aa_options || !$course_options)) : ?>
