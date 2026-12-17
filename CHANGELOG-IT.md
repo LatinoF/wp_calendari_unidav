@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.15.9 - 17/12/2026
+
+**Tipo:** Patch
+
+Nei selettori di data i pallini di apertura e chiusura prenotazioni sono ora entrambi arancioni.
+
+- Il tooltip al passaggio del mouse continua a indicare quale data è.
+
 ## v4.15.8 - 17/12/2026
 
 **Tipo:** Patch

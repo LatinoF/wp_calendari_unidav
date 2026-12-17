@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.15.9 - 2026-12-17
+
+### Description
+Show the booking opening and booking closing dots in orange in the date pickers.
+
+### Type
+Patch
+
+### Notes
+- Booking opening was green; both booking dots are now orange. The hover tooltip still names the date.
+
 ## v4.15.8 - 2026-12-17
 
 ### Description
