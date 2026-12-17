@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.16.4 - 17/12/2026
+
+**Tipo:** Patch
+
+Nelle etichette di Formato "globale" e "note" sono ora tra parentesi.
+
+- Etichette: ACCENT (GLOBALE), ACCENT (NOTE), FONT WEIGHT (NOTE).
+
 ## v4.16.3 - 17/12/2026
 
 **Tipo:** Patch

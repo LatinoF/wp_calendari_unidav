@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.16.4 - 2026-12-17
+
+### Description
+Formato labels now show "globale" and "note" in parentheses.
+
+### Type
+Patch
+
+### Notes
+- Labels: ACCENT (GLOBALE), ACCENT (NOTE), FONT WEIGHT (NOTE).
+
 ## v4.16.3 - 2026-12-17
 
 ### Description

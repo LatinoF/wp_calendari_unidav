@@ -1388,11 +1388,11 @@ final class Calendari_Admin {
                 <?php wp_nonce_field('calendari_save_graphics', 'calendari_graphics_nonce'); ?>
                 <div class="calendari-settings-grid">
                     <div class="calendari-setting-control">
-                        <?php $this->render_color_setting('accent_color', 'ACCENT GLOBALE', $settings['accent_color']); ?>
+                        <?php $this->render_color_setting('accent_color', 'ACCENT (GLOBALE)', $settings['accent_color']); ?>
                         <?php $this->render_graphics_reset_button('accent_color', 'Accent globale'); ?>
                     </div>
                     <div class="calendari-setting-control">
-                        <?php $this->render_color_setting('note_accent_color', 'ACCENT NOTE', $settings['note_accent_color'], 'Accent note', array('#E9B949', '#F59E0B', '#EA580C', '#DC2626', '#16A34A', '#0891B2', '#2563EB', '#7C3AED')); ?>
+                        <?php $this->render_color_setting('note_accent_color', 'ACCENT (NOTE)', $settings['note_accent_color'], 'Accent note', array('#E9B949', '#F59E0B', '#EA580C', '#DC2626', '#16A34A', '#0891B2', '#2563EB', '#7C3AED')); ?>
                         <?php $this->render_graphics_reset_button('note_accent_color', 'Accent note'); ?>
                     </div>
                     <div class="calendari-setting-control">
@@ -1408,7 +1408,7 @@ final class Calendari_Admin {
                     </div>
                     <div class="calendari-setting-control">
                         <label>
-                            <span><?php esc_html_e('FONT WEIGHT NOTE', 'calendari'); ?></span>
+                            <span><?php esc_html_e('FONT WEIGHT (NOTE)', 'calendari'); ?></span>
                             <select name="note_font_weight">
                                 <?php foreach ($this->get_note_font_weight_options() as $weight => $weight_label) : ?>
                                     <option value="<?php echo esc_attr((string) $weight); ?>" <?php selected((int) $settings['note_font_weight'], $weight); ?>><?php echo esc_html($weight_label); ?></option>
