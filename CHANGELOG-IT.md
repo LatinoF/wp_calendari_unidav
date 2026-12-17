@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.15.10 - 17/12/2026
+
+**Tipo:** Patch
+
+Nella pagina Calendari non compaiono più gli avvisi di altri plugin e temi tra il titolo e le schede.
+
+- Gli avvisi di amministrazione vengono nascosti solo nella schermata Calendari; nelle altre pagine di WordPress restano visibili.
+- Gli avvisi inseriti da script dopo il caricamento vengono nascosti anche tramite CSS.
+
 ## v4.15.9 - 17/12/2026
 
 **Tipo:** Patch

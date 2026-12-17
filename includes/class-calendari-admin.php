@@ -19,12 +19,25 @@ final class Calendari_Admin {
         add_action('admin_post_calendari_export_degree_xlsx', array($this, 'handle_export_degree_xlsx'));
         add_action('wp_ajax_calendari_clear_log', array($this, 'handle_clear_log_ajax'));
         add_action('wp_ajax_calendari_revert_log', array($this, 'handle_revert_log_ajax'));
+        add_action('in_admin_header', array($this, 'suppress_foreign_notices'), 0);
         add_action('admin_post_calendari_export_log', array($this, 'handle_export_log'));
         add_action('wp_ajax_calendari_filter_database', array($this, 'handle_filter_ajax'));
         add_action('wp_ajax_calendari_reset_graphics', array($this, 'handle_graphics_reset_ajax'));
         add_action('wp_ajax_calendari_shortcode_builder_options', array($this, 'handle_shortcode_builder_options_ajax'));
         add_action('wp_ajax_calendari_save_exam_record', array($this, 'handle_exam_save_ajax'));
         add_action('wp_ajax_calendari_save_degree_session', array($this, 'handle_degree_save_ajax'));
+    }
+
+    public function suppress_foreign_notices(): void {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if (!$screen || 'toplevel_page_calendari' !== $screen->id) {
+            return;
+        }
+
+        remove_all_actions('admin_notices');
+        remove_all_actions('all_admin_notices');
+        remove_all_actions('user_admin_notices');
+        remove_all_actions('network_admin_notices');
     }
 
     public function register_menu(): void {

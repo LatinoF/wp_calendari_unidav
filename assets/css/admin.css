@@ -2645,3 +2645,10 @@
 .calendari-date-picker-dot.is-pw {
     background: #6941C6;
 }
+
+.calendari-admin .calendari-admin-header .notice,
+.calendari-admin .calendari-admin-header .updated,
+.calendari-admin .calendari-admin-header .error,
+.calendari-admin .calendari-admin-header .update-nag {
+    display: none !important;
+}

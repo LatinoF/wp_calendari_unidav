@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.15.10 - 2026-12-17
+
+### Description
+Hide third-party admin notices on the Calendari screen so they no longer appear between the title and the tab bar.
+
+### Type
+Patch
+
+### Notes
+- Notice hooks are cleared in in_admin_header only on the toplevel_page_calendari screen; other admin pages are unaffected.
+- A CSS rule also hides notices that scripts inject into the header after load.
+
 ## v4.15.9 - 2026-12-17
 
 ### Description
