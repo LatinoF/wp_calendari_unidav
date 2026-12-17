@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.16.5 - 2026-12-17
+
+### Description
+Fixed a thin white line between the table border and the header on the rounded corners of generated tables.
+
+### Type
+Patch
+
+### Notes
+- The table wrapper background now matches its border color, so the anti-aliased edge of the rounded corners no longer shows the white card color.
+
 ## v4.16.4 - 2026-12-17
 
 ### Description

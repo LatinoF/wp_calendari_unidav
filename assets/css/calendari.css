@@ -214,7 +214,7 @@
 }
 
 .calendari-table-wrap {
-    background: var(--calendari-card);
+    background: var(--calendari-border);
     border: 1px solid var(--calendari-border);
     border-radius: var(--calendari-table-radius, 10px);
     overflow: hidden;

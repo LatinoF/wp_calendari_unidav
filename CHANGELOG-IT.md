@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.16.5 - 17/12/2026
+
+**Tipo:** Patch
+
+Corretta una sottile linea bianca tra il bordo e l'intestazione negli angoli arrotondati delle tabelle generate.
+
+- Lo sfondo del contenitore della tabella ha ora lo stesso colore del bordo, quindi il bordo sfumato degli angoli arrotondati non lascia più intravedere il bianco della scheda.
+
 ## v4.16.4 - 17/12/2026
 
 **Tipo:** Patch
