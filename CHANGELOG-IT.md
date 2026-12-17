@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.15.11 - 17/12/2026
+
+**Tipo:** Patch
+
+Al caricamento delle schede (in particolare Shortcode) non compaiono più per un istante i menu a tendina nativi con testo e font diversi.
+
+- I menu nativi restano nascosti, con l’altezza già riservata, finché non vengono sostituiti dai menu personalizzati.
+- Se lo script non parte, i menu diventano comunque visibili dopo 2 secondi.
+
 ## v4.15.10 - 17/12/2026
 
 **Tipo:** Patch

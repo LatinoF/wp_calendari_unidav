@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.15.11 - 2026-12-17
+
+### Description
+Stop the flash of native select menus (different font and raw option text) while admin tabs load, notably the Shortcode tab.
+
+### Type
+Patch
+
+### Notes
+- Native selects are hidden with their final height reserved until the custom dropdowns replace them.
+- A CSS animation reveals them after 2 seconds if the script fails to run.
+
 ## v4.15.10 - 2026-12-17
 
 ### Description

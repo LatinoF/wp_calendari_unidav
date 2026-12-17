@@ -2188,6 +2188,18 @@
     width: 100%;
 }
 
+.calendari-admin select:not(.calendari-native-select-value) {
+    animation: calendari-select-reveal 0s linear 2s forwards;
+    height: var(--calendari-control-height);
+    visibility: hidden;
+}
+
+@keyframes calendari-select-reveal {
+    to {
+        visibility: visible;
+    }
+}
+
 .calendari-admin .calendari-native-select-value {
     clip-path: inset(50%);
     height: 1px !important;
