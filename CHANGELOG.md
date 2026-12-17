@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.16.2 - 2026-12-17
+
+### Description
+The Note button now sits in the builder grid right after the last dropdown, and the Formato tab gets a note accent color and a note font weight.
+
+### Type
+Patch
+
+### Notes
+- New Formato settings: "Accent note" (default #E9B949) and "Peso font note" (default 400), each with a reset button and live preview.
+- The note background, border and text colors are derived from the note accent, like the other colors.
+- The sample table in the Formato preview now shows a sample note.
+
 ## v4.16.1 - 2026-12-17
 
 ### Description

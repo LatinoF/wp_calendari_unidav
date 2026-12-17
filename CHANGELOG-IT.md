@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.16.2 - 17/12/2026
+
+**Tipo:** Patch
+
+Il pulsante Note si trova ora nella griglia del generatore, subito dopo l'ultimo menu a tendina, e la scheda Formato ha un accent e un peso del font per le note.
+
+- Nuove impostazioni in Formato: "Accent note" (predefinito #E9B949) e "Peso font note" (predefinito 400), ciascuna con pulsante di reset e anteprima in tempo reale.
+- Sfondo, bordo e testo delle note sono derivati dall'accent delle note, come per gli altri colori.
+- La tabella di esempio nell'anteprima di Formato mostra ora una nota di esempio.
+
 ## v4.16.1 - 17/12/2026
 
 **Tipo:** Patch

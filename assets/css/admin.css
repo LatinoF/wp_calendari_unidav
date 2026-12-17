@@ -748,6 +748,10 @@
     --calendari-line: var(--format-preview-line, #dcebf0);
     --calendari-border: var(--format-preview-border, #3692b1);
     --calendari-contrast: var(--format-preview-contrast, #f7fbfc);
+    --calendari-note-bg: var(--format-preview-note-bg, #fdf6e3);
+    --calendari-note-border: var(--format-preview-note-border, #f6e3b6);
+    --calendari-note-ink: var(--format-preview-note-ink, #755d25);
+    --calendari-note-weight: var(--format-preview-note-weight, 400);
     --calendari-table-radius: var(--format-preview-radius, 10px);
     --calendari-table-font-size: var(--format-preview-font-size, .95rem);
     --calendari-font-family: var(--format-preview-font-family, "Nunito", system-ui, sans-serif);
@@ -1188,12 +1192,8 @@
     content: none;
 }
 
-.calendari-builder-actions {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    grid-column: 1 / -1;
+.calendari-builder-note-cell {
+    align-self: end;
 }
 
 .calendari-admin .calendari-builder-note-button {

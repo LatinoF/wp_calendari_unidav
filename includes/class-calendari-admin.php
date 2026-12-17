@@ -1109,18 +1109,18 @@ final class Calendari_Admin {
                     <option value="ordinario" <?php selected($tipo_appello, 'ordinario'); ?>><?php esc_html_e('Ordinario', 'calendari'); ?></option>
                     <option value="straordinario" <?php selected($tipo_appello, 'straordinario'); ?>><?php esc_html_e('Straordinario', 'calendari'); ?></option>
                 </select></label>
-                <input type="hidden" name="builder_notes" value="<?php echo esc_attr(wp_json_encode((object) $notes_data)); ?>">
-                <div class="calendari-builder-actions">
+                <div class="calendari-builder-note-cell">
                     <button type="button" class="button calendari-builder-note-button" data-open-builder-notes <?php disabled(true); ?>>
                         <i class="ti ti-notes" aria-hidden="true"></i>
                         <span><?php esc_html_e('Note', 'calendari'); ?></span>
                         <span class="calendari-builder-note-count" data-builder-note-count hidden></span>
                     </button>
-                    <button type="submit" class="button button-primary calendari-builder-preview-button" <?php disabled('' === $tipologia); ?>>
-                        <i class="ti ti-eye" aria-hidden="true"></i>
-                        <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
-                    </button>
                 </div>
+                <input type="hidden" name="builder_notes" value="<?php echo esc_attr(wp_json_encode((object) $notes_data)); ?>">
+                <button type="submit" class="button button-primary calendari-builder-preview-button" <?php disabled('' === $tipologia); ?>>
+                    <i class="ti ti-eye" aria-hidden="true"></i>
+                    <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
+                </button>
                 <span class="screen-reader-text" data-builder-status role="status" aria-live="polite"></span>
                 <?php if ($validation_message) : ?>
                     <div id="calendari-builder-validation" class="calendari-builder-validation calendari-status-notice is-error" role="alert" aria-live="assertive"><p><?php echo esc_html($validation_message); ?></p></div>
@@ -1377,6 +1377,7 @@ final class Calendari_Admin {
             $settings['font_family'] = $this->get_graphics_defaults()['font_family'];
         }
         $settings['date_format'] = Calendari_Format::sanitize_date_format($settings['date_format'] ?? '') ?: $this->get_graphics_defaults()['date_format'];
+        $settings['note_font_weight'] = $this->sanitize_note_font_weight($settings['note_font_weight'] ?? 400);
         $preview_requested = isset($_POST['calendari_generate_preview']);
         ?>
         <div class="calendari-card calendari-format-settings-card">
@@ -1426,6 +1427,21 @@ final class Calendari_Admin {
                         </label>
                         <?php $this->render_graphics_reset_button('date_format', 'il formato data'); ?>
                     </div>
+                    <div class="calendari-setting-control">
+                        <?php $this->render_color_setting('note_accent_color', 'ACCENT NOTE', $settings['note_accent_color'], 'Accent note', array('#E9B949', '#F59E0B', '#EA580C', '#DC2626', '#16A34A', '#0891B2', '#2563EB', '#7C3AED')); ?>
+                        <?php $this->render_graphics_reset_button('note_accent_color', 'Accent note'); ?>
+                    </div>
+                    <div class="calendari-setting-control">
+                        <label>
+                            <span><?php esc_html_e('PESO FONT NOTE', 'calendari'); ?></span>
+                            <select name="note_font_weight">
+                                <?php foreach ($this->get_note_font_weight_options() as $weight => $weight_label) : ?>
+                                    <option value="<?php echo esc_attr((string) $weight); ?>" <?php selected((int) $settings['note_font_weight'], $weight); ?>><?php echo esc_html($weight_label); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <?php $this->render_graphics_reset_button('note_font_weight', 'Peso font note'); ?>
+                    </div>
                 </div>
                 <div class="calendari-settings-actions">
                     <button type="submit" name="calendari_generate_preview" value="1" class="button calendari-settings-preview">
@@ -1464,6 +1480,7 @@ final class Calendari_Admin {
         $latest_academic_year = $academic_years[0] ?? '';
         $settings = $this->get_graphics_settings();
         $colors = Calendari_Colors::derive($settings['accent_color']);
+        $note_colors = Calendari_Colors::derive_note($settings['note_accent_color']);
         $font_families = array(
             'inherit' => 'inherit',
             'Nunito' => '"Nunito", system-ui, sans-serif',
@@ -1478,7 +1495,7 @@ final class Calendari_Admin {
             'Courier New' => '"Courier New", Courier, monospace',
         );
         $preview_style = sprintf(
-            '--format-preview-accent:%s;--format-preview-header:%s;--format-preview-deep:%s;--format-preview-soft:%s;--format-preview-row:%s;--format-preview-surface:%s;--format-preview-card:%s;--format-preview-ink:%s;--format-preview-muted:%s;--format-preview-line:%s;--format-preview-border:%s;--format-preview-contrast:%s;--format-preview-radius:%dpx;--format-preview-font-size:%srem;--format-preview-font-family:%s;',
+            '--format-preview-accent:%s;--format-preview-header:%s;--format-preview-deep:%s;--format-preview-soft:%s;--format-preview-row:%s;--format-preview-surface:%s;--format-preview-card:%s;--format-preview-ink:%s;--format-preview-muted:%s;--format-preview-line:%s;--format-preview-border:%s;--format-preview-contrast:%s;--format-preview-note-bg:%s;--format-preview-note-border:%s;--format-preview-note-ink:%s;--format-preview-note-weight:%d;--format-preview-radius:%dpx;--format-preview-font-size:%srem;--format-preview-font-family:%s;',
             $colors['accent'],
             $colors['header'],
             $colors['deep'],
@@ -1491,6 +1508,10 @@ final class Calendari_Admin {
             $colors['line'],
             $colors['border'],
             $colors['contrast'],
+            $note_colors['bg'],
+            $note_colors['border'],
+            $note_colors['ink'],
+            $this->sanitize_note_font_weight($settings['note_font_weight'] ?? 400),
             max(0, min(40, absint($settings['border_radius']))),
             number_format($this->sanitize_table_font_size($settings['table_font_size']), 2, '.', ''),
             $font_families[$settings['font_family']] ?? $font_families['Nunito']
@@ -1505,10 +1526,16 @@ final class Calendari_Admin {
             <?php else : ?>
                 <?php
                 $shortcode = new Calendari_Shortcode($this->db, $this->degree_db);
+                $sample_note = array();
+                foreach ($this->builder_note_groups('esami', $latest_academic_year, 'cds', 'ordinario', 'tutti') as $sample_group) {
+                    $sample_note[$sample_group] = array('table' => __('Questa è una nota di esempio, mostrata sotto la tabella.', 'calendari'));
+                }
+                $sample_note_attribute = $this->build_note_attribute($sample_note, array_keys($sample_note), 'table');
                 echo $shortcode->render(array(
                     'aa_id' => $latest_academic_year,
                     'tipo_corso' => 'CDS',
                     'view' => 'table',
+                    'note' => preg_match('/note="([^"]*)"/', $sample_note_attribute, $sample_note_match) ? $sample_note_match[1] : '',
                     'mostra_tipo_prova' => 'mostra',
                 ));
                 ?>
@@ -1541,23 +1568,24 @@ final class Calendari_Admin {
         );
     }
 
-    private function render_color_setting(string $name, string $label, string $value): void {
+    private function render_color_setting(string $name, string $label, string $value, string $title = 'Accent', array $presets = array('#037AA4', '#2563EB', '#0F766E', '#D97706', '#BE123C', '#6D28D9', '#334155', '#111827')): void {
+        $control_id = 'calendari-' . sanitize_key(str_replace('_', '-', $name));
         ?>
         <div class="calendari-custom-color" data-color-picker>
-            <label for="calendari-accent-color-trigger"><span><?php esc_html_e($label, 'calendari'); ?></span></label>
-            <button type="button" id="calendari-accent-color-trigger" class="calendari-color-trigger" data-color-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="calendari-accent-color-popover">
+            <label for="<?php echo esc_attr($control_id); ?>-trigger"><span><?php esc_html_e($label, 'calendari'); ?></span></label>
+            <button type="button" id="<?php echo esc_attr($control_id); ?>-trigger" class="calendari-color-trigger" data-color-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="<?php echo esc_attr($control_id); ?>-popover">
                 <span class="calendari-color-swatch" data-color-preview style="--calendari-picked-color: <?php echo esc_attr($value); ?>;"></span>
-                <span class="screen-reader-text calendari-color-hex-value" data-color-value-label><?php echo esc_html(sprintf(__('Accent %s', 'calendari'), strtoupper($value))); ?></span>
+                <span class="screen-reader-text calendari-color-hex-value" data-color-value-label><?php echo esc_html(sprintf(__('%1$s %2$s', 'calendari'), $title, strtoupper($value))); ?></span>
             </button>
-            <dialog class="calendari-color-dialog" id="calendari-accent-color-popover" data-color-popover aria-labelledby="calendari-accent-color-title">
+            <dialog class="calendari-color-dialog" id="<?php echo esc_attr($control_id); ?>-popover" data-color-popover aria-labelledby="<?php echo esc_attr($control_id); ?>-title">
                 <div class="calendari-color-dialog-content">
                     <div class="calendari-color-dialog-heading">
                         <div>
-                            <h3 id="calendari-accent-color-title">Accent</h3>
+                            <h3 id="<?php echo esc_attr($control_id); ?>-title"><?php echo esc_html($title); ?></h3>
                         </div>
                     </div>
                     <div class="calendari-color-presets" role="group" aria-label="Colori suggeriti">
-                        <?php foreach (array('#037AA4', '#2563EB', '#0F766E', '#D97706', '#BE123C', '#6D28D9', '#334155', '#111827') as $preset) : ?>
+                        <?php foreach ($presets as $preset) : ?>
                             <button type="button" class="calendari-color-preset" data-color-preset="<?php echo esc_attr($preset); ?>" aria-label="<?php echo esc_attr(sprintf(__('Scegli %s', 'calendari'), $preset)); ?>" title="<?php echo esc_attr($preset); ?>" style="--calendari-picked-color: <?php echo esc_attr($preset); ?>;"></button>
                         <?php endforeach; ?>
                     </div>
@@ -1593,6 +1621,8 @@ final class Calendari_Admin {
             'font_family' => array_key_exists($font_family, $font_options) ? $font_family : $defaults['font_family'],
             'table_font_size' => $this->sanitize_table_font_size(wp_unslash($_POST['table_font_size'] ?? $defaults['table_font_size']), (float) $defaults['table_font_size']),
             'accent_color' => $this->sanitize_color($_POST['accent_color'] ?? '', $defaults['accent_color']),
+            'note_accent_color' => $this->sanitize_color($_POST['note_accent_color'] ?? '', $defaults['note_accent_color']),
+            'note_font_weight' => $this->sanitize_note_font_weight(wp_unslash($_POST['note_font_weight'] ?? $defaults['note_font_weight']), (int) $defaults['note_font_weight']),
             'date_format' => Calendari_Format::sanitize_date_format(wp_unslash($_POST['date_format'] ?? '')) ?: $defaults['date_format'],
         );
         update_option('calendari_graphics', $settings);
@@ -1638,8 +1668,26 @@ final class Calendari_Admin {
             'font_family' => 'Nunito',
             'table_font_size' => 0.95,
             'accent_color' => '#037aa4',
+            'note_accent_color' => '#e9b949',
+            'note_font_weight' => 400,
             'date_format' => 'd/m/Y',
         );
+    }
+
+    private function get_note_font_weight_options(): array {
+        return array(
+            400 => __('Normale (400)', 'calendari'),
+            500 => __('Medio (500)', 'calendari'),
+            600 => __('Semibold (600)', 'calendari'),
+            700 => __('Grassetto (700)', 'calendari'),
+            800 => __('Extra grassetto (800)', 'calendari'),
+        );
+    }
+
+    private function sanitize_note_font_weight(mixed $value, int $fallback = 400): int {
+        $weight = is_scalar($value) && is_numeric($value) ? (int) $value : $fallback;
+
+        return array_key_exists($weight, $this->get_note_font_weight_options()) ? $weight : $fallback;
     }
 
     private function sanitize_table_font_size(mixed $value, float $fallback = 0.95): float {

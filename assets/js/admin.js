@@ -1127,7 +1127,7 @@
             if (!control) {
                 return;
             }
-            if ('accent_color' === field && typeof control.calendariSetColor === 'function') {
+            if (('accent_color' === field || 'note_accent_color' === field) && typeof control.calendariSetColor === 'function') {
                 control.calendariSetColor(value);
             } else {
                 control.value = value;
@@ -1291,7 +1291,7 @@
             function renderColor() {
                 var color = hsvToHex();
                 modalPreview.style.setProperty('--calendari-picked-color', color);
-                document.dispatchEvent(new CustomEvent('calendari:color-preview', { detail: { color: color } }));
+                document.dispatchEvent(new CustomEvent('calendari:color-preview', { detail: { color: color, field: hiddenInput.name } }));
                 hexInput.value = color.toUpperCase();
                 hexInput.removeAttribute('aria-invalid');
                 spectrum.style.setProperty('--calendari-picker-hue', 'hsl(' + hue + ' 100% 50%)');
@@ -1475,7 +1475,10 @@
         var fontInput = form.querySelector('[name="font_family"]');
         var sizeInput = form.querySelector('[name="table_font_size"]');
         var dateFormatInput = form.querySelector('[name="date_format"]');
+        var noteAccentInput = form.querySelector('[name="note_accent_color"]');
+        var noteWeightInput = form.querySelector('[name="note_font_weight"]');
         var draftAccentColor = '';
+        var draftNoteColor = '';
         var monthNames = [
             'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
             'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'
@@ -1531,6 +1534,15 @@
             };
         }
 
+        function deriveNoteColors(value) {
+            var hex = /^#[0-9a-f]{6}$/i.test(value || '') ? value.toLowerCase() : '#e9b949';
+            return {
+                bg: mixColor(hex, [255, 255, 255], .88),
+                border: mixColor(hex, [255, 255, 255], .65),
+                ink: mixColor(hex, [0, 0, 0], .5)
+            };
+        }
+
         function formatPreviewDate(isoDate, format) {
             var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
             if (!parts) {
@@ -1566,6 +1578,8 @@
                 ? Math.max(.75, Math.min(1.5, Number(sizeInput.value)))
                 : .95;
             var fontFamily = fontInput ? (fontFamilies[fontInput.value] || fontFamilies.Nunito) : fontFamilies.Nunito;
+            var noteColors = deriveNoteColors(draftNoteColor || (noteAccentInput ? noteAccentInput.value : ''));
+            var noteWeight = noteWeightInput && /^[4-8]00$/.test(noteWeightInput.value) ? noteWeightInput.value : '400';
 
             preview.querySelectorAll('.calendari-calendar').forEach(function (calendar) {
                 calendar.style.setProperty('--calendari-accent', colors.accent);
@@ -1583,6 +1597,10 @@
                 calendar.style.setProperty('--calendari-table-radius', radius + 'px');
                 calendar.style.setProperty('--calendari-table-font-size', fontSize + 'rem');
                 calendar.style.setProperty('--calendari-font-family', fontFamily);
+                calendar.style.setProperty('--calendari-note-bg', noteColors.bg);
+                calendar.style.setProperty('--calendari-note-border', noteColors.border);
+                calendar.style.setProperty('--calendari-note-ink', noteColors.ink);
+                calendar.style.setProperty('--calendari-note-weight', noteWeight);
             });
 
             if (dateFormatInput) {
@@ -1596,16 +1614,27 @@
             if (event.target === accentInput) {
                 draftAccentColor = '';
             }
+            if (event.target === noteAccentInput) {
+                draftNoteColor = '';
+            }
             updatePreview();
         });
         form.addEventListener('change', function (event) {
             if (event.target === accentInput) {
                 draftAccentColor = '';
             }
+            if (event.target === noteAccentInput) {
+                draftNoteColor = '';
+            }
             updatePreview();
         });
         document.addEventListener('calendari:color-preview', function (event) {
-            draftAccentColor = event.detail && event.detail.color ? event.detail.color : '';
+            var draft = event.detail && event.detail.color ? event.detail.color : '';
+            if (event.detail && 'note_accent_color' === event.detail.field) {
+                draftNoteColor = draft;
+            } else {
+                draftAccentColor = draft;
+            }
             updatePreview();
         });
         updatePreview();

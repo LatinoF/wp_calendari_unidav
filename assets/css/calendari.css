@@ -11,6 +11,11 @@
     --calendari-line: color-mix(in srgb, var(--calendari-accent) 18%, white);
     --calendari-border: color-mix(in srgb, var(--calendari-accent) 80%, white);
     --calendari-contrast: color-mix(in srgb, var(--calendari-accent) 4%, white);
+    --calendari-note-accent: #e9b949;
+    --calendari-note-bg: color-mix(in srgb, var(--calendari-note-accent) 12%, white);
+    --calendari-note-border: color-mix(in srgb, var(--calendari-note-accent) 35%, white);
+    --calendari-note-ink: color-mix(in srgb, var(--calendari-note-accent) 50%, black);
+    --calendari-note-weight: 400;
     background: transparent;
     border: 0;
     border-radius: 0;
@@ -79,10 +84,10 @@
 }
 
 .calendari-group-note {
-    background: color-mix(in srgb, #e9b949 12%, white);
-    border: 1px solid color-mix(in srgb, #e9b949 35%, white);
+    background: var(--calendari-note-bg);
+    border: 1px solid var(--calendari-note-border);
     border-radius: 10px;
-    color: color-mix(in srgb, #9a6d11 85%, black);
+    color: var(--calendari-note-ink);
     margin-top: 1rem;
     padding: .8rem 1rem;
 }
@@ -90,6 +95,7 @@
 .calendari-group-note p {
     color: inherit;
     font-size: .82rem;
+    font-weight: var(--calendari-note-weight, 400);
     line-height: 1.6;
     margin: 0;
 }
@@ -107,7 +113,8 @@
     margin-top: .45rem;
 }
 
-.calendari-extraordinary-notes li {
+.calendari-extraordinary-notes li,
+.calendari-extraordinary-notes li p {
     font-weight: 700;
 }
 
