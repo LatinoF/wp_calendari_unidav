@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.15.12 - 17/12/2026
+
+**Tipo:** Patch
+
+Rimosso il nascondimento temporaneo dei menu a tendina introdotto nella 4.15.11: i campi tornano visibili durante il caricamento.
+
+- Il nascondimento non risolveva il problema e impediva di osservarlo.
+
 ## v4.15.11 - 17/12/2026
 
 **Tipo:** Patch

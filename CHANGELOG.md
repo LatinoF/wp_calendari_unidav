@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.15.12 - 2026-12-17
+
+### Description
+Revert the temporary hiding of native select menus added in 4.15.11.
+
+### Type
+Patch
+
+### Notes
+- The hiding did not address the reported lowercase/uppercase flash and prevented observing it.
+
 ## v4.15.11 - 2026-12-17
 
 ### Description
