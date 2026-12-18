@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.17.2 - 18/12/2026
+
+**Tipo:** Patch
+
+Le card del launcher collegate al database hanno il titolo automatico, "non disponibile" è una casella da spuntare invece di un tipo di card e la sezione è un menu a tendina.
+
+- Le card Appelli d'Esame si chiamano "Calendario Esami CdS" (o "Calendario Esami" con il tipo di corso) e le card Sessioni di Laurea "Calendario Sessioni di Laurea"; per questi tipi i campi del titolo sono nascosti.
+- "Card non disponibile" è una casella disponibile per ogni tipo; il vecchio tipo "Non disponibile" viene ancora letto dagli shortcode esistenti.
+- La sezione è un menu a tendina con "Corsi di Laurea" e "Corsi Post Lauream e Corsi Online".
+
 ## v4.17.1 - 18/12/2026
 
 **Tipo:** Patch

@@ -1191,6 +1191,7 @@ final class Calendari_Admin {
         $types = Calendari_Launcher::card_types();
         $icons = Calendari_Launcher::icons();
         $courses = Calendari_Format::course_type_labels();
+        $sections = array_keys(Calendari_Launcher::sections());
         foreach (array_slice($data, 0, 60) as $item) {
             if (!is_array($item)) {
                 continue;
@@ -1209,18 +1210,27 @@ final class Calendari_Admin {
             } else {
                 $param = '';
             }
+            $section = isset($item['section']) && is_string($item['section']) ? trim(sanitize_text_field($item['section'])) : '';
+            $section = in_array($section, $sections, true) ? $section : $sections[0];
+            $off = !empty($item['off']);
             $text = static function (string $key) use ($item): string {
                 return isset($item[$key]) && is_string($item[$key]) ? mb_substr(trim(sanitize_text_field($item[$key])), 0, 160) : '';
             };
+            $title = $text('title');
+            $title2 = $text('title2');
+            if ('esami' === $type || 'laurea' === $type) {
+                list($title, $title2) = Calendari_Launcher::auto_title($type, $param);
+            }
             $cards[] = array(
                 'type' => $type,
-                'section' => $text('section'),
+                'section' => $section,
                 'icon' => isset($icons[$icon]) ? $icon : 'calendar',
-                'title' => $text('title'),
-                'title2' => $text('title2'),
-                'url' => 'disabled' === $type ? '' : (isset($item['url']) && is_string($item['url']) ? esc_url_raw(trim($item['url'])) : ''),
+                'title' => $title,
+                'title2' => $title2,
+                'url' => isset($item['url']) && is_string($item['url']) ? esc_url_raw(trim($item['url'])) : '',
                 'param' => $param,
-                'note' => 'esami' === $type || 'laurea' === $type ? '' : $text('note'),
+                'note' => $text('note'),
+                'off' => $off,
             );
         }
 
@@ -1231,14 +1241,14 @@ final class Calendari_Admin {
      * Message that explains why a card cannot be used yet; empty when it is valid.
      */
     private function launcher_card_message(array $card, string $aa_id): string {
+        if ('esami' === $card['type'] && '' === $card['param']) {
+            return __('Seleziona il tipo di corso.', 'calendari');
+        }
         if ('' === $card['title']) {
             return __('Inserisci il titolo della card.', 'calendari');
         }
-        if ('disabled' !== $card['type'] && '' === $card['url']) {
+        if (empty($card['off']) && '' === $card['url']) {
             return __('Inserisci l’indirizzo della card.', 'calendari');
-        }
-        if ('esami' === $card['type'] && '' === $card['param']) {
-            return __('Seleziona il tipo di corso.', 'calendari');
         }
         if (in_array($card['type'], array('esami', 'laurea'), true) && preg_match('/^\d{4}$/', $aa_id) && (int) $aa_id < Calendari_Launcher::DATABASE_MIN_YEAR) {
             return __('Le card collegate al database sono disponibili dall’anno accademico 2026/2027.', 'calendari');
@@ -1324,11 +1334,18 @@ final class Calendari_Admin {
         foreach (Calendari_Launcher::card_types() as $value => $label) {
             $type_options[] = array('value' => $value, 'label' => $label);
         }
+        $auto_titles = array('laurea' => Calendari_Launcher::auto_title('laurea', ''), 'esami' => array());
+        foreach (array_keys(Calendari_Format::course_type_labels()) as $course_code) {
+            $auto_titles['esami'][$course_code] = Calendari_Launcher::auto_title('esami', $course_code);
+        }
         $config = array(
             'types' => $type_options,
             'icons' => $icon_options,
             'courses' => $course_options,
-            'sections' => array('Corsi di Laurea', 'Corsi Post Lauream e Corsi Online'),
+            'sections' => array_values(array_map(static function (string $value, string $label): array {
+                return array('value' => $value, 'label' => $label);
+            }, array_keys(Calendari_Launcher::sections()), Calendari_Launcher::sections())),
+            'autoTitles' => $auto_titles,
         );
         (new Calendari_Shortcode($this->db, $this->degree_db))->enqueue_public_assets();
         ?>
@@ -1372,7 +1389,6 @@ final class Calendari_Admin {
                     </div>
                     <p class="calendari-notes-modal-status" data-modal-status role="status" hidden></p>
                     <div class="calendari-degree-modal-fields calendari-launcher-modal-fields" data-modal-fields></div>
-                    <datalist id="calendari-launcher-sections"></datalist>
                     <footer class="calendari-degree-modal-actions">
                         <button type="button" class="button calendari-degree-cancel-button" data-modal-cancel>
                             <i class="ti ti-x" aria-hidden="true"></i>

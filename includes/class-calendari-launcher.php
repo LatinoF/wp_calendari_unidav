@@ -6,8 +6,9 @@ defined('ABSPATH') || exit;
  * Launcher of an academic year: an accordion item with sections of cards that link to calendars.
  *
  * Shortcode: [calendari_aa anno="2026" cards="..."]. The "cards" attribute holds blocks separated by "||"; each block
- * is "type§section§icon§title§url§param§note". Titles use "^" as line break. Type is "esami", "laurea", "link" or
- * "disabled"; param is the course type for "esami" and "blank" (open in a new tab) for "link".
+ * is "type§section§icon§title§url§param§note§off". Titles use "^" as line break. Type is "esami", "laurea" or "link"
+ * ("disabled" is still read for older shortcodes); param is the course type for "esami" and "blank" (open in a new
+ * tab) for "link"; off is "1" for a card shown as not available.
  */
 final class Calendari_Launcher {
     /** First academic year whose database cards read their update date from the database. */
@@ -37,8 +38,35 @@ final class Calendari_Launcher {
             'esami' => __('Database Appelli d\'Esame', 'calendari'),
             'laurea' => __('Database Sessioni di Laurea', 'calendari'),
             'link' => __('Link o PDF', 'calendari'),
-            'disabled' => __('Non disponibile', 'calendari'),
         );
+    }
+
+    public static function sections(): array {
+        return array(
+            'Corsi di Laurea' => __('Corsi di Laurea', 'calendari'),
+            'Corsi Post Lauream e Corsi Online' => __('Corsi Post Lauream e Corsi Online', 'calendari'),
+        );
+    }
+
+    /**
+     * Title of a card linked to a database: array(first line, second line).
+     */
+    public static function auto_title(string $type, string $param): array {
+        if ('laurea' === $type) {
+            return array(__('Calendario Sessioni di Laurea', 'calendari'), '');
+        }
+        if ('esami' === $type) {
+            $course = Calendari_Format::normalize_course_type($param);
+            if ('CDS' === $course) {
+                return array(__('Calendario Esami CdS', 'calendari'), '');
+            }
+            $labels = Calendari_Format::course_type_labels();
+            if (isset($labels[$course])) {
+                return array(__('Calendario Esami', 'calendari'), $labels[$course]);
+            }
+        }
+
+        return array('', '');
     }
 
     /**
@@ -116,6 +144,7 @@ final class Calendari_Launcher {
                 self::encode_url((string) $card['url']),
                 self::encode_text((string) $card['param']),
                 self::encode_text((string) $card['note']),
+                !empty($card['off']) ? '1' : '',
             ));
         }
 
@@ -133,9 +162,9 @@ final class Calendari_Launcher {
         $icons = self::icons();
         $cards = array();
         foreach (explode('||', $raw) as $block) {
-            $fields = array_pad(explode('§', $block), 7, '');
+            $fields = array_pad(explode('§', $block), 8, '');
             $type = trim($fields[0]);
-            if (!isset($types[$type])) {
+            if (!isset($types[$type]) && 'disabled' !== $type) {
                 continue;
             }
             $title = trim(sanitize_text_field($decode($fields[3])));
@@ -151,6 +180,7 @@ final class Calendari_Launcher {
                 'url' => esc_url_raw(trim($decode($fields[4]))),
                 'param' => trim(sanitize_text_field($decode($fields[5]))),
                 'note' => trim(sanitize_text_field($decode($fields[6]))),
+                'off' => 'disabled' === $type || '1' === trim($fields[7]),
             );
         }
 
@@ -273,9 +303,9 @@ final class Calendari_Launcher {
             'note' => '',
         );
         $soon = __('Presto disponibile', 'calendari');
-        if ('disabled' === $card['type']) {
+        if ($card['off']) {
             $resolved['disabled'] = true;
-            $resolved['note'] = $card['note'];
+            $resolved['note'] = '' !== $card['note'] ? $card['note'] : (in_array($card['type'], array('esami', 'laurea'), true) ? $soon : '');
 
             return $resolved;
         }

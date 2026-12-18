@@ -1065,7 +1065,6 @@
         var modalPreview = modal.querySelector('[data-modal-preview]');
         var modalStatus = modal.querySelector('[data-modal-status]');
         var modalTitle = modal.querySelector('[data-modal-title]');
-        var sectionList = root.querySelector('#calendari-launcher-sections');
         var state = { aa: '', cards: [] };
         var editing = null;
         var draft = null;
@@ -1080,12 +1079,6 @@
         (config.types || []).forEach(function (item) { labels.types[item.value] = item.label; });
         (config.icons || []).forEach(function (item) { labels.icons[item.value] = item.label; });
 
-        (config.sections || []).forEach(function (section) {
-            var option = document.createElement('option');
-            option.value = section;
-            sectionList.appendChild(option);
-        });
-
         function el(tag, className, text) {
             var node = document.createElement(tag);
             if (className) {
@@ -1097,11 +1090,33 @@
             return node;
         }
 
+        function isDatabase(type) {
+            return 'esami' === type || 'laurea' === type;
+        }
+
+        function autoTitle(card) {
+            var titles = config.autoTitles || {};
+            if ('laurea' === card.type && titles.laurea) {
+                return titles.laurea;
+            }
+            if ('esami' === card.type && titles.esami && titles.esami[courseOf(card)]) {
+                return titles.esami[courseOf(card)];
+            }
+            return ['', ''];
+        }
+
         function newCard(source) {
             var card = source || {};
+            var sections = config.sections || [];
+            var legacyOff = 'disabled' === card.type;
+            var section = card.section || '';
+            if (!sections.some(function (item) { return item.value === section; })) {
+                section = sections.length ? sections[0].value : '';
+            }
             return {
-                type: card.type || 'link',
-                section: card.section || '',
+                off: legacyOff || !!card.off,
+                type: legacyOff ? 'link' : (card.type || 'link'),
+                section: section,
                 icon: card.icon || 'calendar',
                 title: card.title || '',
                 title2: card.title2 || '',
@@ -1191,8 +1206,12 @@
             state.cards.forEach(function (card, index) {
                 var item = el('div', 'calendari-launcher-item');
                 var text = el('div', 'calendari-launcher-item-text');
-                text.appendChild(el('strong', '', card.title + (card.title2 ? ' · ' + card.title2 : '')));
+                var shown = isDatabase(card.type) ? autoTitle(card) : [card.title, card.title2];
+                text.appendChild(el('strong', '', shown[0] + (shown[1] ? ' · ' + shown[1] : '')));
                 var meta = [card.section || 'Senza sezione', labels.types[card.type] || ''];
+                if (card.off) {
+                    meta.push('Non disponibile');
+                }
                 text.appendChild(el('span', '', meta.join(' · ')));
                 item.appendChild(text);
                 var actions = el('div', 'calendari-launcher-item-actions');
@@ -1253,6 +1272,13 @@
             select.addEventListener('change', function () {
                 draft[key] = select.value;
                 if ('type' === key) {
+                    if ('esami' === draft.type && !/^(AF|CP|CDS|CO|M)$/.test(draft.param || '')) {
+                        draft.param = 'CDS';
+                    } else if ('esami' !== draft.type && 'link' !== draft.type) {
+                        draft.param = '';
+                    } else if ('link' === draft.type && 'blank' !== draft.param) {
+                        draft.param = '';
+                    }
                     if (!iconTouched && iconSelectNode) {
                         draft.icon = typeIcons[draft.type] || 'calendar';
                         iconSelectNode.value = draft.icon;
@@ -1269,12 +1295,18 @@
 
         function applyModalVisibility() {
             var type = draft.type;
-            var show = { url: 'disabled' !== type, course: 'esami' === type, note: 'link' === type || 'disabled' === type, blank: 'link' === type };
+            var db = isDatabase(type);
+            var show = {
+                title: !db,
+                url: !draft.off,
+                course: 'esami' === type,
+                note: !db || !!draft.off,
+                blank: 'link' === type && !draft.off
+            };
             Object.keys(show).forEach(function (name) {
-                var node = modalFields.querySelector('[data-launcher-field="' + name + '"]');
-                if (node) {
+                modalFields.querySelectorAll('[data-launcher-field="' + name + '"]').forEach(function (node) {
                     node.hidden = !show[name];
-                }
+                });
             });
         }
 
@@ -1303,31 +1335,29 @@
 
         function buildModalFields() {
             modalFields.textContent = '';
-            var section = textInput('section', 'Corsi di Laurea');
-            section.setAttribute('list', 'calendari-launcher-sections');
-            modalFields.appendChild(field('Sezione', section, 'is-wide'));
+            modalFields.appendChild(field('Sezione', selectInput('section', config.sections || []), 'is-wide'));
             modalFields.appendChild(field('Tipo', selectInput('type', config.types || [])));
             iconSelectNode = selectInput('icon', config.icons || []);
             iconSelectNode.addEventListener('change', function () {
                 iconTouched = true;
             });
             modalFields.appendChild(field('Icona', iconSelectNode));
-            modalFields.appendChild(field('Titolo', textInput('title', 'Calendario Esami CdS')));
-            modalFields.appendChild(field('Seconda riga del titolo', textInput('title2', 'Facoltativa')));
-            var url = field('Indirizzo', textInput('url', 'https://'), 'is-wide');
-            url.setAttribute('data-launcher-field', 'url');
-            modalFields.appendChild(url);
-            if (!draft.param && 'esami' === draft.type) {
-                draft.param = 'CDS';
-            }
-            var courseDraft = { param: draft.param || 'CDS' };
+            var title = field('Titolo', textInput('title', 'Calendario Esami CdS'));
+            title.setAttribute('data-launcher-field', 'title');
+            modalFields.appendChild(title);
+            var title2 = field('Seconda riga del titolo', textInput('title2', 'Facoltativa'));
+            title2.setAttribute('data-launcher-field', 'title');
+            modalFields.appendChild(title2);
             var courseSelect = el('select');
             (config.courses || []).forEach(function (item) {
                 var option = el('option', '', item.label);
                 option.value = item.value;
                 courseSelect.appendChild(option);
             });
-            courseSelect.value = courseDraft.param;
+            if ('esami' === draft.type && !draft.param) {
+                draft.param = 'CDS';
+            }
+            courseSelect.value = 'esami' === draft.type ? draft.param : 'CDS';
             courseSelect.addEventListener('change', function () {
                 draft.param = courseSelect.value;
                 refreshModalPreview();
@@ -1335,28 +1365,44 @@
             var course = field('Tipo corso', courseSelect, 'is-wide');
             course.setAttribute('data-launcher-field', 'course');
             modalFields.appendChild(course);
+            var url = field('Indirizzo', textInput('url', 'https://'), 'is-wide');
+            url.setAttribute('data-launcher-field', 'url');
+            modalFields.appendChild(url);
             var note = field('Nota', textInput('note', 'Presto disponibile'), 'is-wide');
             note.setAttribute('data-launcher-field', 'note');
             modalFields.appendChild(note);
-            var blankLabel = el('label', 'calendari-column-view-option calendari-launcher-check is-wide');
-            var blank = el('input', 'calendari-column-checkbox');
-            blank.type = 'checkbox';
-            blank.checked = 'blank' === draft.param && 'link' === draft.type;
-            blank.addEventListener('change', function () {
-                draft.param = blank.checked ? 'blank' : '';
-                refreshModalPreview();
-            });
-            blankLabel.appendChild(blank);
-            blankLabel.appendChild(el('span', '', 'Apri in una nuova scheda'));
-            blankLabel.setAttribute('data-launcher-field', 'blank');
-            modalFields.appendChild(blankLabel);
+            modalFields.appendChild(checkbox('Apri in una nuova scheda', 'blank', 'link' === draft.type && 'blank' === draft.param, function (checked) {
+                draft.param = checked ? 'blank' : '';
+            }));
+            modalFields.appendChild(checkbox('Card non disponibile (disabilitata)', 'off', !!draft.off, function (checked) {
+                draft.off = checked;
+                applyModalVisibility();
+            }));
             applyModalVisibility();
             initializeAdminSelects();
+        }
+
+        function checkbox(labelText, name, checked, onChange) {
+            var label = el('label', 'calendari-column-view-option calendari-launcher-check is-wide');
+            var input = el('input', 'calendari-column-checkbox');
+            input.type = 'checkbox';
+            input.checked = checked;
+            input.addEventListener('change', function () {
+                onChange(input.checked);
+                refreshModalPreview();
+            });
+            label.appendChild(input);
+            label.appendChild(el('span', '', labelText));
+            if ('blank' === name) {
+                label.setAttribute('data-launcher-field', 'blank');
+            }
+            return label;
         }
 
         function openModal(index) {
             editing = index;
             draft = newCard(null === index ? { section: state.cards.length ? state.cards[state.cards.length - 1].section : '', icon: typeIcons.link } : state.cards[index]);
+            draft.param = draft.param || '';
             iconTouched = null !== index;
             modalTitle.textContent = null === index ? 'Nuova card' : 'Modifica card';
             setModalStatus('');
@@ -1393,6 +1439,11 @@
                     return;
                 }
                 var clean = cardPayload(draft);
+                if (isDatabase(clean.type)) {
+                    var auto = autoTitle(clean);
+                    clean.title = auto[0];
+                    clean.title2 = auto[1];
+                }
                 if (null === editing) {
                     state.cards.push(clean);
                 } else {

@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.17.2 - 2026-12-18
+
+### Description
+Launcher cards linked to a database get an automatic title, "not available" is a checkbox instead of a card type, and the section is a dropdown.
+
+### Type
+Patch
+
+### Notes
+- Appelli d'Esame cards are titled "Calendario Esami CdS" (or "Calendario Esami" plus the course type) and Sessioni di Laurea cards "Calendario Sessioni di Laurea"; the title fields are hidden for these types.
+- "Card non disponibile" is a checkbox available for every type; the old "Non disponibile" type is still read from existing shortcodes.
+- Section is a dropdown with "Corsi di Laurea" and "Corsi Post Lauream e Corsi Online".
+
 ## v4.17.1 - 2026-12-18
 
 ### Description
