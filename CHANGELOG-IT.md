@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.18.1 - 18/12/2026
+
+**Tipo:** Patch
+
+I pulsanti "Importa shortcode" e "Azzera" si spostano dal lato opposto del titolo della sezione, sulla stessa riga.
+
+- Vale per le schede Shortcode e Launcher.
+
 ## v4.18.0 - 18/12/2026
 
 **Tipo:** Minore

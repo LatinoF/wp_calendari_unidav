@@ -1085,15 +1085,17 @@ final class Calendari_Admin {
         $builder_validation_attempted = '' !== $validation_message;
         ?>
         <div class="calendari-card calendari-builder-card">
-            <div class="calendari-section-heading">
-                <h2><?php esc_html_e('Crea il tuo shortcode', 'calendari'); ?></h2>
-                <p><?php esc_html_e('Imposta i parametri e genera lo shortcode da inserire nella pagina del calendario.', 'calendari'); ?></p>
-            </div>
-            <div class="calendari-builder-tools">
-                <button type="button" class="button calendari-import-button" data-import-open="builder">
-                    <i class="ti ti-download" aria-hidden="true"></i>
-                    <span><?php esc_html_e('Importa shortcode', 'calendari'); ?></span>
-                </button>
+            <div class="calendari-builder-head">
+                <div class="calendari-section-heading">
+                    <h2><?php esc_html_e('Crea il tuo shortcode', 'calendari'); ?></h2>
+                    <p><?php esc_html_e('Imposta i parametri e genera lo shortcode da inserire nella pagina del calendario.', 'calendari'); ?></p>
+                </div>
+                <div class="calendari-builder-tools">
+                    <button type="button" class="button calendari-import-button" data-import-open="builder">
+                        <i class="ti ti-download" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Importa shortcode', 'calendari'); ?></span>
+                    </button>
+                </div>
             </div>
             <?php $this->render_import_dialog('builder', __('Incolla uno shortcode [calendari ...] già creato per modificarlo con il generatore.', 'calendari')); ?>
             <form method="get" id="calendari-shortcode-builder-form" class="calendari-builder-form calendari-shortcode-builder-form">
@@ -1478,9 +1480,21 @@ final class Calendari_Admin {
         (new Calendari_Shortcode($this->db, $this->degree_db))->enqueue_public_assets();
         ?>
         <div class="calendari-card calendari-builder-card calendari-launcher-builder-card" id="calendari-launcher-builder" data-config="<?php echo esc_attr(wp_json_encode($config)); ?>">
-            <div class="calendari-section-heading">
-                <h2><?php esc_html_e('Crea il launcher dei calendari', 'calendari'); ?></h2>
-                <p><?php esc_html_e('Scegli l’anno accademico e aggiungi le card con i link ai calendari. Lo shortcode e l’anteprima si aggiornano a ogni modifica.', 'calendari'); ?></p>
+            <div class="calendari-builder-head">
+                <div class="calendari-section-heading">
+                    <h2><?php esc_html_e('Crea il launcher dei calendari', 'calendari'); ?></h2>
+                    <p><?php esc_html_e('Scegli l’anno accademico e aggiungi le card con i link ai calendari. Lo shortcode e l’anteprima si aggiornano a ogni modifica.', 'calendari'); ?></p>
+                </div>
+                <div class="calendari-builder-tools">
+                    <button type="button" class="button calendari-import-button" data-import-open="launcher">
+                        <i class="ti ti-download" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Importa shortcode', 'calendari'); ?></span>
+                    </button>
+                    <button type="button" class="button calendari-launcher-reset-button" data-launcher-reset>
+                        <i class="ti ti-arrow-back-up" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Azzera', 'calendari'); ?></span>
+                    </button>
+                </div>
             </div>
             <div class="calendari-builder-form calendari-launcher-builder">
                 <label class="calendari-launcher-year-field"><span><?php esc_html_e('Anno accademico', 'calendari'); ?></span><select name="launcher_aa" data-launcher-year>
@@ -1495,14 +1509,6 @@ final class Calendari_Admin {
                     <button type="button" class="button button-primary calendari-launcher-add-button" data-launcher-add>
                         <i class="ti ti-plus" aria-hidden="true"></i>
                         <span><?php esc_html_e('Aggiungi card', 'calendari'); ?></span>
-                    </button>
-                    <button type="button" class="button calendari-import-button" data-import-open="launcher">
-                        <i class="ti ti-download" aria-hidden="true"></i>
-                        <span><?php esc_html_e('Importa shortcode', 'calendari'); ?></span>
-                    </button>
-                    <button type="button" class="button calendari-launcher-reset-button" data-launcher-reset>
-                        <i class="ti ti-arrow-back-up" aria-hidden="true"></i>
-                        <span><?php esc_html_e('Azzera', 'calendari'); ?></span>
                     </button>
                 </div>
                 <div class="calendari-generated-shortcode">

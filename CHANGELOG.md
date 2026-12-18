@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.18.1 - 2026-12-18
+
+### Description
+The "Importa shortcode" and "Azzera" buttons move to the opposite side of the section title, on the same row.
+
+### Type
+Patch
+
+### Notes
+- Applies to the Shortcode and Launcher tabs.
+
 ## v4.18.0 - 2026-12-18
 
 ### Description
