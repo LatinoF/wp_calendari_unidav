@@ -1300,7 +1300,6 @@
                 title: !db,
                 url: !draft.off,
                 course: 'esami' === type,
-                note: !db || !!draft.off,
                 blank: 'link' === type && !draft.off
             };
             Object.keys(show).forEach(function (name) {
@@ -1368,9 +1367,6 @@
             var url = field('Indirizzo', textInput('url', 'https://'), 'is-wide');
             url.setAttribute('data-launcher-field', 'url');
             modalFields.appendChild(url);
-            var note = field('Nota', textInput('note', 'Presto disponibile'), 'is-wide');
-            note.setAttribute('data-launcher-field', 'note');
-            modalFields.appendChild(note);
             modalFields.appendChild(checkbox('Apri in una nuova scheda', 'blank', 'link' === draft.type && 'blank' === draft.param, function (checked) {
                 draft.param = checked ? 'blank' : '';
             }));
@@ -1383,7 +1379,7 @@
         }
 
         function checkbox(labelText, name, checked, onChange) {
-            var label = el('label', 'calendari-column-view-option calendari-launcher-check is-wide');
+            var label = el('label', 'calendari-column-view-option calendari-launcher-check');
             var input = el('input', 'calendari-column-checkbox');
             input.type = 'checkbox';
             input.checked = checked;

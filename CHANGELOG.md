@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.17.3 - 2026-12-18
+
+### Description
+Launcher card modal: the two checkboxes share one row, the note field is removed, and unavailable cards show "NON DISPONIBILE" automatically.
+
+### Type
+Patch
+
+### Notes
+- Database cards keep the automatic "Ultimo aggiornamento" date (or "Presto disponibile" when there are no records); a card marked not available shows "NON DISPONIBILE"; other cards show no text.
+
 ## v4.17.2 - 2026-12-18
 
 ### Description

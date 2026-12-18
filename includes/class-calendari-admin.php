@@ -1229,7 +1229,7 @@ final class Calendari_Admin {
                 'title2' => $title2,
                 'url' => isset($item['url']) && is_string($item['url']) ? esc_url_raw(trim($item['url'])) : '',
                 'param' => $param,
-                'note' => $text('note'),
+                'note' => '',
                 'off' => $off,
             );
         }

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.17.3 - 18/12/2026
+
+**Tipo:** Patch
+
+Nella finestra delle card del launcher le due caselle stanno sulla stessa riga, il campo nota è stato eliminato e le card non disponibili mostrano in automatico "NON DISPONIBILE".
+
+- Le card collegate al database mostrano la data di ultimo aggiornamento (o "Presto disponibile" se non ci sono dati); una card segnata come non disponibile mostra "NON DISPONIBILE"; le altre card non mostrano alcun testo.
+
 ## v4.17.2 - 18/12/2026
 
 **Tipo:** Patch

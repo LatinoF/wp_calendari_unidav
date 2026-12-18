@@ -305,19 +305,16 @@ final class Calendari_Launcher {
         $soon = __('Presto disponibile', 'calendari');
         if ($card['off']) {
             $resolved['disabled'] = true;
-            $resolved['note'] = '' !== $card['note'] ? $card['note'] : (in_array($card['type'], array('esami', 'laurea'), true) ? $soon : '');
+            $resolved['note'] = __('NON DISPONIBILE', 'calendari');
 
             return $resolved;
         }
         if ('' === $card['url']) {
             $resolved['disabled'] = true;
-            $resolved['note'] = $card['note'];
 
             return $resolved;
         }
         if ('link' === $card['type']) {
-            $resolved['note'] = $card['note'];
-
             return $resolved;
         }
 
