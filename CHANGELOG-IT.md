@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.18.3 - 18/12/2026
+
+**Tipo:** Patch
+
+Corretta l'anteprima automatica della scheda Shortcode, che compariva senza gli stili del plugin, ed eliminato il pulsante "Genera anteprima", ormai superfluo.
+
+- Gli stili del plugin ora vengono sempre caricati nella scheda Shortcode: l'anteprima creata in automatico è identica a quella che appare al caricamento della pagina.
+- L'anteprima si aggiorna da sola; il pulsante "Genera anteprima" è stato rimosso.
+
 ## v4.18.2 - 18/12/2026
 
 **Tipo:** Patch

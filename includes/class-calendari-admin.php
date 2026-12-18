@@ -1016,6 +1016,7 @@ final class Calendari_Admin {
     }
 
     private function render_shortcode_builder(): void {
+        (new Calendari_Shortcode($this->db, $this->degree_db))->enqueue_public_assets();
         $requested_tipologia = wp_unslash($_GET['builder_tipologia'] ?? '');
         $tipologia = is_scalar($requested_tipologia) ? sanitize_key((string) $requested_tipologia) : '';
         $tipologia = in_array($tipologia, array('esami', 'laurea'), true) ? $tipologia : '';
@@ -1148,10 +1149,6 @@ final class Calendari_Admin {
                     </button>
                 </div>
                 <input type="hidden" name="builder_notes" value="<?php echo esc_attr(wp_json_encode((object) $notes_data)); ?>">
-                <button type="submit" class="button button-primary calendari-builder-preview-button" <?php disabled('' === $tipologia); ?>>
-                    <i class="ti ti-eye" aria-hidden="true"></i>
-                    <span><?php esc_html_e('Genera anteprima', 'calendari'); ?></span>
-                </button>
                 <span class="screen-reader-text" data-builder-status role="status" aria-live="polite"></span>
                 <?php if ($validation_message) : ?>
                     <div id="calendari-builder-validation" class="calendari-builder-validation calendari-status-notice is-error" role="alert" aria-live="assertive"><p><?php echo esc_html($validation_message); ?></p></div>
