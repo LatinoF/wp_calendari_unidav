@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.18.8 - 18/12/2026
+
+**Tipo:** Patch
+
+Scheda Shortcode più veloce con una bozza salvata e font Nunito servito dal plugin invece che da Google Fonts.
+
+- La bozza dello shortcode salvata viene letta dal server già alla prima richiesta, quindi la pagina non si carica più due volte (circa la metà del tempo nei test locali).
+- Nunito viene caricato dai file del plugin nelle pagine pubbliche e nelle anteprime di amministrazione; non viene fatta alcuna richiesta a Google.
+
 ## v4.18.7 - 18/12/2026
 
 **Tipo:** Patch

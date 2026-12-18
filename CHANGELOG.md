@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.18.8 - 2026-12-18
+
+### Description
+Faster Shortcode tab with a saved draft, and the Nunito font is now served by the plugin instead of Google Fonts.
+
+### Type
+Patch
+
+### Notes
+- The saved shortcode draft is read by the server on the first request, so the page no longer loads twice (about half the time in local tests).
+- Nunito is loaded from the plugin's own files on the public pages and the admin previews; no request to Google is made.
+
 ## v4.18.7 - 2026-12-18
 
 ### Description

@@ -2865,10 +2865,18 @@
             return params.toString();
         }
 
+        function setDraftCookie(query) {
+            var secure = 'https:' === window.location.protocol ? '; Secure' : '';
+            var value = query && query.length < 3500 ? encodeURIComponent(query) : '';
+            document.cookie = 'calendariShortcodeDraft=' + value + '; path=' + window.location.pathname.replace(/[^\/]*$/, '') + '; max-age=' + (value ? 31536000 : 0) + '; SameSite=Lax' + secure;
+        }
+
         function saveBuilderDraft() {
             try {
                 if (calendarType && calendarType.value && !getMissingBuilderFields().length) {
-                    window.localStorage.setItem(draftKey, builderQuery());
+                    var savedQuery = builderQuery();
+                    window.localStorage.setItem(draftKey, savedQuery);
+                    setDraftCookie(savedQuery);
                 }
             } catch (error) {
                 return;
@@ -2942,7 +2950,7 @@
             }, 350);
         }
 
-        if (/[?&]builder_tipologia=/.test(window.location.search)) {
+        if (/[?&]builder_tipologia=/.test(window.location.search) || document.querySelector('.calendari-generated-shortcode')) {
             if (document.querySelector('.calendari-generated-shortcode')) {
                 saveBuilderDraft();
             }
@@ -2972,6 +2980,7 @@
                 } catch (error) {
                     // Storage not available: the page is reloaded anyway.
                 }
+                setDraftCookie('');
                 window.location.href = window.location.pathname + '?page=calendari&tab=shortcode';
             });
         }

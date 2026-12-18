@@ -1016,6 +1016,14 @@ final class Calendari_Admin {
     }
 
     private function render_shortcode_builder(): void {
+        if (!isset($_GET['builder_tipologia']) && isset($_COOKIE['calendariShortcodeDraft']) && is_string($_COOKIE['calendariShortcodeDraft'])) {
+            parse_str(wp_unslash($_COOKIE['calendariShortcodeDraft']), $saved_draft);
+            foreach (array('builder_tipologia', 'builder_aa_id', 'builder_tipo_corso', 'builder_mostra_tipo_prova', 'builder_filtro_tipo_prova', 'builder_tipo_appello', 'builder_view', 'builder_notes', 'preview') as $draft_key) {
+                if (isset($saved_draft[$draft_key]) && is_string($saved_draft[$draft_key])) {
+                    $_GET[$draft_key] = $saved_draft[$draft_key];
+                }
+            }
+        }
         (new Calendari_Shortcode($this->db, $this->degree_db))->enqueue_public_assets();
         $requested_tipologia = wp_unslash($_GET['builder_tipologia'] ?? '');
         $tipologia = is_scalar($requested_tipologia) ? sanitize_key((string) $requested_tipologia) : '';
