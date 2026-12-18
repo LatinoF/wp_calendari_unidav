@@ -579,6 +579,11 @@
     text-transform: uppercase;
 }
 
+.calendari-launcher .calendari-launcher-card.has-recent-update .calendari-launcher-note {
+    color: #dd2e44;
+    font-weight: 800;
+}
+
 .calendari-launcher .calendari-launcher-card.is-disabled {
     cursor: not-allowed;
     filter: grayscale(1);

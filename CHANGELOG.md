@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.18.7 - 2026-12-18
+
+### Description
+Database table headers now use the accent color, and the launcher shows a recent "Ultimo aggiornamento" in bold red.
+
+### Type
+Patch
+
+### Notes
+- The header of the admin database tables was a darker shade of the accent; it now matches the accent.
+- When a calendar linked to a database card was updated in the last 15 days, its "Ultimo aggiornamento" line is bold and red (#dd2e44).
+
 ## v4.18.6 - 2026-12-18
 
 ### Description

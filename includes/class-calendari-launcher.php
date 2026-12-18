@@ -254,7 +254,7 @@ final class Calendari_Launcher {
     private function card_markup(array $card): string {
         $icons = self::icons();
         $tag = $card['disabled'] ? 'div' : 'a';
-        $class = 'calendari-launcher-card' . ($card['disabled'] ? ' is-disabled' : '') . ('' === $card['note'] ? ' has-no-note' : '');
+        $class = 'calendari-launcher-card' . ($card['disabled'] ? ' is-disabled' : '') . ('' === $card['note'] ? ' has-no-note' : '') . (!empty($card['recent']) ? ' has-recent-update' : '');
         $attrs = $card['disabled']
             ? ' aria-disabled="true"'
             : ' href="' . esc_url($card['url']) . '"' . ($card['blank'] ? ' target="_blank" rel="noopener"' : '');
@@ -301,6 +301,7 @@ final class Calendari_Launcher {
             'disabled' => false,
             'blank' => 'link' === $card['type'] && 'blank' === $card['param'],
             'note' => '',
+            'recent' => false,
         );
         $soon = __('Presto disponibile', 'calendari');
         if ($card['off']) {
@@ -328,6 +329,7 @@ final class Calendari_Launcher {
             return $resolved;
         }
         $date = get_date_from_gmt($latest, 'Y-m-d');
+        $resolved['recent'] = strtotime($latest . ' UTC') >= time() - 15 * DAY_IN_SECONDS;
         $resolved['note'] = sprintf(__('Ultimo aggiornamento: %s', 'calendari'), Calendari_Format::format_date($date));
 
         return $resolved;

@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.18.7 - 18/12/2026
+
+**Tipo:** Patch
+
+L'intestazione delle tabelle database usa ora il colore accent e nel launcher l'ultimo aggiornamento recente compare in grassetto rosso.
+
+- L'intestazione delle tabelle database dell'area di amministrazione era una tonalità più scura dell'accent; ora coincide con l'accent.
+- Quando un calendario collegato a una card database è stato aggiornato negli ultimi 15 giorni, la riga "Ultimo aggiornamento" è in grassetto e di colore rosso (#dd2e44).
+
 ## v4.18.6 - 18/12/2026
 
 **Tipo:** Patch

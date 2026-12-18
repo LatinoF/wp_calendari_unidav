@@ -1828,7 +1828,7 @@
 }
 
 .calendari-admin-table th {
-    background: var(--calendari-admin-deep);
+    background: var(--calendari-admin-accent);
     color: var(--calendari-admin-contrast);
     font-size: .72rem;
     font-weight: 800;
@@ -1845,7 +1845,7 @@
 }
 
 .calendari-admin-table thead tr {
-    background: var(--calendari-admin-deep);
+    background: var(--calendari-admin-accent);
 }
 
 .calendari-admin-table td {
