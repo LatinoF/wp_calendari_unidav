@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.18.0 - 18/12/2026
+
+**Tipo:** Minore
+
+Gli shortcode già creati si possono incollare nei generatori Shortcode e Launcher per modificarli, e la scheda Launcher ha un pulsante di azzeramento.
+
+- "Importa shortcode" nella scheda Shortcode legge uno shortcode [calendari ...] (note comprese) e lo riapre nel generatore con l'anteprima.
+- "Importa shortcode" nella scheda Launcher legge uno shortcode [calendari_aa ...] e sostituisce la bozza attuale con il suo anno e le sue card.
+- "Azzera" cancella la bozza del launcher salvata nel browser, dopo una conferma.
+
 ## v4.17.3 - 18/12/2026
 
 **Tipo:** Patch

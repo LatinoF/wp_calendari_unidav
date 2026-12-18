@@ -25,6 +25,7 @@ final class Calendari_Admin {
         add_action('wp_ajax_calendari_reset_graphics', array($this, 'handle_graphics_reset_ajax'));
         add_action('wp_ajax_calendari_shortcode_builder_options', array($this, 'handle_shortcode_builder_options_ajax'));
         add_action('wp_ajax_calendari_launcher_preview', array($this, 'handle_launcher_preview_ajax'));
+        add_action('wp_ajax_calendari_shortcode_import', array($this, 'handle_shortcode_import_ajax'));
         add_action('wp_ajax_calendari_builder_note_groups', array($this, 'handle_builder_note_groups_ajax'));
         add_action('wp_ajax_calendari_save_exam_record', array($this, 'handle_exam_save_ajax'));
         add_action('wp_ajax_calendari_save_degree_session', array($this, 'handle_degree_save_ajax'));
@@ -1088,6 +1089,13 @@ final class Calendari_Admin {
                 <h2><?php esc_html_e('Crea il tuo shortcode', 'calendari'); ?></h2>
                 <p><?php esc_html_e('Imposta i parametri e genera lo shortcode da inserire nella pagina del calendario.', 'calendari'); ?></p>
             </div>
+            <div class="calendari-builder-tools">
+                <button type="button" class="button calendari-import-button" data-import-open="builder">
+                    <i class="ti ti-download" aria-hidden="true"></i>
+                    <span><?php esc_html_e('Importa shortcode', 'calendari'); ?></span>
+                </button>
+            </div>
+            <?php $this->render_import_dialog('builder', __('Incolla uno shortcode [calendari ...] già creato per modificarlo con il generatore.', 'calendari')); ?>
             <form method="get" id="calendari-shortcode-builder-form" class="calendari-builder-form calendari-shortcode-builder-form">
                 <input type="hidden" name="page" value="calendari">
                 <input type="hidden" name="tab" value="shortcode">
@@ -1177,6 +1185,126 @@ final class Calendari_Admin {
             </div>
         <?php endif; ?>
         <?php
+    }
+
+    private function render_import_dialog(string $kind, string $hint): void {
+        $title_id = 'calendari-import-title-' . $kind;
+        ?>
+        <dialog class="calendari-degree-modal calendari-notes-modal calendari-import-modal" data-import-dialog="<?php echo esc_attr($kind); ?>" aria-labelledby="<?php echo esc_attr($title_id); ?>">
+            <div class="calendari-degree-modal-form">
+                <header class="calendari-degree-modal-header">
+                    <div>
+                        <p class="calendari-degree-modal-eyebrow"><?php esc_html_e('Generatore shortcode', 'calendari'); ?></p>
+                        <h2 id="<?php echo esc_attr($title_id); ?>"><?php esc_html_e('Importa shortcode', 'calendari'); ?></h2>
+                    </div>
+                </header>
+                <p class="calendari-notes-modal-hint"><?php echo esc_html($hint); ?></p>
+                <p class="calendari-notes-modal-status" data-import-status role="status" hidden></p>
+                <textarea data-import-code rows="6" spellcheck="false" placeholder="[...]"></textarea>
+                <footer class="calendari-degree-modal-actions">
+                    <button type="button" class="button calendari-degree-cancel-button" data-import-cancel>
+                        <i class="ti ti-x" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Annulla', 'calendari'); ?></span>
+                    </button>
+                    <button type="button" class="button button-primary calendari-degree-save-button" data-import-confirm>
+                        <i class="ti ti-download" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Importa', 'calendari'); ?></span>
+                    </button>
+                </footer>
+            </div>
+        </dialog>
+        <?php
+    }
+
+    /**
+     * Turns a shortcode written in an earlier session back into the values of the builders.
+     */
+    public function handle_shortcode_import_ajax(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Permessi insufficienti.', 'calendari')), 403);
+        }
+        if (!check_ajax_referer('calendari_shortcode_builder_options', 'nonce', false)) {
+            wp_send_json_error(array('message' => __('Richiesta scaduta. Ricarica la pagina.', 'calendari')), 403);
+        }
+
+        $kind = 'launcher' === sanitize_key(wp_unslash($_POST['kind'] ?? '')) ? 'launcher' : 'builder';
+        $code = trim((string) wp_unslash($_POST['code'] ?? ''));
+        if (!preg_match('/^\[\s*(calendari_aa|calendari)(\s[\s\S]*)?\]$/', $code, $match)) {
+            wp_send_json_error(array('message' => __('Incolla uno shortcode completo, tra parentesi quadre.', 'calendari')));
+        }
+        if ('launcher' === $kind && 'calendari_aa' !== $match[1]) {
+            wp_send_json_error(array('message' => __('Questo è uno shortcode di un calendario: importalo dalla scheda Shortcode.', 'calendari')));
+        }
+        if ('builder' === $kind && 'calendari' !== $match[1]) {
+            wp_send_json_error(array('message' => __('Questo è uno shortcode del launcher: importalo dalla scheda Launcher.', 'calendari')));
+        }
+        $atts = shortcode_parse_atts(trim($match[2] ?? ''));
+        $atts = is_array($atts) ? $atts : array();
+
+        if ('launcher' === $kind) {
+            $aa_id = Calendari_Format::normalize_academic_year_id(sanitize_text_field((string) ($atts['anno'] ?? '')));
+            $aa_id = preg_match('/^\d{4}$/', $aa_id) ? $aa_id : '';
+            $cards = array();
+            foreach (Calendari_Launcher::parse_cards((string) ($atts['cards'] ?? '')) as $card) {
+                $lines = $card['title_lines'];
+                $cards[] = array(
+                    'type' => 'disabled' === $card['type'] ? 'link' : $card['type'],
+                    'section' => $card['section'],
+                    'icon' => $card['icon'],
+                    'title' => $lines[0] ?? '',
+                    'title2' => $lines[1] ?? '',
+                    'url' => $card['url'],
+                    'param' => 'esami' === $card['type'] ? Calendari_Format::normalize_course_type($card['param']) : $card['param'],
+                    'note' => '',
+                    'off' => $card['off'],
+                );
+            }
+            if (!$cards) {
+                wp_send_json_error(array('message' => __('Lo shortcode non contiene card valide.', 'calendari')));
+            }
+            wp_send_json_success(array('aa' => $aa_id, 'cards' => $cards));
+        }
+
+        $tipologia = 'laurea' === strtolower(sanitize_key((string) ($atts['tipologia'] ?? 'esami'))) ? 'laurea' : 'esami';
+        $unescape = static function (string $value): string {
+            return str_replace(array('&quot;', '&#91;', '&#93;', '&#61;', '&#124;'), array('"', '[', ']', '=', '|'), $value);
+        };
+        $notes = array();
+        foreach (explode('||', (string) ($atts['note'] ?? '')) as $block) {
+            $block = trim($block);
+            if ('' === $block) {
+                continue;
+            }
+            $group = '';
+            $tab = '';
+            $text = $block;
+            if (str_contains($block, '§')) {
+                list($group_raw, $rest) = explode('§', $block, 2);
+                $group = $unescape($group_raw);
+                $eq = strpos($rest, '=');
+                $tab = false === $eq ? '' : substr($rest, 0, $eq);
+                $text = false === $eq ? $rest : substr($rest, $eq + 1);
+            }
+            $tab = in_array($tab, array('scritta', 'orale'), true) ? $tab : 'table';
+            $notes[$group][$tab] = implode("\n", array_map($unescape, explode('|', $text)));
+        }
+        $args = array(
+            'page' => 'calendari',
+            'tab' => 'shortcode',
+            'builder_tipologia' => $tipologia,
+            'builder_aa_id' => Calendari_Format::normalize_academic_year_id(sanitize_text_field((string) ($atts['aa_id'] ?? ''))),
+            'builder_view' => sanitize_key((string) ($atts['view'] ?? 'table')),
+            'builder_notes' => wp_json_encode((object) $notes),
+            'preview' => '1',
+        );
+        if ('esami' === $tipologia) {
+            $args['builder_tipo_corso'] = strtolower(Calendari_Format::normalize_course_type(sanitize_text_field((string) ($atts['tipo_corso'] ?? ''))));
+            $args['builder_mostra_tipo_prova'] = sanitize_key((string) ($atts['mostra_tipo_prova'] ?? 'nascondi'));
+            $args['builder_filtro_tipo_prova'] = sanitize_key((string) ($atts['filtro_tipo_prova'] ?? 'tutti'));
+            $args['builder_tipo_appello'] = sanitize_key((string) ($atts['tipo_appello'] ?? 'ordinario'));
+        }
+
+        wp_send_json_success(array('url' => add_query_arg(array_map('rawurlencode', $args), admin_url('admin.php'))));
     }
 
     /**
@@ -1368,6 +1496,14 @@ final class Calendari_Admin {
                         <i class="ti ti-plus" aria-hidden="true"></i>
                         <span><?php esc_html_e('Aggiungi card', 'calendari'); ?></span>
                     </button>
+                    <button type="button" class="button calendari-import-button" data-import-open="launcher">
+                        <i class="ti ti-download" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Importa shortcode', 'calendari'); ?></span>
+                    </button>
+                    <button type="button" class="button calendari-launcher-reset-button" data-launcher-reset>
+                        <i class="ti ti-arrow-back-up" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Azzera', 'calendari'); ?></span>
+                    </button>
                 </div>
                 <div class="calendari-generated-shortcode">
                     <label for="calendari-launcher-generated-code"><?php esc_html_e('SHORTCODE', 'calendari'); ?></label>
@@ -1399,6 +1535,17 @@ final class Calendari_Admin {
                             <span><?php esc_html_e('Salva', 'calendari'); ?></span>
                         </button>
                     </footer>
+                </div>
+            </dialog>
+            <?php $this->render_import_dialog('launcher', __('Incolla uno shortcode [calendari_aa ...] già creato. Sostituisce la bozza attuale del launcher.', 'calendari')); ?>
+            <dialog class="calendari-reset-dialog" data-launcher-reset-dialog aria-labelledby="calendari-launcher-reset-title">
+                <div class="calendari-reset-dialog-content">
+                    <h3 id="calendari-launcher-reset-title"><?php esc_html_e('Azzera il launcher', 'calendari'); ?></h3>
+                    <p><?php esc_html_e('Vuoi eliminare l’anno accademico e tutte le card della bozza? L’operazione non si può annullare.', 'calendari'); ?></p>
+                    <div class="calendari-reset-dialog-actions">
+                        <button type="button" class="button" data-launcher-reset-cancel><i class="ti ti-x" aria-hidden="true"></i><span><?php esc_html_e('Annulla', 'calendari'); ?></span></button>
+                        <button type="button" class="button button-primary" data-launcher-reset-confirm><i class="ti ti-arrow-back-up" aria-hidden="true"></i><span><?php esc_html_e('Azzera', 'calendari'); ?></span></button>
+                    </div>
                 </div>
             </dialog>
         </div>

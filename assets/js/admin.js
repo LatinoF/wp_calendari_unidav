@@ -1474,6 +1474,36 @@
         } catch (error) {
             state = { aa: '', cards: [] };
         }
+        function applyState(aa, cards) {
+            state = { aa: /^\d{4}$/.test(aa || '') ? aa : '', cards: (cards || []).map(newCard) };
+            yearSelect.value = state.aa;
+            if (yearSelect.calendariSyncDropdown) {
+                yearSelect.calendariSyncDropdown();
+            }
+            changed();
+        }
+
+        root.addEventListener('calendari-launcher-import', function (event) {
+            applyState(event.detail.aa, event.detail.cards);
+        });
+
+        var resetDialog = root.querySelector('[data-launcher-reset-dialog]');
+        root.querySelector('[data-launcher-reset]').addEventListener('click', function () {
+            resetDialog.showModal();
+        });
+        resetDialog.querySelector('[data-launcher-reset-cancel]').addEventListener('click', function () {
+            resetDialog.close();
+        });
+        resetDialog.querySelector('[data-launcher-reset-confirm]').addEventListener('click', function () {
+            try {
+                window.localStorage.removeItem(storageKey);
+            } catch (error) {
+                // Storage not available: the state is cleared anyway.
+            }
+            resetDialog.close();
+            applyState('', []);
+        });
+
         yearSelect.value = state.aa;
         if (yearSelect.calendariSyncDropdown) {
             yearSelect.calendariSyncDropdown();
@@ -1482,7 +1512,62 @@
         refreshAll();
     }
 
+    function initializeShortcodeImport() {
+        document.querySelectorAll('[data-import-open]').forEach(function (button) {
+            var kind = button.getAttribute('data-import-open');
+            var dialog = document.querySelector('[data-import-dialog="' + kind + '"]');
+            if (!dialog) {
+                return;
+            }
+            var area = dialog.querySelector('[data-import-code]');
+            var status = dialog.querySelector('[data-import-status]');
+            var confirm = dialog.querySelector('[data-import-confirm]');
+            function setStatus(message) {
+                status.textContent = message || '';
+                status.hidden = !message;
+                status.classList.toggle('is-error', !!message);
+            }
+            button.addEventListener('click', function () {
+                area.value = '';
+                setStatus('');
+                dialog.showModal();
+                area.focus();
+            });
+            dialog.querySelector('[data-import-cancel]').addEventListener('click', function () {
+                dialog.close();
+            });
+            confirm.addEventListener('click', function () {
+                var body = new FormData();
+                body.append('action', 'calendari_shortcode_import');
+                body.append('nonce', CalendariAdmin.builderNonce);
+                body.append('kind', kind);
+                body.append('code', area.value);
+                confirm.disabled = true;
+                window.fetch(CalendariAdmin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+                    .then(function (response) { return response.json(); })
+                    .then(function (json) {
+                        confirm.disabled = false;
+                        if (!json || !json.success) {
+                            setStatus(json && json.data && json.data.message ? json.data.message : 'Importazione non riuscita.');
+                            return;
+                        }
+                        if ('builder' === kind) {
+                            window.location.href = json.data.url;
+                            return;
+                        }
+                        dialog.close();
+                        document.getElementById('calendari-launcher-builder').dispatchEvent(new CustomEvent('calendari-launcher-import', { detail: json.data }));
+                    })
+                    .catch(function () {
+                        confirm.disabled = false;
+                        setStatus('Importazione non riuscita. Riprova.');
+                    });
+            });
+        });
+    }
+
     initializeLauncherBuilder();
+    initializeShortcodeImport();
 
     function initializeGraphicsSettings() {
         var settingsForm = document.querySelector('.calendari-settings-form');

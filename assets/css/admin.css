@@ -2916,3 +2916,20 @@
 .calendari-admin .calendari-admin-header .update-nag {
     display: none !important;
 }
+
+.calendari-builder-tools {
+    display: flex;
+    gap: .75rem;
+    margin: 0 0 1rem;
+}
+
+.calendari-import-button,
+.calendari-launcher-reset-button {
+    gap: .5rem;
+}
+
+.calendari-import-modal textarea {
+    font-family: Consolas, Menlo, monospace;
+    font-size: .85rem;
+    min-height: 9rem;
+}

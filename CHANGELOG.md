@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.18.0 - 2026-12-18
+
+### Description
+Shortcodes already created can be pasted into the Shortcode and Launcher builders to edit them, and the Launcher tab has a reset button.
+
+### Type
+Minor
+
+### Notes
+- "Importa shortcode" in the Shortcode tab reads a [calendari ...] shortcode (including notes) and reopens it in the builder with the preview.
+- "Importa shortcode" in the Launcher tab reads a [calendari_aa ...] shortcode and replaces the current draft with its year and cards.
+- "Azzera" clears the launcher draft kept in the browser, after a confirmation.
+
 ## v4.17.3 - 2026-12-18
 
 ### Description
