@@ -1095,9 +1095,23 @@ final class Calendari_Admin {
                         <i class="ti ti-download" aria-hidden="true"></i>
                         <span><?php esc_html_e('Importa shortcode', 'calendari'); ?></span>
                     </button>
+                    <button type="button" class="button calendari-launcher-reset-button" data-builder-reset>
+                        <i class="ti ti-arrow-back-up" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Azzera', 'calendari'); ?></span>
+                    </button>
                 </div>
             </div>
             <?php $this->render_import_dialog('builder', __('Incolla uno shortcode [calendari ...] già creato per modificarlo con il generatore.', 'calendari')); ?>
+            <dialog class="calendari-reset-dialog" data-builder-reset-dialog aria-labelledby="calendari-builder-reset-title">
+                <div class="calendari-reset-dialog-content">
+                    <h3 id="calendari-builder-reset-title"><?php esc_html_e('Azzera il generatore', 'calendari'); ?></h3>
+                    <p><?php esc_html_e('Vuoi eliminare tutti i parametri e le note dell’ultimo shortcode creato? L’operazione non si può annullare.', 'calendari'); ?></p>
+                    <div class="calendari-reset-dialog-actions">
+                        <button type="button" class="button" data-builder-reset-cancel><i class="ti ti-x" aria-hidden="true"></i><span><?php esc_html_e('Annulla', 'calendari'); ?></span></button>
+                        <button type="button" class="button button-primary" data-builder-reset-confirm><i class="ti ti-arrow-back-up" aria-hidden="true"></i><span><?php esc_html_e('Azzera', 'calendari'); ?></span></button>
+                    </div>
+                </div>
+            </dialog>
             <form method="get" id="calendari-shortcode-builder-form" class="calendari-builder-form calendari-shortcode-builder-form">
                 <input type="hidden" name="page" value="calendari">
                 <input type="hidden" name="tab" value="shortcode">

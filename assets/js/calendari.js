@@ -49,8 +49,8 @@
         }
     }
 
-    function initTabbedViews() {
-        document.querySelectorAll('[data-calendari-tabbed-view]').forEach(function (view) {
+    function initTabbedViews(root) {
+        (root || document).querySelectorAll('[data-calendari-tabbed-view]').forEach(function (view) {
             var tabs = Array.prototype.slice.call(view.querySelectorAll('[role="tab"]'));
             if (!tabs.length) {
                 return;
@@ -82,8 +82,8 @@
         });
     }
 
-    function initLaunchers() {
-        document.querySelectorAll('[data-calendari-launcher]').forEach(function (launcher) {
+    function initLaunchers(root) {
+        (root || document).querySelectorAll('[data-calendari-launcher]').forEach(function (launcher) {
             var toggle = launcher.querySelector('.calendari-launcher-toggle');
             if (!toggle) {
                 return;
@@ -95,6 +95,12 @@
             });
         });
     }
+
+    window.calendariInitContent = function (root) {
+        scaleTables();
+        initTabbedViews(root);
+        initLaunchers(root);
+    };
 
     function init() {
         scaleTables();

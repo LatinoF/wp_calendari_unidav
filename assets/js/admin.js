@@ -1179,6 +1179,9 @@
                     messageNode.classList.toggle('is-error', !!data.message && state.cards.length > 0);
                     previewNode.innerHTML = data.html || '';
                     previewCard.hidden = !data.html;
+                    if (data.html && window.calendariInitContent) {
+                        window.calendariInitContent(previewNode);
+                    }
                 }).catch(function () {
                     if (token === allToken) {
                         messageNode.textContent = 'Impossibile aggiornare l’anteprima. Riprova.';
@@ -2825,7 +2828,118 @@
             clearBuilderOutput();
             syncBuilderFields();
             refreshBuilderValidation();
+            autoPreview();
         });
+
+        var draftKey = 'calendariShortcodeDraft';
+        var autoTimer = 0;
+        var autoToken = 0;
+
+        function builderQuery() {
+            var params = new URLSearchParams(new FormData(shortcodeBuilder));
+            params.set('preview', '1');
+            return params.toString();
+        }
+
+        function saveBuilderDraft() {
+            try {
+                if (calendarType && calendarType.value && !getMissingBuilderFields().length) {
+                    window.localStorage.setItem(draftKey, builderQuery());
+                }
+            } catch (error) {
+                return;
+            }
+        }
+
+        function bindCopyButton(button) {
+            button.addEventListener('click', function () {
+                var target = document.getElementById(button.getAttribute('data-copy-target'));
+                if (!target) {
+                    return;
+                }
+                target.select();
+                navigator.clipboard.writeText(target.value).then(function () {
+                    var original = button.textContent;
+                    button.textContent = 'Copiato';
+                    window.setTimeout(function () {
+                        button.textContent = original;
+                    }, 1400);
+                });
+            });
+        }
+
+        function autoPreview() {
+            window.clearTimeout(autoTimer);
+            if (builderOptionsLoading || getMissingBuilderFields().length) {
+                return;
+            }
+            var query = builderQuery();
+            saveBuilderDraft();
+            autoTimer = window.setTimeout(function () {
+                var token = ++autoToken;
+                window.fetch(window.location.pathname + '?' + query, { credentials: 'same-origin' })
+                    .then(function (response) { return response.text(); })
+                    .then(function (html) {
+                        if (token !== autoToken) {
+                            return;
+                        }
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var code = doc.querySelector('.calendari-generated-shortcode');
+                        var preview = doc.querySelector('.calendari-preview-card');
+                        var card = shortcodeBuilder.closest('.calendari-builder-card');
+                        document.querySelectorAll('.calendari-generated-shortcode, .calendari-preview-card').forEach(function (element) {
+                            element.remove();
+                        });
+                        if (code) {
+                            var codeNode = document.importNode(code, true);
+                            card.appendChild(codeNode);
+                            codeNode.querySelectorAll('[data-copy-target]').forEach(bindCopyButton);
+                        }
+                        if (preview) {
+                            var previewNode = document.importNode(preview, true);
+                            card.insertAdjacentElement('afterend', previewNode);
+                            if (window.calendariInitContent) {
+                                window.calendariInitContent(previewNode);
+                            }
+                        }
+                        window.history.replaceState(null, '', window.location.pathname + '?' + query);
+                    });
+            }, 350);
+        }
+
+        if (/[?&]builder_tipologia=/.test(window.location.search)) {
+            if (document.querySelector('.calendari-generated-shortcode')) {
+                saveBuilderDraft();
+            }
+        } else {
+            try {
+                var storedDraft = window.localStorage.getItem(draftKey);
+                if (storedDraft && /(^|&)builder_tipologia=/.test(storedDraft)) {
+                    window.location.replace(window.location.pathname + '?' + storedDraft);
+                }
+            } catch (error) {
+                storedDraft = null;
+            }
+        }
+
+        var builderResetDialog = document.querySelector('[data-builder-reset-dialog]');
+        var builderResetButton = document.querySelector('[data-builder-reset]');
+        if (builderResetDialog && builderResetButton) {
+            builderResetButton.addEventListener('click', function () {
+                builderResetDialog.showModal();
+            });
+            builderResetDialog.querySelector('[data-builder-reset-cancel]').addEventListener('click', function () {
+                builderResetDialog.close();
+            });
+            builderResetDialog.querySelector('[data-builder-reset-confirm]').addEventListener('click', function () {
+                try {
+                    window.localStorage.removeItem(draftKey);
+                } catch (error) {
+                    // Storage not available: the page is reloaded anyway.
+                }
+                window.location.href = window.location.pathname + '?page=calendari&tab=shortcode';
+            });
+        }
 
         shortcodeBuilder.addEventListener('submit', function (event) {
             var missingFields = getMissingBuilderFields();
@@ -3083,6 +3197,7 @@
             notesInput.value = JSON.stringify(data);
             updateNoteButton();
             closeNotesModal();
+            autoPreview();
         }
 
         if (notesButton && notesModal && notesInput) {

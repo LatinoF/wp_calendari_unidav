@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.18.2 - 18/12/2026
+
+**Tipo:** Patch
+
+Il generatore Shortcode ricorda l'ultimo shortcode creato, ha il pulsante di azzeramento e aggiorna l'anteprima in automatico.
+
+- Le ultime impostazioni valide (note comprese) restano salvate nel browser e vengono riaperte quando si torna nella scheda Shortcode.
+- "Azzera" le cancella, dopo una conferma.
+- Lo shortcode e l'anteprima si aggiornano appena i campi obbligatori sono compilati; "Genera anteprima" resta disponibile.
+- Le schede e le sezioni apribili dentro le anteprime ora funzionano anche nell'area di amministrazione (anteprime di Shortcode e Launcher).
+
 ## v4.18.1 - 18/12/2026
 
 **Tipo:** Patch

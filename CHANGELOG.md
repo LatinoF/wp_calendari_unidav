@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.18.2 - 2026-12-18
+
+### Description
+The Shortcode builder remembers the last shortcode created, has a reset button, and updates the preview automatically.
+
+### Type
+Patch
+
+### Notes
+- The last valid shortcode settings (including notes) are kept in the browser and reopened when the Shortcode tab is visited again.
+- "Azzera" clears them after a confirmation.
+- The shortcode and the preview update as soon as the required fields are filled; "Genera anteprima" is still available.
+- The tabs and accordions inside previews now work in the admin (Shortcode and Launcher previews).
+
 ## v4.18.1 - 2026-12-18
 
 ### Description
