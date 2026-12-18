@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.18.6 - 2026-12-18
+
+### Description
+Fix the missing hover on the "Importa shortcode" and "Azzera" buttons.
+
+### Type
+Patch
+
+### Notes
+- The generic hover rule was not applied to these two buttons; they now get the same soft background and accent border as the other buttons.
+
 ## v4.18.5 - 2026-12-18
 
 ### Description

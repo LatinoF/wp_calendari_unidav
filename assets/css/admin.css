@@ -2980,3 +2980,12 @@
     min-width: var(--calendari-control-height);
     width: var(--calendari-control-height);
 }
+
+.calendari-admin .calendari-import-button:hover,
+.calendari-admin .calendari-import-button:focus-visible,
+.calendari-admin .calendari-launcher-reset-button:hover,
+.calendari-admin .calendari-launcher-reset-button:focus-visible {
+    background: var(--calendari-admin-soft);
+    border-color: var(--calendari-admin-accent);
+    color: var(--calendari-admin-deep);
+}

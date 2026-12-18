@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.18.6 - 18/12/2026
+
+**Tipo:** Patch
+
+Corretto l'hover mancante sui pulsanti "Importa shortcode" e "Azzera".
+
+- La regola di hover generica non veniva applicata a questi due pulsanti; ora hanno lo stesso sfondo tenue e lo stesso bordo accent degli altri pulsanti.
+
 ## v4.18.5 - 18/12/2026
 
 **Tipo:** Patch
