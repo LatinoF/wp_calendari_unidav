@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.18.4 - 2026-12-18
+
+### Description
+Hover effects for the import, reset and copy buttons, a smoother automatic preview transition and an icon-only copy button.
+
+### Type
+Patch
+
+### Notes
+- "Importa shortcode", "Azzera" and the copy button fill with the accent color on hover, with an ease-in-out transition.
+- The copy button is now an icon (it turns into a check mark after copying).
+- When the preview updates, the shortcode and preview blocks stay in place and fade out and in (ease-in-out) instead of disappearing and reappearing, so nothing shifts.
+
 ## v4.18.3 - 2026-12-18
 
 ### Description

@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.18.4 - 18/12/2026
+
+**Tipo:** Patch
+
+Effetti di hover per i pulsanti Importa, Azzera e Copia, transizione più fluida dell'anteprima automatica e pulsante Copia con sola icona.
+
+- "Importa shortcode", "Azzera" e il pulsante Copia si riempiono del colore accent al passaggio del mouse, con transizione ease in out.
+- Il pulsante Copia è ora un'icona (diventa una spunta dopo la copia).
+- Quando l'anteprima si aggiorna, i blocchi dello shortcode e dell'anteprima restano al loro posto e sfumano in dissolvenza (ease in out) invece di sparire e ricomparire, quindi non c'è nessuno spostamento.
+
 ## v4.18.3 - 18/12/2026
 
 **Tipo:** Patch

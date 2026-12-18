@@ -1185,7 +1185,7 @@ final class Calendari_Admin {
             <?php if ($shortcode) : ?>
                 <div class="calendari-generated-shortcode">
                     <label for="calendari-generated-code"><?php esc_html_e('SHORTCODE', 'calendari'); ?></label>
-                    <div class="calendari-copy-row"><input id="calendari-generated-code" type="text" readonly value="<?php echo htmlspecialchars($shortcode, ENT_QUOTES, 'UTF-8', true); ?>"><button type="button" class="button" data-copy-target="calendari-generated-code"><?php esc_html_e('Copia', 'calendari'); ?></button></div>
+                    <div class="calendari-copy-row"><input id="calendari-generated-code" type="text" readonly value="<?php echo htmlspecialchars($shortcode, ENT_QUOTES, 'UTF-8', true); ?>"><button type="button" class="button calendari-icon-button calendari-copy-button" data-copy-target="calendari-generated-code" aria-label="<?php esc_attr_e('Copia', 'calendari'); ?>" title="<?php esc_attr_e('Copia', 'calendari'); ?>"><i class="ti ti-copy" aria-hidden="true"></i></button></div>
                 </div>
             <?php endif; ?>
         </div>
@@ -1524,7 +1524,7 @@ final class Calendari_Admin {
                 </div>
                 <div class="calendari-generated-shortcode">
                     <label for="calendari-launcher-generated-code"><?php esc_html_e('SHORTCODE', 'calendari'); ?></label>
-                    <div class="calendari-copy-row"><input id="calendari-launcher-generated-code" type="text" readonly value="" data-launcher-code><button type="button" class="button" data-copy-target="calendari-launcher-generated-code" data-launcher-copy disabled><?php esc_html_e('Copia', 'calendari'); ?></button></div>
+                    <div class="calendari-copy-row"><input id="calendari-launcher-generated-code" type="text" readonly value="" data-launcher-code><button type="button" class="button calendari-icon-button calendari-copy-button" data-copy-target="calendari-launcher-generated-code" data-launcher-copy disabled aria-label="<?php esc_attr_e('Copia', 'calendari'); ?>" title="<?php esc_attr_e('Copia', 'calendari'); ?>"><i class="ti ti-copy" aria-hidden="true"></i></button></div>
                     <p class="calendari-launcher-message" data-launcher-message role="status"></p>
                 </div>
             </div>

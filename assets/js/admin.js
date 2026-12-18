@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+    function bindCopyButton(button) {
         button.addEventListener('click', function () {
             var target = document.getElementById(button.getAttribute('data-copy-target'));
             if (!target) {
@@ -10,14 +10,26 @@
 
             target.select();
             navigator.clipboard.writeText(target.value).then(function () {
-                var original = button.textContent;
-                button.textContent = 'Copiato';
+                var icon = button.querySelector('.ti');
+                button.classList.add('is-copied');
+                button.title = 'Copiato';
+                if (icon) {
+                    icon.classList.remove('ti-copy');
+                    icon.classList.add('ti-check');
+                }
                 window.setTimeout(function () {
-                    button.textContent = original;
+                    button.classList.remove('is-copied');
+                    button.title = 'Copia';
+                    if (icon) {
+                        icon.classList.remove('ti-check');
+                        icon.classList.add('ti-copy');
+                    }
                 }, 1400);
             });
         });
-    });
+    }
+
+    document.querySelectorAll('[data-copy-target]').forEach(bindCopyButton);
 
     document.querySelectorAll('[data-file-picker]').forEach(function (picker) {
         var input = picker.querySelector('input[type="file"]');
@@ -2825,8 +2837,20 @@
             if (previewMode) {
                 previewMode.value = '0';
             }
-            clearBuilderOutput();
             syncBuilderFields();
+            if (!builderOptionsLoading && !getMissingBuilderFields().length) {
+                removeBuilderToast();
+                updateBuilderStatus('');
+                var staleValidation = document.getElementById('calendari-builder-validation');
+                if (staleValidation) {
+                    staleValidation.remove();
+                }
+                document.querySelectorAll('.calendari-generated-shortcode, .calendari-preview-card').forEach(function (element) {
+                    element.classList.add('is-refreshing');
+                });
+            } else {
+                clearBuilderOutput();
+            }
             refreshBuilderValidation();
             autoPreview();
         });
@@ -2851,23 +2875,6 @@
             }
         }
 
-        function bindCopyButton(button) {
-            button.addEventListener('click', function () {
-                var target = document.getElementById(button.getAttribute('data-copy-target'));
-                if (!target) {
-                    return;
-                }
-                target.select();
-                navigator.clipboard.writeText(target.value).then(function () {
-                    var original = button.textContent;
-                    button.textContent = 'Copiato';
-                    window.setTimeout(function () {
-                        button.textContent = original;
-                    }, 1400);
-                });
-            });
-        }
-
         function autoPreview() {
             window.clearTimeout(autoTimer);
             if (builderOptionsLoading || getMissingBuilderFields().length) {
@@ -2887,21 +2894,49 @@
                         var code = doc.querySelector('.calendari-generated-shortcode');
                         var preview = doc.querySelector('.calendari-preview-card');
                         var card = shortcodeBuilder.closest('.calendari-builder-card');
-                        document.querySelectorAll('.calendari-generated-shortcode, .calendari-preview-card').forEach(function (element) {
-                            element.remove();
-                        });
-                        if (code) {
+                        var currentCode = document.querySelector('.calendari-generated-shortcode');
+                        var currentPreview = document.querySelector('.calendari-preview-card');
+                        var shown = [];
+
+                        if (code && currentCode) {
+                            currentCode.querySelector('input').value = code.querySelector('input').value;
+                            currentCode.hidden = false;
+                            shown.push(currentCode);
+                        } else if (code) {
                             var codeNode = document.importNode(code, true);
+                            codeNode.classList.add('is-entering');
                             card.appendChild(codeNode);
                             codeNode.querySelectorAll('[data-copy-target]').forEach(bindCopyButton);
+                            shown.push(codeNode);
+                        } else if (currentCode) {
+                            currentCode.remove();
                         }
-                        if (preview) {
+
+                        if (preview && currentPreview) {
+                            currentPreview.replaceChildren.apply(currentPreview, Array.prototype.map.call(preview.childNodes, function (child) {
+                                return document.importNode(child, true);
+                            }));
+                            currentPreview.hidden = false;
+                            if (window.calendariInitContent) {
+                                window.calendariInitContent(currentPreview);
+                            }
+                            shown.push(currentPreview);
+                        } else if (preview) {
                             var previewNode = document.importNode(preview, true);
+                            previewNode.classList.add('is-entering');
                             card.insertAdjacentElement('afterend', previewNode);
                             if (window.calendariInitContent) {
                                 window.calendariInitContent(previewNode);
                             }
+                            shown.push(previewNode);
+                        } else if (currentPreview) {
+                            currentPreview.remove();
                         }
+
+                        shown.forEach(function (node) {
+                            void node.offsetHeight;
+                            node.classList.remove('is-entering', 'is-refreshing');
+                        });
                         window.history.replaceState(null, '', window.location.pathname + '?' + query);
                     });
             }, 350);
