@@ -1039,40 +1039,52 @@
     initializeAdminSelects();
 
     function initializeLauncherBuilder() {
-        var form = document.getElementById('calendari-launcher-builder-form');
-        if (!form) {
+        var root = document.getElementById('calendari-launcher-builder');
+        if (!root) {
             return;
         }
 
         var config = {};
         try {
-            config = JSON.parse(form.getAttribute('data-config') || '{}');
+            config = JSON.parse(root.getAttribute('data-config') || '{}');
         } catch (error) {
             config = {};
         }
-        var list = form.querySelector('[data-launcher-rows]');
-        var hidden = form.querySelector('[name="launcher_cards"]');
-        var yearSelect = form.querySelector('[name="launcher_aa"]');
-        var addButton = form.querySelector('[data-launcher-add]');
-        var datalist = form.querySelector('#calendari-launcher-sections');
-        var cards = [];
-        try {
-            cards = JSON.parse(hidden.value || '[]');
-        } catch (error) {
-            cards = [];
-        }
-        if (!Array.isArray(cards)) {
-            cards = [];
-        }
+        var storageKey = 'calendariLauncherDraft';
+        var yearSelect = root.querySelector('[data-launcher-year]');
+        var list = root.querySelector('[data-launcher-list]');
+        var emptyNote = root.querySelector('[data-launcher-empty]');
+        var addButton = root.querySelector('[data-launcher-add]');
+        var codeInput = root.querySelector('[data-launcher-code]');
+        var copyButton = root.querySelector('[data-launcher-copy]');
+        var messageNode = root.querySelector('[data-launcher-message]');
+        var previewCard = document.querySelector('[data-launcher-preview-card]');
+        var previewNode = document.querySelector('[data-launcher-preview]');
+        var modal = root.querySelector('#calendari-launcher-modal');
+        var modalFields = modal.querySelector('[data-modal-fields]');
+        var modalPreview = modal.querySelector('[data-modal-preview]');
+        var modalStatus = modal.querySelector('[data-modal-status]');
+        var modalTitle = modal.querySelector('[data-modal-title]');
+        var sectionList = root.querySelector('#calendari-launcher-sections');
+        var state = { aa: '', cards: [] };
+        var editing = null;
+        var draft = null;
+        var iconTouched = false;
+        var iconSelectNode = null;
+        var typeIcons = { esami: 'check', laurea: 'graduation', link: 'link', disabled: 'calendar' };
+        var allToken = 0;
+        var cardToken = 0;
+        var allTimer = 0;
+        var cardTimer = 0;
+        var labels = { types: {}, icons: {} };
+        (config.types || []).forEach(function (item) { labels.types[item.value] = item.label; });
+        (config.icons || []).forEach(function (item) { labels.icons[item.value] = item.label; });
+
         (config.sections || []).forEach(function (section) {
             var option = document.createElement('option');
             option.value = section;
-            datalist.appendChild(option);
+            sectionList.appendChild(option);
         });
-
-        function databaseAllowed() {
-            return parseInt(yearSelect.value || '0', 10) >= (config.dbMinYear || 2026);
-        }
 
         function el(tag, className, text) {
             var node = document.createElement(tag);
@@ -1085,60 +1097,80 @@
             return node;
         }
 
-        function field(labelText, control, className) {
-            var label = el('label', className || '');
-            label.appendChild(el('span', '', labelText));
-            label.appendChild(control);
-            return label;
-        }
-
-        function textInput(card, key, placeholder) {
-            var input = el('input');
-            input.type = key === 'url' ? 'url' : 'text';
-            input.value = card[key] || '';
-            input.placeholder = placeholder || '';
-            input.maxLength = key === 'url' ? 500 : 160;
-            input.addEventListener('input', function () {
-                card[key] = input.value;
-            });
-            return input;
-        }
-
-        function selectInput(card, key, options, disabledCheck) {
-            var select = el('select');
-            options.forEach(function (item) {
-                var option = el('option', '', item.label);
-                option.value = item.value;
-                if (disabledCheck && disabledCheck(item.value)) {
-                    option.disabled = true;
-                }
-                select.appendChild(option);
-            });
-            select.value = card[key] || options[0].value;
-            card[key] = select.value;
-            select.addEventListener('change', function () {
-                card[key] = select.value;
-                if ('type' === key) {
-                    applyVisibility(select.closest('.calendari-launcher-row'), card);
-                }
-            });
-            return select;
-        }
-
-        function applyVisibility(row, card) {
-            var type = card.type;
-            var show = {
-                url: 'disabled' !== type,
-                course: 'esami' === type,
-                blank: 'link' === type,
-                note: 'link' === type || 'disabled' === type
+        function newCard(source) {
+            var card = source || {};
+            return {
+                type: card.type || 'link',
+                section: card.section || '',
+                icon: card.icon || 'calendar',
+                title: card.title || '',
+                title2: card.title2 || '',
+                url: card.url || '',
+                param: card.param || '',
+                note: card.note || ''
             };
-            Object.keys(show).forEach(function (name) {
-                var node = row.querySelector('[data-launcher-field="' + name + '"]');
-                if (node) {
-                    node.hidden = !show[name];
-                }
-            });
+        }
+
+        function courseOf(card) {
+            return 'esami' === card.type ? (card.param || 'CDS') : '';
+        }
+
+        function cardPayload(card) {
+            var copy = newCard(card);
+            if ('esami' === copy.type) {
+                copy.param = courseOf(copy);
+            } else if ('link' !== copy.type) {
+                copy.param = '';
+            }
+            return copy;
+        }
+
+        function saveDraft() {
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify(state));
+            } catch (error) {
+                return;
+            }
+        }
+
+        function request(mode, cards) {
+            var body = new FormData();
+            body.append('action', 'calendari_launcher_preview');
+            body.append('nonce', CalendariAdmin.builderNonce);
+            body.append('mode', mode);
+            body.append('aa', state.aa);
+            body.append('cards', JSON.stringify(cards.map(cardPayload)));
+            return window.fetch(CalendariAdmin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+                .then(function (response) { return response.json(); })
+                .then(function (json) {
+                    if (!json || !json.success) {
+                        throw new Error('request');
+                    }
+                    return json.data;
+                });
+        }
+
+        function refreshAll() {
+            window.clearTimeout(allTimer);
+            allTimer = window.setTimeout(function () {
+                var token = ++allToken;
+                request('all', state.cards).then(function (data) {
+                    if (token !== allToken) {
+                        return;
+                    }
+                    codeInput.value = data.shortcode || '';
+                    copyButton.disabled = !data.shortcode;
+                    messageNode.textContent = data.message || '';
+                    messageNode.classList.toggle('is-error', !!data.message && state.cards.length > 0);
+                    previewNode.innerHTML = data.html || '';
+                    previewCard.hidden = !data.html;
+                }).catch(function () {
+                    if (token === allToken) {
+                        messageNode.textContent = 'Impossibile aggiornare l’anteprima. Riprova.';
+                        messageNode.classList.add('is-error');
+                    }
+                });
+            }, 120);
         }
 
         function iconButton(icon, label, handler, disabled) {
@@ -1154,125 +1186,253 @@
             return button;
         }
 
-        function buildRow(card, index) {
-            var row = el('div', 'calendari-launcher-row');
-            var sectionInput = textInput(card, 'section', 'Corsi di Laurea');
-            sectionInput.setAttribute('list', 'calendari-launcher-sections');
-            row.appendChild(field('Sezione', sectionInput, 'calendari-launcher-field-section'));
-            row.appendChild(field('Tipo', selectInput(card, 'type', config.types || [], function (value) {
-                return ('esami' === value || 'laurea' === value) && !databaseAllowed();
-            }), 'calendari-launcher-field-type'));
-            row.appendChild(field('Icona', selectInput(card, 'icon', config.icons || []), 'calendari-launcher-field-icon'));
-            row.appendChild(field('Titolo', textInput(card, 'title', 'Calendario Esami CdS'), 'calendari-launcher-field-title'));
-            row.appendChild(field('Seconda riga del titolo', textInput(card, 'title2', 'Facoltativa'), 'calendari-launcher-field-title2'));
-            var url = field('Indirizzo', textInput(card, 'url', 'https://'), 'calendari-launcher-field-url');
+        function renderList() {
+            list.textContent = '';
+            state.cards.forEach(function (card, index) {
+                var item = el('div', 'calendari-launcher-item');
+                var text = el('div', 'calendari-launcher-item-text');
+                text.appendChild(el('strong', '', card.title + (card.title2 ? ' · ' + card.title2 : '')));
+                var meta = [card.section || 'Senza sezione', labels.types[card.type] || ''];
+                text.appendChild(el('span', '', meta.join(' · ')));
+                item.appendChild(text);
+                var actions = el('div', 'calendari-launcher-item-actions');
+                actions.appendChild(iconButton('ti-pencil', 'Modifica card', function () { openModal(index); }));
+                actions.appendChild(iconButton('ti-arrow-up', 'Sposta su', function () {
+                    state.cards.splice(index - 1, 0, state.cards.splice(index, 1)[0]);
+                    changed();
+                }, 0 === index));
+                actions.appendChild(iconButton('ti-arrow-down', 'Sposta giù', function () {
+                    state.cards.splice(index + 1, 0, state.cards.splice(index, 1)[0]);
+                    changed();
+                }, index === state.cards.length - 1));
+                actions.appendChild(iconButton('ti-trash', 'Elimina card', function () {
+                    state.cards.splice(index, 1);
+                    changed();
+                }));
+                item.appendChild(actions);
+                list.appendChild(item);
+            });
+            emptyNote.hidden = state.cards.length > 0;
+        }
+
+        function changed() {
+            renderList();
+            saveDraft();
+            refreshAll();
+        }
+
+        function field(labelText, control, className) {
+            var label = el('label', className || '');
+            label.appendChild(el('span', '', labelText));
+            label.appendChild(control);
+            return label;
+        }
+
+        function textInput(key, placeholder) {
+            var input = el('input');
+            input.type = 'url' === key ? 'url' : 'text';
+            input.value = draft[key] || '';
+            input.placeholder = placeholder || '';
+            input.maxLength = 'url' === key ? 500 : 160;
+            input.addEventListener('input', function () {
+                draft[key] = input.value;
+                refreshModalPreview();
+            });
+            return input;
+        }
+
+        function selectInput(key, options) {
+            var select = el('select');
+            options.forEach(function (item) {
+                var option = el('option', '', item.label);
+                option.value = item.value;
+                select.appendChild(option);
+            });
+            select.value = draft[key] || options[0].value;
+            draft[key] = select.value;
+            select.addEventListener('change', function () {
+                draft[key] = select.value;
+                if ('type' === key) {
+                    if (!iconTouched && iconSelectNode) {
+                        draft.icon = typeIcons[draft.type] || 'calendar';
+                        iconSelectNode.value = draft.icon;
+                        if (iconSelectNode.calendariSyncDropdown) {
+                            iconSelectNode.calendariSyncDropdown();
+                        }
+                    }
+                    applyModalVisibility();
+                }
+                refreshModalPreview();
+            });
+            return select;
+        }
+
+        function applyModalVisibility() {
+            var type = draft.type;
+            var show = { url: 'disabled' !== type, course: 'esami' === type, note: 'link' === type || 'disabled' === type, blank: 'link' === type };
+            Object.keys(show).forEach(function (name) {
+                var node = modalFields.querySelector('[data-launcher-field="' + name + '"]');
+                if (node) {
+                    node.hidden = !show[name];
+                }
+            });
+        }
+
+        function setModalStatus(message) {
+            modalStatus.textContent = message || '';
+            modalStatus.hidden = !message;
+            modalStatus.classList.toggle('is-error', !!message);
+        }
+
+        function refreshModalPreview() {
+            window.clearTimeout(cardTimer);
+            cardTimer = window.setTimeout(function () {
+                var token = ++cardToken;
+                request('card', [draft]).then(function (data) {
+                    if (token !== cardToken) {
+                        return;
+                    }
+                    modalPreview.innerHTML = data.html || '<p class="calendari-launcher-modal-empty">Compila il titolo per vedere la card.</p>';
+                    modal.setAttribute('data-card-message', data.message || '');
+                    if (modalStatus.classList.contains('is-error')) {
+                        setModalStatus(data.message || '');
+                    }
+                });
+            }, 160);
+        }
+
+        function buildModalFields() {
+            modalFields.textContent = '';
+            var section = textInput('section', 'Corsi di Laurea');
+            section.setAttribute('list', 'calendari-launcher-sections');
+            modalFields.appendChild(field('Sezione', section, 'is-wide'));
+            modalFields.appendChild(field('Tipo', selectInput('type', config.types || [])));
+            iconSelectNode = selectInput('icon', config.icons || []);
+            iconSelectNode.addEventListener('change', function () {
+                iconTouched = true;
+            });
+            modalFields.appendChild(field('Icona', iconSelectNode));
+            modalFields.appendChild(field('Titolo', textInput('title', 'Calendario Esami CdS')));
+            modalFields.appendChild(field('Seconda riga del titolo', textInput('title2', 'Facoltativa')));
+            var url = field('Indirizzo', textInput('url', 'https://'), 'is-wide');
             url.setAttribute('data-launcher-field', 'url');
-            row.appendChild(url);
-            var course = field('Tipo corso', selectInput(card, 'param_course', config.courses || []), 'calendari-launcher-field-course');
+            modalFields.appendChild(url);
+            if (!draft.param && 'esami' === draft.type) {
+                draft.param = 'CDS';
+            }
+            var courseDraft = { param: draft.param || 'CDS' };
+            var courseSelect = el('select');
+            (config.courses || []).forEach(function (item) {
+                var option = el('option', '', item.label);
+                option.value = item.value;
+                courseSelect.appendChild(option);
+            });
+            courseSelect.value = courseDraft.param;
+            courseSelect.addEventListener('change', function () {
+                draft.param = courseSelect.value;
+                refreshModalPreview();
+            });
+            var course = field('Tipo corso', courseSelect, 'is-wide');
             course.setAttribute('data-launcher-field', 'course');
-            row.appendChild(course);
-            var note = field('Nota', textInput(card, 'note', 'Presto disponibile'), 'calendari-launcher-field-note');
+            modalFields.appendChild(course);
+            var note = field('Nota', textInput('note', 'Presto disponibile'), 'is-wide');
             note.setAttribute('data-launcher-field', 'note');
-            row.appendChild(note);
-            var blankLabel = el('label', 'calendari-column-view-option calendari-launcher-check');
+            modalFields.appendChild(note);
+            var blankLabel = el('label', 'calendari-column-view-option calendari-launcher-check is-wide');
             var blank = el('input', 'calendari-column-checkbox');
             blank.type = 'checkbox';
-            blank.checked = 'blank' === card.blank;
+            blank.checked = 'blank' === draft.param && 'link' === draft.type;
             blank.addEventListener('change', function () {
-                card.blank = blank.checked ? 'blank' : '';
+                draft.param = blank.checked ? 'blank' : '';
+                refreshModalPreview();
             });
             blankLabel.appendChild(blank);
             blankLabel.appendChild(el('span', '', 'Apri in una nuova scheda'));
             blankLabel.setAttribute('data-launcher-field', 'blank');
-            row.appendChild(blankLabel);
-            var tools = el('div', 'calendari-launcher-row-tools');
-            tools.appendChild(iconButton('ti-arrow-up', 'Sposta su', function () {
-                cards.splice(index - 1, 0, cards.splice(index, 1)[0]);
-                render();
-            }, 0 === index));
-            tools.appendChild(iconButton('ti-arrow-down', 'Sposta giù', function () {
-                cards.splice(index + 1, 0, cards.splice(index, 1)[0]);
-                render();
-            }, index === cards.length - 1));
-            tools.appendChild(iconButton('ti-trash', 'Elimina card', function () {
-                cards.splice(index, 1);
-                render();
-            }));
-            row.appendChild(tools);
-            applyVisibility(row, card);
-            return row;
-        }
-
-        function render() {
-            list.textContent = '';
-            cards.forEach(function (card, index) {
-                list.appendChild(buildRow(card, index));
-            });
+            modalFields.appendChild(blankLabel);
+            applyModalVisibility();
             initializeAdminSelects();
         }
 
-        function normalize(card) {
-            card.type = card.type || 'link';
-            card.icon = card.icon || 'calendar';
-            card.section = card.section || '';
-            card.title = card.title || '';
-            card.title2 = card.title2 || '';
-            card.url = card.url || '';
-            card.note = card.note || '';
-            card.blank = 'link' === card.type && 'blank' === card.param ? 'blank' : '';
-            card.param_course = 'esami' === card.type && card.param ? card.param : 'CDS';
-            return card;
+        function openModal(index) {
+            editing = index;
+            draft = newCard(null === index ? { section: state.cards.length ? state.cards[state.cards.length - 1].section : '', icon: typeIcons.link } : state.cards[index]);
+            iconTouched = null !== index;
+            modalTitle.textContent = null === index ? 'Nuova card' : 'Modifica card';
+            setModalStatus('');
+            modal.removeAttribute('data-card-message');
+            modalPreview.innerHTML = '';
+            buildModalFields();
+            if (!modal.open) {
+                modal.showModal();
+            }
+            refreshModalPreview();
+            var first = modalFields.querySelector('input');
+            if (first) {
+                first.focus();
+            }
         }
 
-        function exportCards() {
-            return cards.map(function (card) {
-                var param = '';
-                if ('esami' === card.type) {
-                    param = card.param_course;
-                } else if ('link' === card.type) {
-                    param = card.blank;
+        function closeModal() {
+            if (modal.open) {
+                modal.close();
+            }
+            editing = null;
+            draft = null;
+        }
+
+        function saveModal() {
+            var token = ++cardToken;
+            window.clearTimeout(cardTimer);
+            request('card', [draft]).then(function (data) {
+                if (token !== cardToken) {
+                    return;
                 }
-                return {
-                    type: card.type,
-                    section: card.section,
-                    icon: card.icon,
-                    title: card.title,
-                    title2: card.title2,
-                    url: 'disabled' === card.type ? '' : card.url,
-                    param: param,
-                    note: card.note
-                };
+                if (data.message) {
+                    setModalStatus(data.message);
+                    return;
+                }
+                var clean = cardPayload(draft);
+                if (null === editing) {
+                    state.cards.push(clean);
+                } else {
+                    state.cards[editing] = clean;
+                }
+                closeModal();
+                changed();
+            }).catch(function () {
+                setModalStatus('Impossibile salvare la card. Riprova.');
             });
         }
 
-        cards = cards.map(normalize);
-        render();
-
-        addButton.addEventListener('click', function () {
-            var last = cards.length ? cards[cards.length - 1] : null;
-            cards.push(normalize({ type: 'link', section: last ? last.section : '', icon: 'calendar' }));
-            render();
-            var rows = list.querySelectorAll('.calendari-launcher-row');
-            var firstInput = rows[rows.length - 1].querySelector('input');
-            if (firstInput) {
-                firstInput.focus();
-            }
+        modal.querySelector('[data-modal-cancel]').addEventListener('click', closeModal);
+        modal.querySelector('[data-modal-save]').addEventListener('click', saveModal);
+        modal.addEventListener('cancel', function () {
+            editing = null;
+            draft = null;
         });
-
+        addButton.addEventListener('click', function () { openModal(null); });
         yearSelect.addEventListener('change', function () {
-            if (!databaseAllowed()) {
-                cards.forEach(function (card) {
-                    if ('esami' === card.type || 'laurea' === card.type) {
-                        card.type = 'link';
-                    }
-                });
-            }
-            render();
+            state.aa = yearSelect.value;
+            saveDraft();
+            refreshAll();
         });
 
-        form.addEventListener('submit', function () {
-            hidden.value = JSON.stringify(exportCards());
-        });
+        try {
+            var stored = JSON.parse(window.localStorage.getItem(storageKey) || 'null');
+            if (stored && Array.isArray(stored.cards)) {
+                state.aa = /^\d{4}$/.test(stored.aa || '') ? stored.aa : '';
+                state.cards = stored.cards.map(newCard);
+            }
+        } catch (error) {
+            state = { aa: '', cards: [] };
+        }
+        yearSelect.value = state.aa;
+        if (yearSelect.calendariSyncDropdown) {
+            yearSelect.calendariSyncDropdown();
+        }
+        renderList();
+        refreshAll();
     }
 
     initializeLauncherBuilder();
@@ -2327,7 +2487,7 @@
                 return 'Seleziona una tipologia di calendario per generare l’anteprima.';
             }
             if ('laurea' === calendarType.value) {
-                return 'Seleziona un anno accademico per generare l’anteprima delle sessioni di laurea.';
+                return 'Seleziona un anno accademico per generare l’anteprima delle Sessioni di Laurea.';
             }
             if (missingFields.indexOf(academicYear) !== -1 && missingFields.indexOf(courseType) !== -1) {
                 return 'Seleziona un anno accademico e un tipo di corso per generare l’anteprima degli esami.';

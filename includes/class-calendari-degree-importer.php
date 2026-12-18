@@ -115,7 +115,7 @@ final class Calendari_Degree_Importer {
             if (false === $this->db->insert($record)) {
                 $wpdb->query('ROLLBACK');
                 $transaction_started = false;
-                return new WP_Error('calendari_degree_database', __('Impossibile salvare l’importazione delle sessioni di laurea.', 'calendari'));
+                return new WP_Error('calendari_degree_database', __('Impossibile salvare l’importazione delle Sessioni di Laurea.', 'calendari'));
             }
 
             $state['inserted']++;

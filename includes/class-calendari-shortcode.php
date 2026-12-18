@@ -124,12 +124,12 @@ final class Calendari_Shortcode {
 
     private function render_degree_calendar(string $aa_id, array $notes): string {
         if ('' === $aa_id) {
-            return '<p class="calendari-message">' . esc_html__('Inserisci aa_id nello shortcode per il calendario delle sessioni di laurea.', 'calendari') . '</p>';
+            return '<p class="calendari-message">' . esc_html__('Inserisci aa_id nello shortcode per il calendario delle Sessioni di Laurea.', 'calendari') . '</p>';
         }
 
         $records = $this->degree_db->find_calendar($aa_id);
         if (!$records) {
-            return '<p class="calendari-message">' . esc_html__('Nessuna sessione di laurea corrisponde all’anno accademico selezionato.', 'calendari') . '</p>';
+            return '<p class="calendari-message">' . esc_html__('Nessuna Sessione di Laurea corrisponde all’anno accademico selezionato.', 'calendari') . '</p>';
         }
 
         $title_id = wp_unique_id('calendari-degree-title-');
@@ -138,7 +138,7 @@ final class Calendari_Shortcode {
         <section class="calendari-calendar" aria-labelledby="<?php echo esc_attr($title_id); ?>">
             <div class="calendari-heading">
                 <h2 id="<?php echo esc_attr($title_id); ?>">
-                    <?php echo esc_html(sprintf(__('Calendario sessioni di laurea A.A. %s', 'calendari'), $this->format_academic_year($aa_id))); ?>
+                    <?php echo esc_html(sprintf(__('Calendario Sessioni di Laurea A.A. %s', 'calendari'), $this->format_academic_year($aa_id))); ?>
                 </h2>
             </div>
             <?php $this->render_degree_table($records); ?>
@@ -269,7 +269,7 @@ final class Calendari_Shortcode {
         ?>
         <div class="calendari-table-wrap">
             <table class="calendari-table">
-                <caption><?php esc_html_e('Sessioni di laurea', 'calendari'); ?></caption>
+                <caption><?php esc_html_e('Sessioni di Laurea', 'calendari'); ?></caption>
                 <thead>
                     <tr>
                         <th scope="col"><?php esc_html_e('Mese', 'calendari'); ?></th>

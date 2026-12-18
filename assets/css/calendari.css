@@ -589,6 +589,20 @@
     display: none;
 }
 
+.calendari-calendar.calendari-launcher.is-card-preview {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    overflow: visible;
+}
+
+.calendari-launcher.is-card-preview a.calendari-launcher-card,
+.calendari-launcher.is-card-preview div.calendari-launcher-card {
+    flex: 0 1 18rem;
+}
+
 @media (max-width: 640px) {
     .calendari-launcher .calendari-launcher-toggle {
         padding: 1rem 1.1rem;

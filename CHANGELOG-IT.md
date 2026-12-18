@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.17.1 - 18/12/2026
+
+**Tipo:** Patch
+
+Il generatore del launcher passa in una scheda "Launcher" tutta sua, le card si definiscono in una finestra modale con anteprima in tempo reale e i tipi di card collegati al database sono sempre selezionabili.
+
+- I tipi di card Appelli d'Esame e Sessioni di Laurea risultavano disattivati finché non si sceglieva un anno accademico dal 2026/2027 in poi; ora sono sempre disponibili e la regola sull'anno viene verificata al salvataggio della card.
+- Ogni card si crea o si modifica in una finestra modale che mostra la card come la renderà la pagina pubblica, aggiornandosi mentre si scrive. Lo shortcode e l'anteprima completa del launcher si aggiornano a ogni modifica, con le date di aggiornamento reali. Il lavoro in corso resta salvato nel browser.
+- L'icona segue il tipo di card finché non ne viene scelta una a mano.
+- "Sessioni di Laurea" e "Sessione di Laurea" hanno ora l'iniziale maiuscola in tutta l'interfaccia.
+
 ## v4.17.0 - 17/12/2026
 
 **Tipo:** Minore

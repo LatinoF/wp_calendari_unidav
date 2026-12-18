@@ -1192,7 +1192,7 @@
     content: none;
 }
 
-.calendari-launcher-builder-form {
+.calendari-launcher-builder {
     grid-template-columns: minmax(0, 1fr);
 }
 
@@ -1200,61 +1200,58 @@
     max-width: 24rem;
 }
 
-.calendari-launcher-rows {
+.calendari-launcher-list {
     display: grid;
-    gap: .9rem;
+    gap: .6rem;
 }
 
-.calendari-launcher-row {
+.calendari-launcher-item {
+    align-items: center;
     background: var(--calendari-admin-surface, #f4f9fb);
     border: 1px solid var(--calendari-admin-line);
     border-radius: 12px;
-    display: grid;
-    gap: .75rem 1rem;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    padding: 1rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: .7rem 1rem;
 }
 
-.calendari-launcher-row > label {
+.calendari-launcher-item-text {
+    display: grid;
+    gap: .15rem;
     min-width: 0;
 }
 
-.calendari-launcher-field-section,
-.calendari-launcher-field-type,
-.calendari-launcher-field-icon,
-.calendari-launcher-field-course,
-.calendari-launcher-field-note {
-    grid-column: span 2;
+.calendari-launcher-item-text strong {
+    color: var(--calendari-admin-ink);
+    font-size: .95rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.calendari-launcher-field-title,
-.calendari-launcher-field-title2 {
-    grid-column: span 3;
+.calendari-launcher-item-text span {
+    color: var(--calendari-admin-muted);
+    font-size: .78rem;
+    font-weight: 600;
 }
 
-.calendari-launcher-field-url {
-    grid-column: span 4;
-}
-
-.calendari-launcher-row [hidden] {
-    display: none !important;
-}
-
-.calendari-launcher-row .calendari-launcher-check {
-    align-items: center;
-    align-self: end;
+.calendari-launcher-item-actions {
     display: flex;
-    gap: .6rem;
-    grid-column: 1 / span 4;
-    min-height: var(--calendari-control-height);
-}
-
-.calendari-launcher-row-tools {
-    align-self: end;
-    display: flex;
+    flex-shrink: 0;
     gap: .4rem;
-    grid-column: 5 / -1;
-    justify-content: flex-end;
+}
+
+.calendari-launcher-empty {
+    color: var(--calendari-admin-muted);
+    font-size: .9rem;
+    margin: 0;
+}
+
+.calendari-launcher-empty[hidden],
+.calendari-launcher-preview-card[hidden] {
+    display: none;
 }
 
 .calendari-launcher-actions {
@@ -1266,6 +1263,63 @@
 
 .calendari-launcher-add-button {
     gap: .5rem;
+}
+
+.calendari-launcher-message {
+    color: var(--calendari-admin-muted);
+    font-size: .85rem;
+    font-weight: 600;
+    margin: .6rem 0 0;
+}
+
+.calendari-launcher-message.is-error {
+    color: #a61b29;
+}
+
+.calendari-launcher-modal {
+    width: min(94vw, 52rem);
+}
+
+.calendari-launcher-modal-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.calendari-launcher-modal-fields .is-wide {
+    grid-column: 1 / -1;
+}
+
+.calendari-launcher-modal-fields [hidden] {
+    display: none !important;
+}
+
+.calendari-launcher-modal-fields .calendari-launcher-check {
+    align-items: center;
+    display: flex;
+    gap: .6rem;
+    min-height: 44px;
+}
+
+.calendari-launcher-modal-preview {
+    background: var(--calendari-admin-surface, #f4f9fb);
+    border: 1px solid var(--calendari-admin-line);
+    border-radius: 12px;
+    display: grid;
+    gap: .6rem;
+    min-height: 9.5rem;
+    padding: .9rem 1rem 1rem;
+}
+
+.calendari-launcher-modal-preview-label {
+    color: var(--calendari-admin-deep);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.calendari-launcher-modal-empty {
+    color: var(--calendari-admin-muted);
+    font-size: .85rem;
+    margin: 0;
 }
 
 .calendari-builder-note-cell {

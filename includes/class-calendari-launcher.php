@@ -34,8 +34,8 @@ final class Calendari_Launcher {
 
     public static function card_types(): array {
         return array(
-            'esami' => __('Database appelli d\'esame', 'calendari'),
-            'laurea' => __('Database sessioni di laurea', 'calendari'),
+            'esami' => __('Database Appelli d\'Esame', 'calendari'),
+            'laurea' => __('Database Sessioni di Laurea', 'calendari'),
             'link' => __('Link o PDF', 'calendari'),
             'disabled' => __('Non disponibile', 'calendari'),
         );
@@ -178,7 +178,6 @@ final class Calendari_Launcher {
         static $instance = 0;
         $instance++;
         $panel_id = 'calendari-launcher-' . $instance;
-        $icons = self::icons();
 
         ob_start();
         ?>
@@ -205,22 +204,7 @@ final class Calendari_Launcher {
                                 <?php endif; ?>
                                 <div class="calendari-launcher-cards">
                                     <?php foreach ($section_cards as $card) : ?>
-                                        <?php
-                                        $tag = $card['disabled'] ? 'div' : 'a';
-                                        $class = 'calendari-launcher-card' . ($card['disabled'] ? ' is-disabled' : '') . ('' === $card['note'] ? ' has-no-note' : '');
-                                        $attrs = $card['disabled']
-                                            ? ' aria-disabled="true"'
-                                            : ' href="' . esc_url($card['url']) . '"' . ($card['blank'] ? ' target="_blank" rel="noopener"' : '');
-                                        ?>
-                                        <<?php echo $tag; ?> class="<?php echo esc_attr($class); ?>"<?php echo $attrs; ?>>
-                                            <span class="calendari-launcher-card-head">
-                                                <svg class="calendari-launcher-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?php echo $icons[$card['icon']][1]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?></svg>
-                                                <span class="calendari-launcher-card-title"><?php echo implode('<br>', array_map('esc_html', $card['title_lines'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-                                            </span>
-                                            <?php if ('' !== $card['note']) : ?>
-                                                <span class="calendari-launcher-note"><?php echo esc_html($card['note']); ?></span>
-                                            <?php endif; ?>
-                                        </<?php echo $tag; ?>>
+                                        <?php echo $this->card_markup($card); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in card_markup(). ?>
                                     <?php endforeach; ?>
                                 </div>
                             </div>
@@ -232,6 +216,48 @@ final class Calendari_Launcher {
         <?php
 
         return (string) ob_get_clean();
+    }
+
+    /**
+     * Markup of one resolved card (escaped).
+     */
+    private function card_markup(array $card): string {
+        $icons = self::icons();
+        $tag = $card['disabled'] ? 'div' : 'a';
+        $class = 'calendari-launcher-card' . ($card['disabled'] ? ' is-disabled' : '') . ('' === $card['note'] ? ' has-no-note' : '');
+        $attrs = $card['disabled']
+            ? ' aria-disabled="true"'
+            : ' href="' . esc_url($card['url']) . '"' . ($card['blank'] ? ' target="_blank" rel="noopener"' : '');
+        ob_start();
+        ?>
+        <<?php echo $tag; ?> class="<?php echo esc_attr($class); ?>"<?php echo $attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped values. ?>>
+            <span class="calendari-launcher-card-head">
+                <svg class="calendari-launcher-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?php echo $icons[$card['icon']][1]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?></svg>
+                <span class="calendari-launcher-card-title"><?php echo implode('<br>', array_map('esc_html', $card['title_lines'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+            </span>
+            <?php if ('' !== $card['note']) : ?>
+                <span class="calendari-launcher-note"><?php echo esc_html($card['note']); ?></span>
+            <?php endif; ?>
+        </<?php echo $tag; ?>>
+        <?php
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Admin preview of a single card, as the public page would show it. The card comes from the builder
+     * (type, section, icon, title, title2, url, param, note).
+     */
+    public function preview_card_html(array $card, string $aa_id): string {
+        $this->shortcode->enqueue_public_assets();
+        $cards = self::parse_cards(self::encode_cards(array($card)));
+        if (!$cards) {
+            return '';
+        }
+
+        return '<div class="calendari-calendar calendari-launcher is-card-preview"><div class="calendari-launcher-cards">'
+            . $this->card_markup($this->resolve_card($cards[0], $aa_id))
+            . '</div></div>';
     }
 
     /**

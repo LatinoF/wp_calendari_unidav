@@ -1,5 +1,19 @@
 # Changelog
 
+## v4.17.1 - 2026-12-18
+
+### Description
+The launcher builder moves to its own "Launcher" tab, cards are defined in a modal with a live preview, and the database card types are always selectable.
+
+### Type
+Patch
+
+### Notes
+- The Appelli d'Esame and Sessioni di Laurea card types were greyed out until an academic year of 2026/2027 or later was chosen; they are now always available and the year rule is checked when the card is saved.
+- Each card is created or edited in a modal that shows the card as the public page will render it, updating as you type. The shortcode and the full launcher preview update after every change, with the real update dates. The work in progress is kept in the browser.
+- Icon follows the card type until one is chosen by hand.
+- "Sessioni di Laurea" and "Sessione di Laurea" are now capitalized everywhere in the interface.
+
 ## v4.17.0 - 2026-12-17
 
 ### Description
