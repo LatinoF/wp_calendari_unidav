@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.18.5 - 2026-12-18
+
+### Description
+The hover of the import, reset and copy buttons now matches the other buttons.
+
+### Type
+Patch
+
+### Notes
+- Soft background and accent border on hover, with the same ease-in-out transition, instead of a full accent fill.
+
 ## v4.18.4 - 2026-12-18
 
 ### Description

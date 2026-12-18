@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.18.5 - 18/12/2026
+
+**Tipo:** Patch
+
+L'hover dei pulsanti Importa, Azzera e Copia è ora coerente con quello degli altri pulsanti.
+
+- Al passaggio del mouse compaiono lo sfondo tenue e il bordo accent, con la stessa transizione ease in out, al posto del riempimento pieno.
+
 ## v4.18.4 - 18/12/2026
 
 **Tipo:** Patch

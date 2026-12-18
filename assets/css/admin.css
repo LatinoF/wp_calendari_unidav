@@ -2965,18 +2965,6 @@
     transition: background-color .2s ease-in-out, border-color .2s ease-in-out, color .2s ease-in-out, box-shadow .2s ease-in-out;
 }
 
-.calendari-admin .calendari-import-button:hover,
-.calendari-admin .calendari-import-button:focus-visible,
-.calendari-admin .calendari-launcher-reset-button:hover,
-.calendari-admin .calendari-launcher-reset-button:focus-visible,
-.calendari-admin .calendari-copy-button:not(:disabled):hover,
-.calendari-admin .calendari-copy-button:not(:disabled):focus-visible {
-    background: var(--calendari-admin-accent);
-    border-color: var(--calendari-admin-accent);
-    box-shadow: 0 6px 16px rgb(3 122 164 / 25%);
-    color: #fff;
-}
-
 .calendari-admin .calendari-copy-button.is-copied {
     background: var(--calendari-admin-soft);
     border-color: var(--calendari-admin-accent);
