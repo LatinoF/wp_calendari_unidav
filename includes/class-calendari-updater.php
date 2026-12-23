@@ -285,7 +285,7 @@ final class Calendari_Updater {
     private function fetch_remote_changelog(string $version): string {
         $key = 'calendari_changelog_it_' . md5($version);
         $cached = get_transient($key);
-        if (is_string($cached) && '' !== $cached) {
+        if (is_string($cached)) {
             return $cached;
         }
         $response = wp_remote_get(
@@ -293,6 +293,9 @@ final class Calendari_Updater {
             array('timeout' => 8, 'headers' => array('User-Agent' => 'Calendari-WordPress-Plugin'))
         );
         if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+            // An empty value stops every admin page from waiting for GitHub again while it is not reachable.
+            set_transient($key, '', 15 * MINUTE_IN_SECONDS);
+
             return '';
         }
         $body = (string) wp_remote_retrieve_body($response);

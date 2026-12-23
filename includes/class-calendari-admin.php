@@ -79,8 +79,7 @@ final class Calendari_Admin {
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'filterNonce' => wp_create_nonce('calendari_filter_records'),
                 'filterError' => __('Impossibile aggiornare i filtri. Riprova.', 'calendari'),
-                'modalSaveError' => __('The record could not be saved. Please try again.', 'calendari'),
-                'modalSaveSuccess' => __('Record saved.', 'calendari'),
+                'modalSaveError' => __('Impossibile salvare il record. Riprova.', 'calendari'),
                 'dateFormat' => Calendari_Format::selected_date_format(),
                 'builderNonce' => wp_create_nonce('calendari_shortcode_builder_options'),
                 'builderOptionsError' => __('Impossibile caricare le opzioni per la tipologia selezionata.', 'calendari'),
@@ -265,7 +264,6 @@ final class Calendari_Admin {
             wp_send_json_success(array(
                 'html' => $html,
                 'total' => $total,
-                'count_label' => number_format_i18n($total) . ' ' . __('eventi', 'calendari'),
                 'page' => $page,
                 'next_page' => $page + 1,
                 'has_more' => $page * $per_page < $total,
@@ -283,10 +281,10 @@ final class Calendari_Admin {
 
     public function handle_exam_save_ajax(): void {
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(array('message' => __('You do not have permission to edit records.', 'calendari')), 403);
+            wp_send_json_error(array('message' => __('Non hai i permessi per modificare gli appelli.', 'calendari')), 403);
         }
         if (!check_ajax_referer('calendari_save', 'calendari_nonce', false)) {
-            wp_send_json_error(array('message' => __('The form expired. Reload the page and try again.', 'calendari')), 403);
+            wp_send_json_error(array('message' => __('La richiesta è scaduta. Ricarica la pagina e riprova.', 'calendari')), 403);
         }
 
         $id = absint(wp_unslash($_POST['id'] ?? 0));
@@ -313,12 +311,12 @@ final class Calendari_Admin {
         $old_record = $id ? $this->db->find($id) : $this->db->find_by_identity($record);
         $saved = $id ? $this->db->update($id, $record) : $this->db->upsert($record);
         if (false === $saved) {
-            wp_send_json_error(array('message' => __('The exam record could not be saved.', 'calendari')), 500);
+            wp_send_json_error(array('message' => __('Impossibile salvare l’appello.', 'calendari')), 500);
         }
 
         $saved_record = $id ? $this->db->find($id) : $this->db->find_by_identity($record);
         if (!$saved_record) {
-            wp_send_json_error(array('message' => __('The saved exam record could not be reloaded.', 'calendari')), 500);
+            wp_send_json_error(array('message' => __('L’appello è stato salvato, ma non è stato possibile ricaricarlo. Ricarica la pagina.', 'calendari')), 500);
         }
         $this->log_exam_save($old_record, $saved_record);
 
@@ -330,16 +328,16 @@ final class Calendari_Admin {
             'html' => $html,
             'matches_filters' => $this->exam_record_matches_return_filters($saved_record),
             'is_new' => !$id,
-            'message' => __('Exam record saved.', 'calendari'),
+            'message' => __('Appello salvato.', 'calendari'),
         ));
     }
 
     public function handle_degree_save_ajax(): void {
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(array('message' => __('You do not have permission to edit sessions.', 'calendari')), 403);
+            wp_send_json_error(array('message' => __('Non hai i permessi per modificare le Sessioni di Laurea.', 'calendari')), 403);
         }
         if (!check_ajax_referer('calendari_degree_save', 'calendari_degree_nonce', false)) {
-            wp_send_json_error(array('message' => __('The form expired. Reload the page and try again.', 'calendari')), 403);
+            wp_send_json_error(array('message' => __('La richiesta è scaduta. Ricarica la pagina e riprova.', 'calendari')), 403);
         }
 
         $id = absint(wp_unslash($_POST['id'] ?? 0));
@@ -350,15 +348,15 @@ final class Calendari_Admin {
         );
         $errors = array();
         if ('' === $record['aa_id']) {
-            $errors[] = __('AA_ID is required.', 'calendari');
+            $errors[] = __('AA_ID è obbligatorio.', 'calendari');
         }
         if ('' === $record['data'] || null === Calendari_Format::month_from_date($record['data'])) {
-            $errors[] = __('DATA must be a valid date.', 'calendari');
+            $errors[] = __('DATA deve essere una data valida.', 'calendari');
         } else {
             $record['mese'] = Calendari_Format::month_from_date($record['data']);
         }
         if ('' === $record['sede']) {
-            $errors[] = __('SEDE is required.', 'calendari');
+            $errors[] = __('SEDE è obbligatoria.', 'calendari');
         }
         if ($errors) {
             wp_send_json_error(array('message' => implode(' ', $errors), 'errors' => $errors), 400);
@@ -367,12 +365,12 @@ final class Calendari_Admin {
         $old_record = $id ? $this->degree_db->find($id) : null;
         $saved = $id ? $this->degree_db->update($id, $record) : $this->degree_db->insert($record);
         if (false === $saved) {
-            wp_send_json_error(array('message' => __('The degree session could not be saved.', 'calendari')), 500);
+            wp_send_json_error(array('message' => __('Impossibile salvare la Sessione di Laurea.', 'calendari')), 500);
         }
         $record_id = $id ? $id : (int) $saved;
         $saved_record = $this->degree_db->find($record_id);
         if (!$saved_record) {
-            wp_send_json_error(array('message' => __('The saved degree session could not be reloaded.', 'calendari')), 500);
+            wp_send_json_error(array('message' => __('La Sessione di Laurea è stata salvata, ma non è stato possibile ricaricarla. Ricarica la pagina.', 'calendari')), 500);
         }
         $this->log_degree_save($old_record, $saved_record);
 
@@ -384,7 +382,7 @@ final class Calendari_Admin {
             'html' => $html,
             'matches_filters' => $this->degree_record_matches_return_filters($saved_record),
             'is_new' => !$id,
-            'message' => __('Degree session saved.', 'calendari'),
+            'message' => __('Sessione di Laurea salvata.', 'calendari'),
         ));
     }
 
@@ -403,12 +401,12 @@ final class Calendari_Admin {
     private function log_degree_save(?array $old, array $new): void {
         $id = (int) ($new['id'] ?? 0);
         if (!$old) {
-            Calendari_Log::record('creato', 'laurea', $id, sprintf(__('Sessione di laurea creata: %s', 'calendari'), Calendari_Log::degree_label($new)), array(), array('type' => 'create'));
+            Calendari_Log::record('creato', 'laurea', $id, sprintf(__('Sessione di Laurea creata: %s', 'calendari'), Calendari_Log::degree_label($new)), array(), array('type' => 'create'));
             return;
         }
         $changes = Calendari_Log::diff(Calendari_Log::degree_fields(), $old, $new);
         if ($changes) {
-            Calendari_Log::record('modificato', 'laurea', $id, sprintf(__('Sessione di laurea modificata: %s', 'calendari'), Calendari_Log::degree_label($new)), $changes, array('type' => 'edit', 'values' => array_column($changes, 'raw_old', 'key')));
+            Calendari_Log::record('modificato', 'laurea', $id, sprintf(__('Sessione di Laurea modificata: %s', 'calendari'), Calendari_Log::degree_label($new)), $changes, array('type' => 'edit', 'values' => array_column($changes, 'raw_old', 'key')));
         }
     }
 
@@ -492,7 +490,7 @@ final class Calendari_Admin {
         $month_options = array_map(static function (string $value): array {
             return array('value' => $value, 'label' => Calendari_Format::month_year_label($value));
         }, Calendari_Log::months());
-        $has_filters = '' !== implode('', array_map('strval', $filters));
+        $has_filters = (bool) array_filter($filters);
         $page = 1;
         $per_page = 25;
         $total = Calendari_Log::count($filters);
@@ -719,7 +717,6 @@ final class Calendari_Admin {
             return false;
         }
         if ('' !== ($filters['gruppo'] ?? '')
-            && '__ungrouped' !== $filters['gruppo']
             && (string) ($record['gruppo'] ?? '') !== (string) $filters['gruppo']
         ) {
             return false;
@@ -738,7 +735,8 @@ final class Calendari_Admin {
         ) {
             return false;
         }
-        if (absint($filters['mese'] ?? 0) > 0 && (int) $record['mese'] !== absint($filters['mese'])) {
+        $month = Calendari_Format::normalize_month_year((string) ($filters['mese'] ?? ''));
+        if ('' !== $month && substr((string) $record['data_esami'], 0, 7) !== $month) {
             return false;
         }
 
@@ -752,7 +750,8 @@ final class Calendari_Admin {
         ) {
             return false;
         }
-        if (absint($filters['mese'] ?? 0) > 0 && (int) $record['mese'] !== absint($filters['mese'])) {
+        $month = Calendari_Format::normalize_month_year((string) ($filters['mese'] ?? ''));
+        if ('' !== $month && substr((string) $record['data'], 0, 7) !== $month) {
             return false;
         }
         foreach (array('data', 'sede') as $field) {
@@ -1020,7 +1019,7 @@ final class Calendari_Admin {
             parse_str(wp_unslash($_COOKIE['calendariShortcodeDraft']), $saved_draft);
             foreach (array('builder_tipologia', 'builder_aa_id', 'builder_tipo_corso', 'builder_mostra_tipo_prova', 'builder_filtro_tipo_prova', 'builder_tipo_appello', 'builder_view', 'builder_notes', 'preview') as $draft_key) {
                 if (isset($saved_draft[$draft_key]) && is_string($saved_draft[$draft_key])) {
-                    $_GET[$draft_key] = $saved_draft[$draft_key];
+                    $_GET[$draft_key] = wp_slash($saved_draft[$draft_key]);
                 }
             }
         }
@@ -1585,10 +1584,10 @@ final class Calendari_Admin {
 
     private function render_degree_sessions(?array $notice = null): void {
         $filters = array(
-            'aa_id' => Calendari_Format::normalize_academic_year_id(sanitize_text_field($_GET['aa_id'] ?? '')) ,
-            'mese' => Calendari_Format::normalize_month_year(sanitize_text_field($_GET['mese'] ?? '')),
-            'data' => sanitize_text_field($_GET['data'] ?? ''),
-            'sede' => sanitize_text_field($_GET['sede'] ?? ''),
+            'aa_id' => Calendari_Format::normalize_academic_year_id(sanitize_text_field(wp_unslash($_GET['aa_id'] ?? ''))) ,
+            'mese' => Calendari_Format::normalize_month_year(sanitize_text_field(wp_unslash($_GET['mese'] ?? ''))),
+            'data' => sanitize_text_field(wp_unslash($_GET['data'] ?? '')),
+            'sede' => sanitize_text_field(wp_unslash($_GET['sede'] ?? '')),
         );
         $aa_values = $this->degree_db->distinct_aa_ids();
         if ('' !== $filters['aa_id'] && !in_array($filters['aa_id'], $aa_values, true)) {
@@ -2109,8 +2108,8 @@ final class Calendari_Admin {
         return round(max(0.75, min(1.5, (float) $value)), 2);
     }
 
-    private function sanitize_color(string $value, string $fallback): string {
-        $value = sanitize_hex_color($value);
+    private function sanitize_color(mixed $value, string $fallback): string {
+        $value = is_scalar($value) ? sanitize_hex_color((string) $value) : '';
 
         return $value ?: $fallback;
     }
@@ -2581,7 +2580,7 @@ final class Calendari_Admin {
             $this->log_degree_save($old_record, $new_record);
         }
 
-        $message = $id ? __('Sessione di laurea aggiornata.', 'calendari') : __('Sessione di laurea inserita.', 'calendari');
+        $message = $id ? __('Sessione di Laurea aggiornata.', 'calendari') : __('Sessione di Laurea inserita.', 'calendari');
         $this->redirect_with_notice(array('messages' => array($message)), $return_args);
     }
 
@@ -2591,9 +2590,9 @@ final class Calendari_Admin {
         $old_record = $id ? $this->degree_db->find($id) : null;
         if ($id && false !== $this->degree_db->delete($id)) {
             if ($old_record) {
-                Calendari_Log::record('eliminato', 'laurea', $id, sprintf(__('Sessione di laurea eliminata: %s', 'calendari'), Calendari_Log::degree_label($old_record)), array(), array('type' => 'delete', 'record' => Calendari_Log::snapshot($old_record, Calendari_Log::degree_fields())));
+                Calendari_Log::record('eliminato', 'laurea', $id, sprintf(__('Sessione di Laurea eliminata: %s', 'calendari'), Calendari_Log::degree_label($old_record)), array(), array('type' => 'delete', 'record' => Calendari_Log::snapshot($old_record, Calendari_Log::degree_fields())));
             }
-            $this->redirect_with_notice(array('messages' => array(__('Sessione di laurea eliminata.', 'calendari'))), array('tab' => 'database_laurea'));
+            $this->redirect_with_notice(array('messages' => array(__('Sessione di Laurea eliminata.', 'calendari'))), array('tab' => 'database_laurea'));
         }
 
         $this->redirect_with_notice(array('messages' => array(__('Impossibile eliminare la Sessione di Laurea.', 'calendari'))), array('tab' => 'database_laurea'));
@@ -2610,8 +2609,8 @@ final class Calendari_Admin {
         $record = $this->degree_db->find($id);
         $hidden = '1' === (string) $requested_state;
         if ($record && false !== $this->degree_db->set_hidden($id, $hidden)) {
-            Calendari_Log::record('visibilita', 'laurea', $id, sprintf($hidden ? __('Sessione di laurea nascosta dai calendari pubblici: %s', 'calendari') : __('Sessione di laurea resa visibile nei calendari pubblici: %s', 'calendari'), Calendari_Log::degree_label($record)), array(), array('type' => 'visibility', 'hidden' => $hidden ? 0 : 1));
-            $message = $hidden ? __('Sessione di laurea nascosta dai calendari pubblici.', 'calendari') : __('Sessione di laurea ripristinata nei calendari pubblici.', 'calendari');
+            Calendari_Log::record('visibilita', 'laurea', $id, sprintf($hidden ? __('Sessione di Laurea nascosta dai calendari pubblici: %s', 'calendari') : __('Sessione di Laurea resa visibile nei calendari pubblici: %s', 'calendari'), Calendari_Log::degree_label($record)), array(), array('type' => 'visibility', 'hidden' => $hidden ? 0 : 1));
+            $message = $hidden ? __('Sessione di Laurea nascosta dai calendari pubblici.', 'calendari') : __('Sessione di Laurea ripristinata nei calendari pubblici.', 'calendari');
             $this->redirect_with_notice(array('messages' => array($message)), array('tab' => 'database_laurea'));
         }
 
@@ -2755,12 +2754,12 @@ final class Calendari_Admin {
 
     private function render_repository(?array $notice = null): void {
         $filters = array(
-            'aa_id' => Calendari_Format::normalize_academic_year_id(sanitize_text_field($_GET['aa_id'] ?? '')) ,
-            'tipo_corso' => Calendari_Format::normalize_course_type(sanitize_text_field($_GET['tipo_corso'] ?? '')),
-            'gruppo' => sanitize_text_field($_GET['gruppo'] ?? ''),
-            'tipo_prova' => sanitize_text_field($_GET['tipo_prova'] ?? ''),
-            'tipo_appello' => sanitize_text_field($_GET['tipo_appello'] ?? ''),
-            'mese' => Calendari_Format::normalize_month_year(sanitize_text_field($_GET['mese'] ?? '')),
+            'aa_id' => Calendari_Format::normalize_academic_year_id(sanitize_text_field(wp_unslash($_GET['aa_id'] ?? ''))) ,
+            'tipo_corso' => Calendari_Format::normalize_course_type(sanitize_text_field(wp_unslash($_GET['tipo_corso'] ?? ''))),
+            'gruppo' => sanitize_text_field(wp_unslash($_GET['gruppo'] ?? '')),
+            'tipo_prova' => sanitize_text_field(wp_unslash($_GET['tipo_prova'] ?? '')),
+            'tipo_appello' => sanitize_text_field(wp_unslash($_GET['tipo_appello'] ?? '')),
+            'mese' => Calendari_Format::normalize_month_year(sanitize_text_field(wp_unslash($_GET['mese'] ?? ''))),
         );
         $aa_values = $this->db->distinct_aa_ids();
         if ('' !== $filters['aa_id'] && !in_array($filters['aa_id'], $aa_values, true)) {

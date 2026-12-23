@@ -496,66 +496,6 @@
     opacity: .55;
 }
 
-.calendari-import-card {
-    align-items: start;
-    display: grid;
-    gap: 2rem;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-}
-
-.calendari-import-card form {
-    align-items: center;
-    background: var(--calendari-admin-surface);
-    border: 1px solid var(--calendari-admin-line);
-    border-radius: 12px;
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: minmax(0, 1fr) auto;
-    justify-content: stretch;
-    padding: .75rem;
-}
-
-.calendari-import-card input[type=file] {
-    grid-column: 1;
-    background: var(--calendari-admin-card);
-    border: 1px solid var(--calendari-admin-line);
-    border-radius: 8px;
-    font: inherit;
-    font-size: .875rem;
-    line-height: 1.2;
-    padding: .55rem;
-    width: 100%;
-}
-
-.calendari-import-card input[type=file]::file-selector-button {
-    background: var(--calendari-admin-accent);
-    border: 0;
-    border-radius: 6px;
-    color: var(--calendari-admin-contrast);
-    box-sizing: border-box;
-    font: inherit;
-    font-size: .875rem;
-    font-weight: 700;
-    height: calc(var(--calendari-control-height) - 2px);
-    line-height: 1;
-    margin: 0 .65rem 0 0;
-    min-width: 8rem;
-    padding: 0 .75rem;
-    vertical-align: middle;
-}
-
-.calendari-import-card form button {
-    grid-column: 2;
-    align-self: center;
-    font: inherit;
-    font-size: .875rem;
-    font-weight: 700;
-    height: var(--calendari-control-height);
-    justify-self: start;
-    min-width: 0;
-    white-space: nowrap;
-}
-
 .calendari-builder-form {
     display: grid;
     gap: 1rem;
@@ -605,31 +545,6 @@
 
 }
 
-.calendari-group-form > h3 {
-    color: var(--calendari-admin-ink);
-    font-size: 1.05rem;
-    grid-column: 1 / -1;
-    margin: 0;
-}
-
-.calendari-group-form .calendari-group-members-field,
-.calendari-group-form .calendari-group-note-field,
-.calendari-group-form .calendari-group-form-actions {
-    grid-column: 1 / -1;
-}
-
-.calendari-admin .calendari-group-form textarea {
-    height: auto;
-    min-height: 8rem;
-    resize: vertical;
-}
-
-.calendari-group-form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .65rem;
-}
-
 .calendari-setting-control {
     align-items: end;
     background: var(--calendari-admin-surface);
@@ -676,10 +591,7 @@
 .calendari-settings-form textarea,
 .calendari-filters input,
 .calendari-filters select,
-.calendari-filters textarea,
-.calendari-edit-form input,
-.calendari-edit-form select,
-.calendari-edit-form textarea {
+.calendari-filters textarea {
     background: var(--calendari-admin-card);
     border: 1px solid var(--calendari-admin-line);
     border-radius: 8px;
@@ -1119,20 +1031,12 @@
     accent-color: var(--calendari-admin-accent);
 }
 
-.calendari-import-card input[type=file] {
-    height: var(--calendari-control-height);
-    min-height: var(--calendari-control-height);
-    padding: 0;
-}
-
 .calendari-builder-form input:focus,
 .calendari-builder-form select:focus,
 .calendari-settings-form input:focus,
 .calendari-settings-form select:focus,
 .calendari-filters input:focus,
-.calendari-filters select:focus,
-.calendari-edit-form input:focus,
-.calendari-edit-form select:focus {
+.calendari-filters select:focus {
     border-color: var(--calendari-admin-accent);
     box-shadow: 0 0 0 2px rgb(0 0 0 / 15%);
     outline: 0;
@@ -1148,8 +1052,7 @@
 /* Plain selects share the exact box and text metrics of the custom dropdown that replaces them, so nothing changes size when the script runs. */
 .calendari-builder-form select,
 .calendari-builder-form select:disabled,
-.calendari-settings-form select,
-.calendari-edit-form select {
+.calendari-settings-form select {
     background-color: #fff;
     border-color: var(--calendari-admin-line);
     border-radius: 10px;
@@ -1481,8 +1384,6 @@
 
 .calendari-builder-form button,
 .calendari-settings-form button,
-.calendari-edit-form button,
-.calendari-import-card button,
 .calendari-admin button,
 .calendari-admin .button {
     align-items: center;
@@ -1498,17 +1399,6 @@
 .calendari-builder-form > button {
     grid-column: 1 / -1;
     justify-self: start;
-}
-
-.calendari-builder-preview-button {
-    align-items: center;
-    display: inline-flex;
-    gap: .55rem;
-}
-
-.calendari-builder-preview-button .ti {
-    font-size: 1.1rem;
-    line-height: 1;
 }
 
 .calendari-admin button,
@@ -1618,20 +1508,12 @@
     overflow: hidden;
 }
 
-.calendari-placeholder-card {
-    min-height: 220px;
-}
-
 .calendari-repository-heading {
     align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
     justify-content: space-between;
-}
-
-.calendari-edit-back-link {
-    margin: 0 0 1rem;
 }
 
 .calendari-repository-heading > span {
@@ -1906,32 +1788,6 @@
     text-decoration: none;
 }
 
-.calendari-edit-form {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    max-width: 100%;
-    width: 100%;
-}
-
-.calendari-edit-form label {
-    display: grid;
-    gap: .35rem;
-}
-
-.calendari-edit-form label span {
-    color: var(--calendari-admin-deep);
-    font-size: .72rem;
-    font-weight: 800;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-}
-
-.calendari-edit-form button {
-    grid-column: 1 / -1;
-    justify-self: start;
-}
-
 .calendari-admin .button-primary {
     background: var(--calendari-admin-accent);
     border-color: var(--calendari-admin-accent);
@@ -1981,28 +1837,13 @@
     color: inherit;
 }
 
-.calendari-admin .tablenav-pages a,
-.calendari-admin .tablenav-pages span {
-    background: var(--calendari-admin-surface);
-    border-color: var(--calendari-admin-line);
-    color: var(--calendari-admin-deep);
-}
-
-.calendari-admin .tablenav-pages .current {
-    background: var(--calendari-admin-accent);
-    border-color: var(--calendari-admin-accent);
-    color: var(--calendari-admin-contrast);
-}
-
 .calendari-admin .notice ul {
     list-style: disc;
     margin-left: 1.4rem;
 }
 
 @media (max-width: 720px) {
-    .calendari-import-card,
-    .calendari-builder-form,
-    .calendari-edit-form {
+    .calendari-builder-form {
         grid-template-columns: 1fr;
     }
 
@@ -2019,16 +1860,6 @@
         flex: 1 1 0;
         min-width: 0;
         width: 50%;
-    }
-
-    .calendari-import-card form {
-        grid-template-columns: 1fr;
-    }
-
-    .calendari-import-card input[type=file],
-    .calendari-import-card form button {
-        grid-column: 1;
-        justify-self: stretch;
     }
 
     .calendari-admin-header {

@@ -163,6 +163,11 @@ final class Calendari_DB {
     }
 
     public static function maybe_upgrade(): void {
+        // Public pages trust the stored version; the admin area also checks the table structure.
+        if (!is_admin() && CALENDARI_DB_SCHEMA_VERSION === get_option('calendari_db_version')) {
+            return;
+        }
+
         global $wpdb;
         $table = $wpdb->prefix . 'calendari_records';
         $table_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table;
@@ -504,7 +509,9 @@ final class Calendari_DB {
 
     public function count(array $filters = array()): int {
         [$where, $params] = $this->build_where($filters);
-        return (int) $this->wpdb->get_var($this->wpdb->prepare("SELECT COUNT(*) FROM {$this->table} WHERE {$where}", $params));
+        $sql = "SELECT COUNT(*) FROM {$this->table} WHERE {$where}";
+
+        return (int) $this->wpdb->get_var($params ? $this->wpdb->prepare($sql, $params) : $sql);
     }
 
     public function list(array $filters = array(), int $limit = 25, int $offset = 0): array {
@@ -527,7 +534,7 @@ final class Calendari_DB {
         if (isset($filters['tipo_corso']) && '' !== (string) $filters['tipo_corso']) {
             $this->append_course_type_condition((string) $filters['tipo_corso'], $where, $params);
         }
-        if (isset($filters['gruppo']) && '__ungrouped' !== $filters['gruppo'] && '' !== (string) $filters['gruppo']) {
+        if (isset($filters['gruppo']) && '' !== (string) $filters['gruppo']) {
             $where[] = 'gruppo = %s';
             $params[] = (string) $filters['gruppo'];
         }

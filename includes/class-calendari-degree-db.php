@@ -201,7 +201,7 @@ final class Calendari_Degree_DB {
         [$where, $params] = $this->build_where($filters);
         $sql = "SELECT COUNT(*) FROM {$this->table} WHERE {$where}";
 
-        return (int) $this->wpdb->get_var($this->wpdb->prepare($sql, $params));
+        return (int) $this->wpdb->get_var($params ? $this->wpdb->prepare($sql, $params) : $sql);
     }
 
     public function list(array $filters = array(), int $limit = 25, int $offset = 0): array {

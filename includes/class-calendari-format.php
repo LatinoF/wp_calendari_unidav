@@ -58,15 +58,6 @@ final class Calendari_Format {
         return $date->format($format);
     }
 
-    public static function month_heading(string $year_month): string {
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $year_month . '-01', wp_timezone());
-        if (!$date || $date->format('Y-m') !== $year_month) {
-            return $year_month;
-        }
-
-        return self::month_name((int) $date->format('n')) . ' ' . $date->format('Y');
-    }
-
     public static function month_from_date(string $date_value): ?int {
         $date = self::parse_date($date_value);
 

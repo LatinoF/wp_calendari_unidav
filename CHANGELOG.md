@@ -1,5 +1,25 @@
 # Changelog
 
+## v4.18.9 - 2026-12-23
+
+### Description
+Full code review: bug fixes, sturdier shortcodes and removal of unused code, with no change to the design.
+
+### Type
+Patch
+
+### Notes
+- Saving a record while a month filter is active no longer makes the row disappear from the table.
+- Filters on a group or venue with an apostrophe (for example L'Aquila) are kept after a page reload.
+- The CSV export of the activity log follows the filters chosen on the page.
+- Notes with a backslash are kept in the saved shortcode draft.
+- A shortcode without attributes no longer causes a fatal error on WordPress versions before 6.5.
+- The remaining English messages in the save windows are now in Italian.
+- An error message appears when the shortcode preview cannot be updated.
+- Public pages run two fewer database queries, and the calendar styles are printed once per page.
+- When GitHub is not reachable, the admin area waits 15 minutes before requesting the changelog again.
+- Removed code and styles left over from the old group editor and import page.
+
 ## v4.18.8 - 2026-12-18
 
 ### Description

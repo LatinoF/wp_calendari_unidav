@@ -19,7 +19,9 @@ final class Calendari_Shortcode {
         $this->enqueue_graphics_styles();
     }
 
-    public function render(array $attributes = array()): string {
+    public function render(array|string $attributes = array()): string {
+        // WordPress before 6.5 passes an empty string when the shortcode has no attributes.
+        $attributes = is_array($attributes) ? $attributes : array();
         $this->enqueue_public_assets();
 
         $attributes = shortcode_atts(
@@ -102,7 +104,7 @@ final class Calendari_Shortcode {
 
         ob_start();
         ?>
-        <?php $title_id = 'calendari-title-' . md5($aa_id . $tipo_corso . $gruppo . $mostra_tipo_prova . $filtro_tipo_prova); ?>
+        <?php $title_id = 'calendari-title-' . md5($aa_id . $tipo_corso . $gruppo . $mostra_tipo_prova . $filtro_tipo_prova . ($is_extraordinary_calendar ? $tipo_appello : '')); ?>
         <section class="calendari-calendar" aria-labelledby="<?php echo esc_attr($title_id); ?>">
             <div class="calendari-heading">
                 <h2 id="<?php echo esc_attr($title_id); ?>">
@@ -338,6 +340,13 @@ final class Calendari_Shortcode {
     }
 
     private function enqueue_graphics_styles(): void {
+        // The same block is enough for every calendar of the page.
+        static $added = false;
+        if ($added) {
+            return;
+        }
+        $added = true;
+
         $settings = wp_parse_args(get_option('calendari_graphics', array()), array(
             'border_radius' => 10,
             'font_family' => 'Nunito',

@@ -187,7 +187,9 @@ final class Calendari_Launcher {
         return $cards;
     }
 
-    public function render(array $attributes = array()): string {
+    public function render(array|string $attributes = array()): string {
+        // WordPress before 6.5 passes an empty string when the shortcode has no attributes.
+        $attributes = is_array($attributes) ? $attributes : array();
         $this->shortcode->enqueue_public_assets();
         $attributes = shortcode_atts(array('anno' => '', 'cards' => ''), $attributes, 'calendari_aa');
         $aa_id = Calendari_Format::normalize_academic_year_id(sanitize_text_field((string) $attributes['anno']));

@@ -1,5 +1,22 @@
 # Changelog
 
+## v4.18.9 - 23/12/2026
+
+**Tipo:** Patch
+
+Revisione completa del codice: correzioni, shortcode più robusti e rimozione del codice inutilizzato, senza modifiche al design.
+
+- Salvando un record con il filtro mese attivo, la riga non scompare più dalla tabella.
+- I filtri su un gruppo o una sede con apostrofo (ad esempio L'Aquila) restano attivi dopo il ricaricamento della pagina.
+- L'esportazione CSV del Registro Attività segue i filtri scelti nella pagina.
+- Le note che contengono una barra rovesciata vengono conservate nella bozza dello shortcode.
+- Uno shortcode senza parametri non causa più un errore fatale nelle versioni di WordPress precedenti alla 6.5.
+- I messaggi delle finestre di salvataggio rimasti in inglese sono ora in italiano.
+- Se l'anteprima dello shortcode non può essere aggiornata, compare un messaggio di errore.
+- Le pagine pubbliche eseguono due query in meno e gli stili dei calendari vengono inseriti una sola volta per pagina.
+- Se GitHub non è raggiungibile, l'area di amministrazione attende 15 minuti prima di richiedere di nuovo il changelog.
+- Rimossi codice e stili rimasti dal vecchio editor dei gruppi e dalla vecchia pagina di importazione.
+
 ## v4.18.8 - 18/12/2026
 
 **Tipo:** Patch

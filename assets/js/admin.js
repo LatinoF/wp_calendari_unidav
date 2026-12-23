@@ -218,6 +218,20 @@
         });
         url.searchParams.delete('paged');
         window.history.replaceState(null, '', url.href);
+
+        var card = form.closest('.calendari-card');
+        var exportLink = card ? card.querySelector('[data-log-export]') : null;
+        if (exportLink) {
+            var exportUrl = new URL(exportLink.href);
+            form.querySelectorAll('[data-dropdown-value]').forEach(function (input) {
+                if ('' === input.value) {
+                    exportUrl.searchParams.delete(input.name);
+                } else {
+                    exportUrl.searchParams.set(input.name, input.value);
+                }
+            });
+            exportLink.href = exportUrl.href;
+        }
     }
 
     function observeFilterSentinel(form, results) {
@@ -393,7 +407,7 @@
         }).then(function (response) {
             return response.json().then(function (data) {
                 if (!response.ok || !data.success) {
-                    throw new Error(data && data.data && data.data.message ? data.data.message : (settings.modalSaveError || 'Unable to save the record.'));
+                    throw new Error(data && data.data && data.data.message ? data.data.message : (settings.modalSaveError || 'Impossibile salvare il record.'));
                 }
                 return data.data;
             });
@@ -407,7 +421,7 @@
             });
         }).catch(function (error) {
             if (errorStatus) {
-                errorStatus.textContent = error.message || settings.modalSaveError || 'Unable to save the record.';
+                errorStatus.textContent = error.message || settings.modalSaveError || 'Impossibile salvare il record.';
                 errorStatus.hidden = false;
             }
         }).finally(function () {
@@ -1037,7 +1051,7 @@
                     trigger.focus({ preventScroll: true });
                     var status = select.form.querySelector('[data-modal-save-status]');
                     if (status) {
-                        status.textContent = 'Select an option before saving.';
+                        status.textContent = 'Seleziona un’opzione prima di salvare.';
                         status.hidden = false;
                         status.setAttribute('data-select-validation-error', '1');
                     }
@@ -2219,7 +2233,7 @@
         }
         var loadingStatus = results.querySelector('[data-infinite-scroll-status]');
         if (loadingStatus) {
-            loadingStatus.textContent = append ? 'Loading more records…' : '';
+            loadingStatus.textContent = append ? 'Caricamento di altri record…' : '';
         }
         updateClearFilterButton(form);
 
@@ -2247,10 +2261,6 @@
             }
             results.setAttribute('data-next-page', String(data.next_page || ((page || 1) + 1)));
             results.setAttribute('data-has-more', data.has_more ? '1' : '0');
-            var count = card.querySelector('[data-filter-count]');
-            if (count && data.count_label) {
-                count.textContent = data.count_label;
-            }
             if (loadingStatus) {
                 loadingStatus.textContent = '';
             }
@@ -2533,7 +2543,6 @@
         var calendarView = shortcodeBuilder.querySelector('[name="builder_view"]');
         var examTypeFilter = shortcodeBuilder.querySelector('[name="builder_filtro_tipo_prova"]');
         var previewMode = shortcodeBuilder.querySelector('[name="preview"]');
-        var previewButton = shortcodeBuilder.querySelector('button[type="submit"]');
         var builderStatus = shortcodeBuilder.querySelector('[data-builder-status]');
         var examFields = ['builder_mostra_tipo_prova', 'builder_filtro_tipo_prova'].map(function (name) {
             return shortcodeBuilder.querySelector('[name="' + name + '"]');
@@ -2716,9 +2725,6 @@
                 }
             }
             updateNoteButton();
-            if (previewButton) {
-                previewButton.disabled = !hasType || builderOptionsLoading;
-            }
             syncAdminSelects(shortcodeBuilder);
         }
 
@@ -2946,6 +2952,11 @@
                             node.classList.remove('is-entering', 'is-refreshing');
                         });
                         window.history.replaceState(null, '', window.location.pathname + '?' + query);
+                    })
+                    .catch(function () {
+                        if (token === autoToken) {
+                            showBuilderToast('Impossibile aggiornare l’anteprima. Riprova.', 'alert');
+                        }
                     });
             }, 350);
         }
@@ -3266,52 +3277,6 @@
         });
 
         syncBuilderFields();
-    }
-
-    var groupForm = document.getElementById('calendari-group-form');
-    if (groupForm) {
-        var groupFormId = groupForm.querySelector('[name="id"]');
-        var groupFormTitle = document.getElementById('calendari-group-form-title');
-        var groupFields = {
-            aaId: groupForm.querySelector('[name="aa_id"]'),
-            course: groupForm.querySelector('[name="tipo_corso"]'),
-            group: groupForm.querySelector('[name="gruppo"]'),
-            effectiveFrom: groupForm.querySelector('[name="effective_from"]'),
-            codes: groupForm.querySelector('[name="cds_ids"]'),
-            note: groupForm.querySelector('[name="nota_pubblica"]'),
-            order: groupForm.querySelector('[name="ordine"]'),
-        };
-        var groupIdentityFields = Array.prototype.slice.call(groupForm.querySelectorAll('[data-group-identity]'));
-
-        document.querySelectorAll('[data-group-create]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                groupForm.reset();
-                groupFormId.value = '0';
-                groupIdentityFields.forEach(function (field) { field.readOnly = false; });
-                groupFormTitle.textContent = 'Nuovo gruppo';
-                groupFields.aaId.focus();
-            });
-        });
-
-        document.addEventListener('click', function (event) {
-            var button = event.target.closest ? event.target.closest('[data-course-group-edit]') : null;
-            if (!button) {
-                return;
-            }
-            groupForm.reset();
-            groupFormId.value = button.getAttribute('data-id') || '0';
-            var isUngrouped = '1' === button.getAttribute('data-group-ungrouped');
-            var hasSavedGroup = '0' !== groupFormId.value;
-            groupIdentityFields.forEach(function (field) { field.readOnly = hasSavedGroup || isUngrouped; });
-            groupFormTitle.textContent = isUngrouped ? 'Corsi senza gruppo' : 'Modifica gruppo';
-            groupFields.aaId.value = button.getAttribute('data-aa-id') || '';
-            groupFields.course.value = button.getAttribute('data-course') || '';
-            groupFields.group.value = button.getAttribute('data-group') || '';
-            groupFields.codes.value = button.getAttribute('data-cds-ids') || '';
-            groupFields.note.value = button.getAttribute('data-note') || '';
-            groupFields.order.value = button.getAttribute('data-order') || '0';
-            groupFields.aaId.focus();
-        });
     }
 
     var degreeSessionModal = document.getElementById('calendari-degree-session-modal');

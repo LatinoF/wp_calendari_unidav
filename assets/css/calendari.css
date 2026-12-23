@@ -135,14 +135,6 @@
     text-decoration: none;
 }
 
-.calendari-appeal-head {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: .85rem;
-    margin-bottom: 1.15rem;
-}
-
 .calendari-view-tabs {
     display: grid;
     gap: .65rem;
